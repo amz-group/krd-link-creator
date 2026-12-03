@@ -20,6 +20,7 @@ export const LANG_META: Record<
 
 export interface Translations {
   brand: string;
+  brandShort: string;
   footerTagline: string;
   nav: {
     builder: string;
@@ -336,12 +337,23 @@ export interface Translations {
     analyticsReset: string;
     cloudLoadError: string;
   };
+  pwa: {
+    installApp: string;
+    installOnIOS: string;
+    iosGuideTitle: string;
+    iosStep1: string;
+    iosStep2: string;
+    manualHint: string;
+    close: string;
+    offlineMode: string;
+  };
 }
 
 export const TRANSLATIONS: Record<AppLang, Translations> = {
   en: {
-    brand: 'KurdLink',
-    footerTagline: 'KurdLink — Academic, Media & Business Link Studio',
+    brand: 'Central Link',
+    brandShort: 'cLink',
+    footerTagline: 'Central Link (cLink) — Public Link, Digital Card & QR Studio',
     nav: {
       builder: 'Studio',
       createGroup: 'Page Studio',
@@ -388,7 +400,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       },
     },
     auth: {
-      signInTitle: 'Sign in to KurdLink',
+      signInTitle: 'Sign in to Central Link',
       signUpTitle: 'Create your account',
       resetTitle: 'Reset your password',
       signInSubtitle: 'Access your published pages, custom @handles, and account security settings.',
@@ -547,7 +559,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
     },
     directory: {
       kicker: 'Public Registry',
-      title: 'Published Pages on KurdLink',
+      title: 'Published Pages on Central Link',
       subtitle: 'Browse public profiles created by academics, journalists, media studios, and business owners.',
       publishYours: 'Publish Your Page',
       searchPlaceholder: 'Search by name, role, city, or @handle...',
@@ -584,7 +596,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       exportJsonHint: 'Save a portable copy of this page',
       haveBackup: 'Have an existing backup file?',
       importJson: 'Import JSON',
-      importErrorInvalid: 'Invalid file format. Please select a valid KurdLink JSON backup.',
+      importErrorInvalid: 'Invalid file format. Please select a valid Central Link JSON backup.',
       importErrorRead: 'Could not read the selected file.',
       importSuccess: 'Page imported and opened in Studio.',
       qrTitle: 'Print-Ready QR Code',
@@ -623,8 +635,8 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       location: 'Location',
       saveContact: 'Save Contact',
       noLinksYet: 'No links published yet',
-      poweredBy: 'Created with KurdLink',
-      createOwnCta: 'Create your own public link page free on KurdLink',
+      poweredBy: 'Created with Central Link (cLink)',
+      createOwnCta: 'Create your own public link page free on Central Link',
       handleAvailableTitle: 'This handle is still available',
       handleAvailableDesc: (handle) => `No published page exists for @${handle} yet. Claim it now and build your page in minutes.`,
       claimHandleBtn: (handle) => `Claim @${handle}`,
@@ -700,11 +712,22 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       analyticsReset: 'Analytics reset for this page.',
       cloudLoadError: 'Could not sync your cloud pages.',
     },
+    pwa: {
+      installApp: 'Install cLink App',
+      installOnIOS: 'Install on iPhone',
+      iosGuideTitle: 'Install Central Link (cLink)',
+      iosStep1: '1. Tap the Share button in your Safari toolbar.',
+      iosStep2: '2. Scroll down and tap "Add to Home Screen".',
+      manualHint: 'Open your browser menu and choose "Install app" or "Add to Home Screen".',
+      close: 'Close',
+      offlineMode: 'Offline mode — showing cached cLink data.',
+    },
   },
 
   ku: {
-    brand: 'کوردلینک',
-    footerTagline: 'کوردلینک — سەکۆی ئەکادیمی و گشتی بۆ دروستکردنی پەڕەی لینک و کارتی دیجیتاڵی',
+    brand: 'Central Link',
+    brandShort: 'cLink',
+    footerTagline: 'Central Link (cLink) — سەکۆی گشتی بۆ دروستکردنی پەڕەی لینک، کارتی دیجیتاڵی و QR',
     nav: {
       builder: 'دروستکەر',
       createGroup: 'دروستکردنی پەڕە',
@@ -751,7 +774,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       },
     },
     auth: {
-      signInTitle: 'چوونەژوورەوە بۆ کوردلینک',
+      signInTitle: 'چوونەژوورەوە بۆ Central Link',
       signUpTitle: 'دروستکردنی هەژماری نوێ',
       resetTitle: 'گەڕاندنەوەی وشەی نهێنی',
       signInSubtitle: 'بچۆ ناو هەژمارەکەت بۆ بەڕێوەبردنی پەڕەکان، لینکەکان و ئاسایشی هەژمار.',
@@ -910,7 +933,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
     },
     directory: {
       kicker: 'تۆماری گشتیی پەڕەکان',
-      title: 'پەڕە بڵاوکراوەکانی کوردلینک',
+      title: 'پەڕە بڵاوکراوەکانی Central Link',
       subtitle: 'تۆماری فەرمی ئەو مامۆستا، توێژەر، میدیاکار و خاوەن کارانەی پەڕەکانیان بە گشتی بڵاوکردووەتەوە.',
       publishYours: 'پەڕەی خۆت بڵاوبکەرەوە',
       searchPlaceholder: 'گەڕان بەدوای ناو، پیشە، شار یان @handle...',
@@ -947,7 +970,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       exportJsonHint: 'بۆ هەڵگرتن یان گواستنەوەی پەڕەکەت',
       haveBackup: 'فایلی پاشەکەوتکراوی پێشووت هەیە؟',
       importJson: 'گەڕاندنەوەی فایل (Import)',
-      importErrorInvalid: 'فایلەکە دروست نییە یان فۆرماتی کوردلینک نییە.',
+      importErrorInvalid: 'فایلەکە دروست نییە یان فۆرماتی Central Link نییە.',
       importErrorRead: 'نەتوانرا فایلەکە بخوێندرێتەوە.',
       importSuccess: 'پەڕەکە بە سەرکەوتوویی گەڕێندرایەوە.',
       qrTitle: 'کۆدی QRی ئامادە بۆ چاپ و شاشە',
@@ -986,8 +1009,8 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       location: 'ناونیشان',
       saveContact: 'پاشەکەوتی ژمارە',
       noLinksYet: 'هێشتا هیچ لینکێک زیاد نەکراوە',
-      poweredBy: 'دروستکراوە بە کوردلینک',
-      createOwnCta: 'پەڕەی لینکی تایبەت بە خۆت بە خۆڕایی دروست بکە لە کوردلینک',
+      poweredBy: 'دروستکراوە بە Central Link (cLink)',
+      createOwnCta: 'پەڕەی لینکی تایبەت بە خۆت بە خۆڕایی دروست بکە لە Central Link',
       handleAvailableTitle: 'ئەم ناونیشانە هێشتا بەردەستە',
       handleAvailableDesc: (handle) => `هیچ پەڕەیەک بە ناونیشانی @${handle} تۆمار نەکراوە. هەر ئێستا پەڕەکەت بەم ناوە دروست بکە.`,
       claimHandleBtn: (handle) => `تۆمارکردنی @${handle}`,
@@ -1063,11 +1086,22 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       analyticsReset: 'ئامارەکانی ئەم پەڕەیە سفر کرانەوە.',
       cloudLoadError: 'نەتوانرا پەڕەکانت لە هەورەوە بخوێندرێتەوە.',
     },
+    pwa: {
+      installApp: 'دابەزاندنی ئەپی cLink',
+      installOnIOS: 'دابەزاندن لە ئایفۆن',
+      iosGuideTitle: 'دابەزاندنی Central Link (cLink)',
+      iosStep1: '١. کرتە لە دوگمەی Share بکە لە خوارەوەی Safari.',
+      iosStep2: '٢. بڕۆ خوارەوە و کرتە لە "Add to Home Screen" بکە.',
+      manualHint: 'لە مینیوی وێبگەڕەکەت هەڵبژێرە "Install app" یان "Add to Home Screen".',
+      close: 'داخستن',
+      offlineMode: 'بێ ئینتەرنێت — داتای پاشەکەوتکراوی cLink پیشان دەدرێت.',
+    },
   },
 
   ar: {
-    brand: 'كوردلينك',
-    footerTagline: 'كوردلينك — منصة أكاديمية وعامة لإنشاء صفحات الروابط والبطاقات الرقمية',
+    brand: 'Central Link',
+    brandShort: 'cLink',
+    footerTagline: 'Central Link (cLink) — منصة عامة لإنشاء صفحات الروابط والبطاقات الرقمية ورموز QR',
     nav: {
       builder: 'الاستوديو',
       createGroup: 'إنشاء الصفحة',
@@ -1114,7 +1148,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       },
     },
     auth: {
-      signInTitle: 'تسجيل الدخول إلى كوردلينك',
+      signInTitle: 'تسجيل الدخول إلى Central Link',
       signUpTitle: 'إنشاء حساب جديد',
       resetTitle: 'استعادة كلمة المرور',
       signInSubtitle: 'ادخل إلى حسابك لإدارة صفحاتك المنشورة وإعدادات الأمان.',
@@ -1273,7 +1307,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
     },
     directory: {
       kicker: 'السجل العام',
-      title: 'الصفحات المنشورة على كوردلينك',
+      title: 'الصفحات المنشورة على Central Link',
       subtitle: 'تصفح الصفحات الرسمية للأكاديميين والصحفيين وأصحاب المشاريع المنشورة للعامة.',
       publishYours: 'انشر صفحتك الآن',
       searchPlaceholder: 'ابحث بالاسم أو المهنة أو المدينة أو @handle...',
@@ -1310,7 +1344,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       exportJsonHint: 'احفظ نسخة محمولة من صفحتك',
       haveBackup: 'هل لديك ملف نسخة احتياطية سابق؟',
       importJson: 'استيراد ملف (Import)',
-      importErrorInvalid: 'الملف غير صالح أو لا يطابق صيغة كوردلينك.',
+      importErrorInvalid: 'الملف غير صالح أو لا يطابق صيغة Central Link.',
       importErrorRead: 'تعذر قراءة الملف المختار.',
       importSuccess: 'تم استيراد الصفحة بنجاح.',
       qrTitle: 'رمز QR جاهز للطباعة والشاشة',
@@ -1349,8 +1383,8 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       location: 'الموقع',
       saveContact: 'حفظ الرقم',
       noLinksYet: 'لم تُضف روابط بعد',
-      poweredBy: 'أُنشئت عبر كوردلينك',
-      createOwnCta: 'أنشئ صفحة روابطك الخاصة مجاناً عبر كوردلينك',
+      poweredBy: 'أُنشئت عبر Central Link (cLink)',
+      createOwnCta: 'أنشئ صفحة روابطك الخاصة مجاناً عبر Central Link',
       handleAvailableTitle: 'هذا المعرّف متاح للحجز',
       handleAvailableDesc: (handle) => `لا توجد صفحة منشورة للمعرّف @${handle} بعد. يمكنك حجزه الآن وبناء صفحتك خلال دقائق.`,
       claimHandleBtn: (handle) => `حجز @${handle}`,
@@ -1425,6 +1459,16 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       clickRecorded: (title) => `تم تسجيل نقرة على «${title}».`,
       analyticsReset: 'تم تصفير إحصاءات هذه الصفحة.',
       cloudLoadError: 'تعذر مزامنة صفحاتك السحابية.',
+    },
+    pwa: {
+      installApp: 'تثبيت تطبيق cLink',
+      installOnIOS: 'التثبيت على iPhone',
+      iosGuideTitle: 'تثبيت Central Link (cLink)',
+      iosStep1: '١. اضغط على زر المشاركة (Share) في شريط Safari.',
+      iosStep2: '٢. مرّر للأسفل واختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).',
+      manualHint: 'افتح قائمة المتصفح واختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".',
+      close: 'إغلاق',
+      offlineMode: 'وضع عدم الاتصال — يتم عرض بيانات cLink المحفوظة.',
     },
   },
 };

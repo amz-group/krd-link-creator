@@ -136,7 +136,7 @@ export const ShareQrStudio: React.FC<ShareQrStudioProps> = ({
 
     ctx.fillStyle = '#6E5849';
     ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(`@${profile.handle || 'kurdlink'}`, 300, 610);
+    ctx.fillText(`@${profile.handle || 'clink'}`, 300, 610);
 
     ctx.fillStyle = '#8C7362';
     ctx.font = '400 18px "Plus Jakarta Sans", "Vazirmatn", sans-serif';
@@ -145,7 +145,7 @@ export const ShareQrStudio: React.FC<ShareQrStudioProps> = ({
     const dataUrl = card.toDataURL('image/png');
     const a = document.createElement('a');
     a.href = dataUrl;
-    a.download = `${profile.handle || 'kurdlink'}-qr.png`;
+    a.download = `${profile.handle || 'clink'}-qr.png`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -158,7 +158,7 @@ export const ShareQrStudio: React.FC<ShareQrStudioProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${profile.handle || 'kurdlink'}-backup.json`;
+    a.download = `${profile.handle || 'clink'}-backup.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

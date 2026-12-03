@@ -115,7 +115,7 @@ export async function syncUserAccount(user: User): Promise<void> {
   try {
     const snap = await getDoc(ref);
     const email = clampStr(user.email || 'user@example.com', 254);
-    const displayName = clampStr(user.displayName || 'بەکارهێنەری کوردلینک', 100);
+    const displayName = clampStr(user.displayName || 'Central Link User', 100);
     const photoURL = clampStr(user.photoURL || '', 2048);
 
     if (!snap.exists()) {

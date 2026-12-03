@@ -72,6 +72,11 @@ import { ShareQrStudio } from './components/ShareQrStudio';
 import { AnalyticsView } from './components/AnalyticsView';
 import { AccountSecurityPanel } from './components/AccountSecurityPanel';
 import { AuthModal } from './components/AuthModal';
+import { AmbientBackdrop } from './components/AmbientBackdrop';
+import {
+  OfflineIndicator,
+  PWAInstallButton,
+} from './components/PWAInstallButton';
 
 const STORAGE_LANG_KEY = 'kurdlink_lang_v1';
 const STORAGE_DRAFTS_KEY = 'kurdlink_local_drafts_v3';
@@ -210,7 +215,7 @@ export default function App() {
     const meta = LANG_META[lang];
     document.documentElement.lang = meta.htmlLang;
     document.documentElement.dir = meta.dir;
-    document.title = `${TRANSLATIONS[lang].brand} — ${TRANSLATIONS[lang].studio.title}`;
+    document.title = `${TRANSLATIONS[lang].brand} (${TRANSLATIONS[lang].brandShort}) — ${TRANSLATIONS[lang].studio.title}`;
     try {
       localStorage.setItem(STORAGE_LANG_KEY, lang);
     } catch {
@@ -718,15 +723,28 @@ export default function App() {
 
   const renderSidebarBody = (layoutPrefix: string, isMobileDrawer: boolean) => (
     <div dir={dir} className="flex flex-col h-full">
-      {/* Brand Header */}
-      <div className="h-16 px-5 border-b border-[#33241C] flex items-center justify-between gap-2 shrink-0">
+      {/* Brand Header with Official Central Link (cLink) Logo */}
+      <div className="h-[72px] px-4 border-b border-[#33241C] flex items-center justify-between gap-2 shrink-0">
         <button
           type="button"
           onClick={() => navigateSection('links')}
-          className="min-w-0 text-start cursor-pointer group"
+          className="flex items-center gap-3 min-w-0 text-start cursor-pointer group"
         >
-          <span className="block font-editorial text-2xl font-bold tracking-tight text-[#F6EFE6] group-hover:text-[#E5C198] transition-colors truncate">
-            {t.brand}
+          <img
+            src="/assets/aistudio/clink_ecba390c.PNG"
+            alt="Central Link (cLink)"
+            className="w-10 h-10 rounded-xl object-cover border border-[#5B402D] shadow-sm shrink-0"
+          />
+          <span className="min-w-0">
+            <span className="block font-editorial text-xl font-bold tracking-tight text-[#F6EFE6] group-hover:text-[#E5C198] transition-colors truncate leading-tight">
+              {t.brand}
+            </span>
+            <span
+              dir="ltr"
+              className="block text-[11px] font-mono-num text-[#D4A373] tracking-wide truncate"
+            >
+              {t.brandShort}
+            </span>
           </span>
         </button>
 
@@ -841,8 +859,11 @@ export default function App() {
         </div>
       </nav>
 
-      {/* Bottom Pinned Footer: Trilingual Switcher & Account */}
-      <div className="p-3.5 border-t border-[#33241C] bg-[#18100C] space-y-3 shrink-0">
+      {/* Bottom Pinned Footer: PWA Install, Trilingual Switcher & Account */}
+      <div className="p-3.5 border-t border-[#33241C] bg-[#18100C] space-y-2.5 shrink-0">
+        {/* In-App PWA Install Button (hidden when already installed) */}
+        <PWAInstallButton t={t} dir={dir} />
+
         {/* Language Switcher: English (1st) · Kurdish (2nd) · Arabic (3rd) */}
         <div
           className="grid grid-cols-3 gap-1 p-1 bg-[#120C09] rounded-lg border border-[#2D1F17]"
@@ -940,9 +961,10 @@ export default function App() {
         <MotionConfig reducedMotion="user">
           <div
             dir={dir}
-            className="min-h-screen bg-[#F7F2EC] flex items-center justify-center p-6"
+            className="relative min-h-screen flex items-center justify-center p-6"
           >
-            <div className="w-full max-w-[420px] bg-[#FFFDF9] border border-[#E5D8CA] rounded-2xl p-6 space-y-4 animate-pulse">
+            <AmbientBackdrop />
+            <div className="relative z-10 w-full max-w-[420px] bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E5D8CA] rounded-2xl p-6 space-y-4 animate-pulse">
               <div className="w-20 h-20 rounded-2xl bg-[#EFE6DC]" />
               <div className="h-5 bg-[#EFE6DC] rounded w-1/2" />
               <div className="h-3.5 bg-[#F4ECE3] rounded w-3/4" />
@@ -962,13 +984,14 @@ export default function App() {
         <MotionConfig reducedMotion="user">
           <div
             dir={dir}
-            className="min-h-screen bg-[#F7F2EC] flex items-center justify-center p-6"
+            className="relative min-h-screen flex items-center justify-center p-6"
           >
+            <AmbientBackdrop />
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-              className="max-w-md w-full bg-[#FFFDF9] border border-[#E5D8CA] rounded-2xl p-8 text-center space-y-4"
+              className="relative z-10 max-w-md w-full bg-[#FFFDF9]/94 backdrop-blur-sm border border-[#E5D8CA] rounded-2xl p-8 text-center space-y-4 shadow-sm"
             >
               <p
                 dir="ltr"
@@ -1102,10 +1125,13 @@ export default function App() {
   // --- VIEW MODE D: Espresso Left-Sidebar Workspace ---
   return (
     <MotionConfig reducedMotion="user">
+      {/* Warm Espresso & Falling Link/Web Icon Atmospheric Backdrop */}
+      <AmbientBackdrop />
+
       {/* Outer physical LTR flex shell keeps the Espresso Sidebar firmly on the LEFT in all languages */}
-      <div dir="ltr" className="min-h-screen flex bg-[#F7F2EC] text-[#231914]">
+      <div dir="ltr" className="relative z-10 min-h-screen flex text-[#231914]">
         {/* Desktop Physical Left Espresso Sidebar */}
-        <aside className="hidden lg:flex lg:flex-col w-[264px] shrink-0 sticky top-0 h-screen bg-[#1E1510] text-[#F6EFE6] border-r border-[#33241C]">
+        <aside className="hidden lg:flex lg:flex-col w-[264px] shrink-0 sticky top-0 h-screen bg-[#1E1510] text-[#F6EFE6] border-r border-[#33241C] z-20">
           {renderSidebarBody('desktop-nav', false)}
         </aside>
 
@@ -1137,7 +1163,7 @@ export default function App() {
         {/* Main Right-Hand Content Column (follows active language direction RTL/LTR) */}
         <div dir={dir} className="flex-1 min-w-0 flex flex-col">
           {/* Sleek Workspace Top Bar */}
-          <header className="sticky top-0 z-20 h-16 bg-[#FFFDF9]/95 backdrop-blur-sm border-b border-[#E5D8CA] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          <header className="sticky top-0 z-20 h-16 bg-[#FFFDF9]/85 backdrop-blur-md border-b border-[#E5D8CA]/90 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
@@ -1274,7 +1300,7 @@ export default function App() {
                   <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_372px] gap-8 items-start">
                     {/* Single Focused Editor Sheet (No nested tabs!) */}
                     <section
-                      className={`bg-[#FFFDF9] border border-[#E5D8CA] rounded-2xl p-5 sm:p-7 ${
+                      className={`bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E5D8CA] rounded-2xl p-5 sm:p-7 shadow-[0_6px_28px_rgba(59,35,22,0.05)] ${
                         mobileShowPreview ? 'hidden xl:block' : 'block'
                       }`}
                     >
@@ -1349,7 +1375,7 @@ export default function App() {
                       </p>
 
                       {/* Compact Share Bar Under Phone */}
-                      <div className="mt-2.5 w-full max-w-[356px] flex items-center justify-between gap-2 px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E5D8CA] rounded-xl">
+                      <div className="mt-2.5 w-full max-w-[356px] flex items-center justify-between gap-2 px-3.5 py-2.5 bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E5D8CA] rounded-xl">
                         <span
                           dir="ltr"
                           className="text-xs font-mono-num text-[#6E5849] truncate"
@@ -1460,7 +1486,7 @@ export default function App() {
           </main>
 
           {/* Quiet Warm Footer */}
-          <footer className="mt-10 border-t border-[#E5D8CA] bg-[#FFFDF9]">
+          <footer className="mt-10 border-t border-[#E5D8CA]/90 bg-[#FFFDF9]/82 backdrop-blur-md">
             <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[#7E6757]">
               <span>{t.footerTagline}</span>
               <div className="flex items-center gap-5">
@@ -1520,6 +1546,8 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+      {/* Offline Connectivity Indicator */}
+      <OfflineIndicator t={t} />
     </MotionConfig>
   );
 }

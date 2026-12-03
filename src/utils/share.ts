@@ -57,7 +57,7 @@ export function decodeProfileFromShareParam(param: string): BioProfile | null {
 }
 
 export function buildShareableUrl(profile: BioProfile): string {
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://kurdlink.bio';
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://clink.bio';
   const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
   if (profile.isCloud && profile.handle) {
     return `${origin}${pathname}?u=${encodeURIComponent(profile.handle)}`;

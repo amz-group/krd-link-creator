@@ -72,6 +72,49 @@
   border-radius: 9999px;
 }
 
+/* Ambient espresso glow & falling link/web icon rain (compositor-only) */
+@keyframes coffee-icon-rain {
+  0% {
+    transform: translate3d(0, -12vh, 0) rotate(var(--rot-start, -10deg));
+    opacity: 0;
+  }
+  7% {
+    opacity: var(--icon-opacity, 0.58);
+  }
+  50% {
+    transform: translate3d(var(--sway-x, 14px), 50vh, 0) rotate(var(--rot-mid, 8deg));
+    opacity: var(--icon-opacity, 0.58);
+  }
+  92% {
+    opacity: var(--icon-opacity, 0.52);
+  }
+  100% {
+    transform: translate3d(calc(var(--sway-x, 14px) * -0.5), 112vh, 0) rotate(var(--rot-end, 20deg));
+    opacity: 0;
+  }
+}
+
+@keyframes coffee-glow-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, 16px, 0) scale(1.06);
+  }
+}
+
+.ambient-icon-drop {
+  will-change: transform, opacity;
+  animation-name: coffee-icon-rain;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.ambient-coffee-glow {
+  will-change: transform;
+  animation: coffee-glow-drift 18s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -79,4 +122,9 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .ambient-icon-drop {
+    animation: none !important;
+    opacity: 0.28 !important;
+  }
 }
+
