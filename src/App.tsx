@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   User as FirebaseUser,
 } from 'firebase/auth';
@@ -226,8 +228,23 @@ export default function App() {
     };
   }, [publicRouteHandle]);
 
-  // Firebase Auth listener
+  // Firebase Auth listener + handle redirect sign-in result (for mobile / popup-blocked fallback)
   useEffect(() => {
+    getRedirectResult(auth)
+      .then((res) => {
+        if (res?.user) {
+          showToast(`بەخێربێیت ${res.user.displayName || ''}!`);
+        }
+      })
+      .catch((err) => {
+        const code = (err as { code?: string })?.code || '';
+        if (code === 'auth/unauthorized-domain') {
+          showToast(
+            `دۆمەینی ${window.location.hostname} لە Firebase Authorized Domains زیاد نەکراوە.`
+          );
+        }
+      });
+
     const unsub = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
       setAuthReady(true);
@@ -293,7 +310,7 @@ export default function App() {
     setToastMessage(msg);
     window.setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
-    }, 2600);
+    }, 4800);
   };
 
   const handleGoogleSignIn = async (): Promise<FirebaseUser | null> => {
@@ -304,10 +321,38 @@ export default function App() {
       showToast(`بەخێربێیت ${result.user.displayName || ''}!`);
       return result.user;
     } catch (err) {
+      const code = (err as { code?: string })?.code || '';
       const msg = err instanceof Error ? err.message : '';
-      if (!msg.includes('popup-closed-by-user')) {
-        showToast('چوونەژوورەوە سەرکەوتوو نەبوو، تکایە دووبارە هەوڵبدەرەوە.');
+
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return null;
       }
+
+      if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+        showToast(
+          `دۆمەینی (${window.location.hostname}) ڕێگەپێنەدراوە لە Firebase — لە Authentication > Settings > Authorized domains زیادی بکە.`
+        );
+        return null;
+      }
+
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment'
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return null;
+        } catch {
+          showToast('پەنجەرەی چوونەژوورەوە بلۆک کراوە، تکایە ڕێگە بە Pop-up بدە.');
+          return null;
+        }
+      }
+
+      showToast(
+        code
+          ? `چوونەژوورەوە سەرکەوتوو نەبوو (${code}).`
+          : 'چوونەژوورەوە سەرکەوتوو نەبوو، تکایە دووبارە هەوڵبدەرەوە.'
+      );
       return null;
     } finally {
       setAuthBusy(false);
