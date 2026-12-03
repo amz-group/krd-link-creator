@@ -1,0 +1,216 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHandle(handle) {
+      return handle is string && handle.size() >= 3 && handle.size() <= 32 && handle.matches('^[a-z0-9_-]{3,32}$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'muhammadbarzan889@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() <= 100
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2048))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuickContact(qc) {
+      return qc is map
+        && qc.keys().hasOnly(['phone', 'whatsapp', 'email', 'mapUrl'])
+        && (!('phone' in qc) || (qc.phone is string && qc.phone.size() <= 32))
+        && (!('whatsapp' in qc) || (qc.whatsapp is string && qc.whatsapp.size() <= 32))
+        && (!('email' in qc) || (qc.email is string && qc.email.size() <= 254))
+        && (!('mapUrl' in qc) || (qc.mapUrl is string && qc.mapUrl.size() <= 512));
+    }
+
+    function isValidBlockItem(item) {
+      return item is map
+        && item.keys().hasAll(['id', 'type', 'title', 'url', 'platform', 'active'])
+        && item.keys().hasOnly([
+          'id', 'type', 'title', 'subtitle', 'url', 'platform',
+          'active', 'thumbnailUrl', 'kicker', 'highlight', 'metaLeft', 'metaRight'
+        ])
+        && item.id is string && item.id.size() >= 1 && item.id.size() <= 64
+        && item.type in ['link', 'featured', 'business_info', 'heading']
+        && item.title is string && item.title.size() <= 140
+        && item.url is string && item.url.size() <= 1024
+        && item.platform is string && item.platform.size() <= 32
+        && item.active is bool
+        && (!('subtitle' in item) || (item.subtitle is string && item.subtitle.size() <= 200))
+        && (!('thumbnailUrl' in item) || (item.thumbnailUrl is string && item.thumbnailUrl.size() <= 100000))
+        && (!('kicker' in item) || (item.kicker is string && item.kicker.size() <= 80))
+        && (!('highlight' in item) || item.highlight is bool)
+        && (!('metaLeft' in item) || (item.metaLeft is string && item.metaLeft.size() <= 80))
+        && (!('metaRight' in item) || (item.metaRight is string && item.metaRight.size() <= 80));
+    }
+
+    function isValidBlocksList(blocks) {
+      return blocks is list
+        && blocks.size() <= 30
+        && (blocks.size() == 0 || isValidBlockItem(blocks[0]));
+    }
+
+    function isValidBioPage(data, handle) {
+      return data.keys().hasAll([
+          'handle', 'ownerId', 'displayName', 'roleTitle', 'category',
+          'location', 'bio', 'verified', 'isPublished', 'avatarUrl',
+          'coverUrl', 'showCover', 'showVCard', 'quickContact',
+          'themeId', 'buttonRadius', 'buttonVariant', 'blocks',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'handle', 'ownerId', 'displayName', 'roleTitle', 'category',
+          'location', 'bio', 'verified', 'isPublished', 'avatarUrl',
+          'coverUrl', 'showCover', 'showVCard', 'quickContact',
+          'themeId', 'buttonRadius', 'buttonVariant', 'blocks',
+          'createdAt', 'updatedAt'
+        ])
+        && data.handle is string && data.handle == handle && isValidHandle(data.handle)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.roleTitle is string && data.roleTitle.size() <= 120
+        && data.category in ['media', 'business', 'agency', 'creator']
+        && data.location is string && data.location.size() <= 80
+        && data.bio is string && data.bio.size() <= 260
+        && data.verified is bool
+        && data.isPublished is bool
+        && data.avatarUrl is string && data.avatarUrl.size() <= 100000
+        && data.coverUrl is string && data.coverUrl.size() <= 150000
+        && data.showCover is bool
+        && data.showVCard is bool
+        && isValidQuickContact(data.quickContact)
+        && data.themeId in [
+          'editorial-light', 'broadcast-dark', 'executive-emerald',
+          'studio-sand', 'newsroom-navy', 'minimal-ink'
+        ]
+        && data.buttonRadius in ['sharp', 'soft', 'pill']
+        && data.buttonVariant in ['filled', 'outline', 'subtle']
+        && isValidBlocksList(data.blocks)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /users/{userId} (Strict PII Isolation) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'photoURL', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+    }
+
+    // --- Collection: /pages/{handle} (Public Link-in-Bio Pages) ---
+    match /pages/{handle} {
+      // Anyone can view a published page (or check availability of an unclaimed handle); owners & admins can view drafts
+      allow get: if isValidHandle(handle)
+        && (resource == null || existing().isPublished == true || isOwner(existing().ownerId) || isAdmin());
+
+      // Published pages can be listed in the public directory; owners can list their own pages
+      allow list: if existing().isPublished == true
+        || (isSignedIn() && existing().ownerId == request.auth.uid);
+
+      // Any verified signed-in user can claim an unused handle
+      allow create: if isVerifiedUser()
+        && isValidHandle(handle)
+        && isValidBioPage(incoming(), handle)
+        && incoming().ownerId == request.auth.uid
+        && (incoming().verified == false || isAdmin())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Action-Based Update Split: Owner Edit vs Admin Verification
+      allow update: if isVerifiedUser()
+        && isValidHandle(handle)
+        && isValidBioPage(incoming(), handle)
+        && incoming().ownerId == existing().ownerId
+        && incoming().handle == existing().handle
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Owner updates their own bio page content/design (cannot self-verify)
+          (
+            isOwner(existing().ownerId)
+            && incoming().verified == existing().verified
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'roleTitle', 'category', 'location', 'bio',
+              'isPublished', 'avatarUrl', 'coverUrl', 'showCover', 'showVCard',
+              'quickContact', 'themeId', 'buttonRadius', 'buttonVariant',
+              'blocks', 'updatedAt'
+            ])
+          )
+          ||
+          // Action 2: Admin toggles verification badge or moderates publication
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['verified', 'isPublished', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidHandle(handle)
+        && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // --- Collection: /admins/{userId} (Read-Only Admin Registry) ---
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow write: if false;
+    }
+  }
+}

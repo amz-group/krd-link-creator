@@ -1,0 +1,181 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private authenticated user account record (PII isolated to owner).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "BioPage": {
+      "title": "BioPage",
+      "description": "Publicly addressable Link-in-Bio page owned by an authenticated creator or business, keyed by unique URL handle.",
+      "type": "object",
+      "properties": {
+        "handle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9_-]{3,32}$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "roleTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["media", "business", "agency", "creator"]
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 100000
+        },
+        "coverUrl": {
+          "type": "string",
+          "maxLength": 150000
+        },
+        "showCover": {
+          "type": "boolean"
+        },
+        "showVCard": {
+          "type": "boolean"
+        },
+        "quickContact": {
+          "type": "object"
+        },
+        "themeId": {
+          "type": "string",
+          "enum": [
+            "editorial-light",
+            "broadcast-dark",
+            "executive-emerald",
+            "studio-sand",
+            "newsroom-navy",
+            "minimal-ink"
+          ]
+        },
+        "buttonRadius": {
+          "type": "string",
+          "enum": ["sharp", "soft", "pill"]
+        },
+        "buttonVariant": {
+          "type": "string",
+          "enum": ["filled", "outline", "subtle"]
+        },
+        "blocks": {
+          "type": "array",
+          "description": "Bounded array (max 30 items) of bio links, featured media cards, business info cards, and section headings."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "handle",
+        "ownerId",
+        "displayName",
+        "roleTitle",
+        "category",
+        "location",
+        "bio",
+        "verified",
+        "isPublished",
+        "avatarUrl",
+        "coverUrl",
+        "showCover",
+        "showVCard",
+        "quickContact",
+        "themeId",
+        "buttonRadius",
+        "buttonVariant",
+        "blocks",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Server-managed admin registry document.",
+      "type": "object",
+      "properties": {
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account documents accessible strictly to the owning authenticated user."
+    },
+    "/pages/{handle}": {
+      "schema": { "$ref": "#/entities/BioPage" },
+      "description": "Public link-in-bio pages keyed by unique URL handle. Published pages are publicly readable; writes require verified owner."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Read-only admin role marker collection."
+    }
+  }
+}

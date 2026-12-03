@@ -1,0 +1,6 @@
+{
+  "name": "کوردلینک — دروستکەری لینک بۆ خاوەن کار و میدیاکاران",
+  "description": "سەکۆی دروستکردنی پەڕەی لینک، کارتی دیجیتاڵی و کۆدی QR بۆ خاوەن کار، میدیاکاران، ڕۆژنامەنووسان و دروستکەرانی ناوەڕۆک.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
