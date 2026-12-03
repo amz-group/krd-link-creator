@@ -6,11 +6,13 @@
     --font-editorial: "Cormorant Garamond", "Amiri", Georgia, "Times New Roman", serif;
     --font-latin: "Plus Jakarta Sans", "Vazirmatn", system-ui, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-    --canvas-paper: #F7F4EE;
-    --surface-sheet: #FDFCFA;
-    --ink-primary: #1C1917;
-    --ink-secondary: #57534E;
-    --accent-oxford: #1B365D;
+    --canvas-latte: #F7F2EC;
+    --surface-crema: #FFFDF9;
+    --ink-espresso: #231914;
+    --ink-mocha: #6E5849;
+    --accent-roast: #4A2E20;
+    --accent-caramel: #A66E3E;
+    --sidebar-espresso: #1E1510;
   }
 
   html[dir="rtl"] {
@@ -20,8 +22,8 @@
 
   html {
     font-family: var(--font-sans);
-    background-color: var(--canvas-paper);
-    color: var(--ink-primary);
+    background-color: var(--canvas-latte);
+    color: var(--ink-espresso);
     scroll-behavior: smooth;
   }
 
@@ -47,7 +49,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle archival scrollbars for live mobile preview */
+/* Subtle warm scrollbars for preview and espresso sidebar */
 .preview-scroll::-webkit-scrollbar {
   width: 4px;
 }
@@ -55,7 +57,18 @@
   background: transparent;
 }
 .preview-scroll::-webkit-scrollbar-thumb {
-  background: rgba(120, 113, 108, 0.25);
+  background: rgba(110, 88, 73, 0.28);
+  border-radius: 9999px;
+}
+
+.espresso-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.espresso-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.espresso-scroll::-webkit-scrollbar-thumb {
+  background: rgba(212, 180, 148, 0.22);
   border-radius: 9999px;
 }
 

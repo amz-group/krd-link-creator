@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import {
   getRedirectResult,
   onAuthStateChanged,
@@ -8,6 +9,7 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
+  BarChart3,
   Check,
   Cloud,
   CloudUpload,
@@ -15,14 +17,17 @@ import {
   Eye,
   Globe,
   Layers,
+  LayoutTemplate,
   Link2,
   LogIn,
   LogOut,
+  Menu,
   Palette,
   QrCode,
   Shield,
   Smartphone,
   User,
+  X,
 } from 'lucide-react';
 import { auth } from './firebase';
 import {
@@ -38,7 +43,6 @@ import {
 import {
   BioBlock,
   BioProfile,
-  EditorTab,
   ProfileAnalytics,
   WorkspaceSection,
 } from './types/bio';
@@ -66,6 +70,7 @@ import { TemplatesGallery } from './components/TemplatesGallery';
 import { PublicDirectoryView } from './components/PublicDirectoryView';
 import { ShareQrStudio } from './components/ShareQrStudio';
 import { AnalyticsView } from './components/AnalyticsView';
+import { AccountSecurityPanel } from './components/AccountSecurityPanel';
 import { AuthModal } from './components/AuthModal';
 
 const STORAGE_LANG_KEY = 'kurdlink_lang_v1';
@@ -74,11 +79,20 @@ const STORAGE_ANALYTICS_KEY = 'kurdlink_analytics_v1';
 
 const LANG_ORDER: AppLang[] = ['en', 'ku', 'ar'];
 
+const BUILDER_SECTIONS: ReadonlySet<WorkspaceSection> = new Set([
+  'links',
+  'profile',
+  'design',
+  'pages',
+]);
+
 const EMPTY_ANALYTICS: ProfileAnalytics = {
   views: 0,
   clicksByBlock: {},
   recentEvents: [],
 };
+
+const EASE_SMOOTH: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 function loadInitialLang(): AppLang {
   try {
@@ -142,6 +156,13 @@ function readRouteIntent(): {
   return { encodedProfile: null, publicHandle: null };
 }
 
+interface SidebarNavItem {
+  id: WorkspaceSection;
+  label: string;
+  icon: React.FC<{ className?: string }>;
+  count?: number;
+}
+
 export default function App() {
   const [lang, setLang] = useState<AppLang>(loadInitialLang);
   const t = TRANSLATIONS[lang];
@@ -178,8 +199,8 @@ export default function App() {
 
   const [analyticsMap, setAnalyticsMap] =
     useState<Record<string, ProfileAnalytics>>(loadAnalyticsMap);
-  const [section, setSection] = useState<WorkspaceSection>('builder');
-  const [editorTab, setEditorTab] = useState<EditorTab>('links');
+  const [section, setSection] = useState<WorkspaceSection>('links');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [standalonePreview, setStandalonePreview] = useState(false);
   const [mobileShowPreview, setMobileShowPreview] = useState(false);
   const [copiedQuickLink, setCopiedQuickLink] = useState(false);
@@ -215,6 +236,7 @@ export default function App() {
     analyticsMap[activeProfile.id] || EMPTY_ANALYTICS;
 
   const isDirty = Boolean(activeProfile.isCloud && dirtyCloudIds[activeProfile.id]);
+  const isBuilderSection = BUILDER_SECTIONS.has(section);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -275,7 +297,9 @@ export default function App() {
     getRedirectResult(auth)
       .then((res) => {
         if (res?.user) {
-          showToast(TRANSLATIONS[loadInitialLang()].toasts.welcome(res.user.displayName || ''));
+          showToast(
+            TRANSLATIONS[loadInitialLang()].toasts.welcome(res.user.displayName || '')
+          );
         }
       })
       .catch((err) => {
@@ -349,10 +373,17 @@ export default function App() {
     }
   }, [analyticsMap]);
 
+  const navigateSection = (target: WorkspaceSection) => {
+    setSection(target);
+    setMobileMenuOpen(false);
+    setMobileShowPreview(false);
+  };
+
   const handleSignOut = async () => {
     await signOut(auth);
     setDirtyCloudIds({});
     setActivePageId(localDrafts[0].id);
+    setMobileMenuOpen(false);
     showToast(t.toasts.signedOut);
   };
 
@@ -377,16 +408,14 @@ export default function App() {
     }
 
     if (!user.emailVerified) {
-      setSection('builder');
-      setEditorTab('profile');
+      navigateSection('account');
       showToast(t.toasts.verifyEmailBeforePublish);
       return;
     }
 
     const cleanHandle = sanitizeHandle(activeProfile.handle);
     if (!HANDLE_REGEX.test(cleanHandle)) {
-      setSection('builder');
-      setEditorTab('profile');
+      navigateSection('profile');
       showToast(t.toasts.handleInvalid);
       return;
     }
@@ -404,8 +433,7 @@ export default function App() {
       } else {
         const availability = await checkHandleAvailability(cleanHandle);
         if (!availability.available && availability.ownerId !== user.uid) {
-          setSection('builder');
-          setEditorTab('profile');
+          navigateSection('profile');
           showToast(t.toasts.handleTaken(cleanHandle));
           return;
         }
@@ -504,8 +532,7 @@ export default function App() {
       };
       setLocalDrafts((prev) => [fresh, ...prev]);
       setActivePageId(fresh.id);
-      setSection('builder');
-      setEditorTab('profile');
+      navigateSection('profile');
     }
   };
 
@@ -540,8 +567,7 @@ export default function App() {
         updatedAt: new Date().toISOString(),
       });
     }
-    setSection('builder');
-    setEditorTab('profile');
+    navigateSection('links');
     showToast(t.toasts.templateApplied(template.templateTitle));
   };
 
@@ -601,7 +627,7 @@ export default function App() {
     };
     setLocalDrafts((prev) => [blank, ...prev]);
     setActivePageId(blank.id);
-    setEditorTab('profile');
+    navigateSection('profile');
     showToast(t.toasts.blankPageCreated);
   };
 
@@ -649,7 +675,7 @@ export default function App() {
   const handleImportProfile = (imported: BioProfile) => {
     setLocalDrafts((prev) => [imported, ...prev]);
     setActivePageId(imported.id);
-    setSection('builder');
+    navigateSection('links');
   };
 
   const handleCopyQuickLink = () => {
@@ -661,350 +687,504 @@ export default function App() {
     window.setTimeout(() => setCopiedQuickLink(false), 1800);
   };
 
-  const openAccountSettings = () => {
-    setSection('builder');
-    setEditorTab('profile');
+  const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+
+  const createGroupItems: SidebarNavItem[] = [
+    { id: 'links', label: t.nav.links, icon: Link2 },
+    { id: 'profile', label: t.nav.profile, icon: User },
+    { id: 'design', label: t.nav.design, icon: Palette },
+    { id: 'pages', label: t.nav.pages, icon: Layers, count: allPages.length },
+  ];
+
+  const manageGroupItems: SidebarNavItem[] = [
+    { id: 'templates', label: t.nav.templates, icon: LayoutTemplate },
+    { id: 'share', label: t.nav.share, icon: QrCode },
+    { id: 'directory', label: t.nav.directory, icon: Globe },
+    { id: 'analytics', label: t.nav.analytics, icon: BarChart3 },
+    { id: 'account', label: t.nav.account, icon: Shield },
+  ];
+
+  const sectionLabelMap: Record<WorkspaceSection, string> = {
+    links: t.nav.links,
+    profile: t.nav.profile,
+    design: t.nav.design,
+    pages: t.nav.pages,
+    templates: t.nav.templates,
+    share: t.nav.share,
+    directory: t.nav.directory,
+    analytics: t.nav.analytics,
+    account: t.nav.account,
   };
 
-  const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+  const renderSidebarBody = (layoutPrefix: string, isMobileDrawer: boolean) => (
+    <div dir={dir} className="flex flex-col h-full">
+      {/* Brand Header */}
+      <div className="h-16 px-5 border-b border-[#33241C] flex items-center justify-between gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={() => navigateSection('links')}
+          className="min-w-0 text-start cursor-pointer group"
+        >
+          <span className="block font-editorial text-2xl font-bold tracking-tight text-[#F6EFE6] group-hover:text-[#E5C198] transition-colors truncate">
+            {t.brand}
+          </span>
+        </button>
+
+        {isMobileDrawer && (
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label={t.auth.close}
+            className="p-1.5 rounded-lg text-[#BFA995] hover:text-[#F6EFE6] hover:bg-[#2F2119] transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+
+      {/* Navigation Groups */}
+      <nav
+        aria-label="Workspace sections"
+        className="flex-1 overflow-y-auto espresso-scroll px-3 py-5 space-y-6"
+      >
+        {/* Group 1: Page Studio */}
+        <div>
+          <p className="px-3 mb-2 text-[11px] font-semibold tracking-wide text-[#9A826E]">
+            {t.nav.createGroup}
+          </p>
+          <div className="space-y-1">
+            {createGroupItems.map((item) => {
+              const Icon = item.icon;
+              const active = section === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigateSection(item.id)}
+                  className={`relative w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-[13px] rounded-xl transition-colors cursor-pointer ${
+                    active
+                      ? 'text-[#F6EFE6] font-semibold'
+                      : 'text-[#C6B19E] hover:text-[#F6EFE6] hover:bg-[#2A1D16]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId={`${layoutPrefix}-active-bg`}
+                      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                      className="absolute inset-0 rounded-xl bg-[#34241B] border border-[#4D372B]"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2.5 min-w-0">
+                    <Icon
+                      className={`w-4 h-4 shrink-0 transition-colors ${
+                        active ? 'text-[#D4A373]' : 'text-[#9A826E]'
+                      }`}
+                    />
+                    <span className="truncate whitespace-nowrap">{item.label}</span>
+                  </span>
+                  {typeof item.count === 'number' && (
+                    <span
+                      className={`relative z-10 text-[11px] font-mono-num px-1.5 py-0.5 rounded-md ${
+                        active
+                          ? 'bg-[#4A3427] text-[#F6EFE6]'
+                          : 'bg-[#281C15] text-[#A9927E]'
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Group 2: Publish & Account */}
+        <div>
+          <p className="px-3 mb-2 text-[11px] font-semibold tracking-wide text-[#9A826E]">
+            {t.nav.manageGroup}
+          </p>
+          <div className="space-y-1">
+            {manageGroupItems.map((item) => {
+              const Icon = item.icon;
+              const active = section === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigateSection(item.id)}
+                  className={`relative w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-[13px] rounded-xl transition-colors cursor-pointer ${
+                    active
+                      ? 'text-[#F6EFE6] font-semibold'
+                      : 'text-[#C6B19E] hover:text-[#F6EFE6] hover:bg-[#2A1D16]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId={`${layoutPrefix}-active-bg`}
+                      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                      className="absolute inset-0 rounded-xl bg-[#34241B] border border-[#4D372B]"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2.5 min-w-0">
+                    <Icon
+                      className={`w-4 h-4 shrink-0 transition-colors ${
+                        active ? 'text-[#D4A373]' : 'text-[#9A826E]'
+                      }`}
+                    />
+                    <span className="truncate whitespace-nowrap">{item.label}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+
+      {/* Bottom Pinned Footer: Trilingual Switcher & Account */}
+      <div className="p-3.5 border-t border-[#33241C] bg-[#18100C] space-y-3 shrink-0">
+        {/* Language Switcher: English (1st) · Kurdish (2nd) · Arabic (3rd) */}
+        <div
+          className="grid grid-cols-3 gap-1 p-1 bg-[#120C09] rounded-lg border border-[#2D1F17]"
+          role="group"
+          aria-label="Language"
+        >
+          {LANG_ORDER.map((code) => {
+            const active = lang === code;
+            return (
+              <button
+                key={code}
+                type="button"
+                onClick={() => setLang(code)}
+                className={`py-1.5 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  active
+                    ? 'bg-[#3B2920] text-[#F6EFE6]'
+                    : 'text-[#9E8875] hover:text-[#E5D8CA]'
+                }`}
+              >
+                {LANG_META[code].label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Account Strip */}
+        {currentUser ? (
+          <div className="flex items-center gap-2 pt-0.5">
+            <button
+              type="button"
+              onClick={() => navigateSection('account')}
+              className="flex-1 min-w-0 flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-[#2A1D16] transition-colors text-start cursor-pointer"
+            >
+              <div className="w-8 h-8 rounded-full overflow-hidden bg-[#34241B] border border-[#4D372B] shrink-0">
+                {currentUser.photoURL ? (
+                  <img
+                    src={currentUser.photoURL}
+                    alt={currentUser.displayName || 'Account'}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[#E5C198]">
+                    {(currentUser.displayName || currentUser.email || 'K')
+                      .slice(0, 1)
+                      .toUpperCase()}
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="text-xs font-semibold text-[#F6EFE6] truncate">
+                  {currentUser.displayName || currentUser.email}
+                </div>
+                <div
+                  dir="ltr"
+                  className="text-[11px] text-[#9E8875] font-latin truncate"
+                >
+                  {currentUser.email}
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              title={t.toolbar.signOut}
+              aria-label={t.toolbar.signOut}
+              className="p-2 rounded-lg text-[#BFA995] hover:text-[#F6EFE6] hover:bg-[#2F2119] transition-colors cursor-pointer shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setAuthModalOpen(true);
+            }}
+            className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 text-xs font-semibold text-[#1E1510] bg-[#D4A373] hover:bg-[#DFB285] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <LogIn className="w-3.5 h-3.5" />
+            <span>{t.toolbar.signIn}</span>
+          </motion.button>
+        )}
+      </div>
+    </div>
+  );
 
   // --- VIEW MODE A: Public Cloud Handle Page (?u=handle) ---
   if (publicRouteHandle) {
     if (publicPageLoading) {
       return (
-        <div
-          dir={dir}
-          className="min-h-screen bg-[#F7F4EE] flex items-center justify-center p-6"
-        >
-          <div className="w-full max-w-[420px] bg-[#FDFCFA] border border-[#E2DCD0] rounded-2xl p-6 space-y-4 animate-pulse">
-            <div className="w-20 h-20 rounded-2xl bg-[#ECE7DC]" />
-            <div className="h-5 bg-[#ECE7DC] rounded w-1/2" />
-            <div className="h-3.5 bg-[#F2EEE6] rounded w-3/4" />
-            <div className="space-y-2.5 pt-4">
-              <div className="h-12 bg-[#F2EEE6] rounded-xl" />
-              <div className="h-12 bg-[#F2EEE6] rounded-xl" />
-              <div className="h-12 bg-[#F2EEE6] rounded-xl" />
+        <MotionConfig reducedMotion="user">
+          <div
+            dir={dir}
+            className="min-h-screen bg-[#F7F2EC] flex items-center justify-center p-6"
+          >
+            <div className="w-full max-w-[420px] bg-[#FFFDF9] border border-[#E5D8CA] rounded-2xl p-6 space-y-4 animate-pulse">
+              <div className="w-20 h-20 rounded-2xl bg-[#EFE6DC]" />
+              <div className="h-5 bg-[#EFE6DC] rounded w-1/2" />
+              <div className="h-3.5 bg-[#F4ECE3] rounded w-3/4" />
+              <div className="space-y-2.5 pt-4">
+                <div className="h-12 bg-[#F4ECE3] rounded-xl" />
+                <div className="h-12 bg-[#F4ECE3] rounded-xl" />
+                <div className="h-12 bg-[#F4ECE3] rounded-xl" />
+              </div>
             </div>
           </div>
-        </div>
+        </MotionConfig>
       );
     }
 
     if (publicPageNotFound || !publicPageData) {
       return (
-        <div
-          dir={dir}
-          className="min-h-screen bg-[#F7F4EE] flex items-center justify-center p-6"
-        >
-          <div className="max-w-md w-full bg-[#FDFCFA] border border-[#E2DCD0] rounded-2xl p-8 text-center space-y-4">
-            <p dir="ltr" className="text-sm font-mono-num text-[#1B365D] font-semibold">
-              @{publicRouteHandle}
-            </p>
-            <h1 className="font-editorial text-2xl font-bold text-[#1C1917]">
-              {t.publicPage.handleAvailableTitle}
-            </h1>
-            <p className="text-sm text-[#57534E] leading-relaxed">
-              {t.publicPage.handleAvailableDesc(publicRouteHandle)}
-            </p>
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => exitPublicViewToStudio(publicRouteHandle)}
-                className="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-[#FDFCFA] bg-[#1B365D] rounded-lg hover:bg-[#142947] transition-colors cursor-pointer"
+        <MotionConfig reducedMotion="user">
+          <div
+            dir={dir}
+            className="min-h-screen bg-[#F7F2EC] flex items-center justify-center p-6"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, ease: EASE_SMOOTH }}
+              className="max-w-md w-full bg-[#FFFDF9] border border-[#E5D8CA] rounded-2xl p-8 text-center space-y-4"
+            >
+              <p
+                dir="ltr"
+                className="text-sm font-mono-num text-[#7C4D32] font-semibold"
               >
-                {t.publicPage.claimHandleBtn(publicRouteHandle)}
-              </button>
-              <button
-                type="button"
-                onClick={() => exitPublicViewToStudio()}
-                className="w-full sm:w-auto px-4 py-2.5 text-xs font-medium text-[#44403C] bg-white border border-[#D8D1C3] rounded-lg hover:bg-[#F7F4EE] transition-colors cursor-pointer"
-              >
-                {t.publicPage.goHomeBtn}
-              </button>
-            </div>
+                @{publicRouteHandle}
+              </p>
+              <h1 className="font-editorial text-2xl font-bold text-[#231914]">
+                {t.publicPage.handleAvailableTitle}
+              </h1>
+              <p className="text-sm text-[#6E5849] leading-relaxed">
+                {t.publicPage.handleAvailableDesc(publicRouteHandle)}
+              </p>
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => exitPublicViewToStudio(publicRouteHandle)}
+                  className="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] rounded-lg hover:bg-[#382217] transition-colors cursor-pointer"
+                >
+                  {t.publicPage.claimHandleBtn(publicRouteHandle)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => exitPublicViewToStudio()}
+                  className="w-full sm:w-auto px-4 py-2.5 text-xs font-medium text-[#523E32] bg-[#FFFDF9] border border-[#DDD0C0] rounded-lg hover:bg-[#F7F2EC] transition-colors cursor-pointer"
+                >
+                  {t.publicPage.goHomeBtn}
+                </button>
+              </div>
+            </motion.div>
           </div>
-        </div>
+        </MotionConfig>
       );
     }
 
     return (
-      <div className="min-h-screen flex flex-col" dir={dir}>
-        <div className="flex-1">
-          <BioPageView profile={publicPageData} mode="standalone" lang={lang} t={t} />
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen flex flex-col" dir={dir}>
+          <div className="flex-1">
+            <BioPageView profile={publicPageData} mode="standalone" lang={lang} t={t} />
+          </div>
+          <div className="bg-[#1E1510] text-[#D8C5B3] py-3.5 px-4 text-center text-xs border-t border-[#33241C]">
+            <button
+              type="button"
+              onClick={() => exitPublicViewToStudio()}
+              className="hover:text-[#FFFDF9] underline underline-offset-4 cursor-pointer"
+            >
+              {t.publicPage.createOwnCta}
+            </button>
+          </div>
         </div>
-        <div className="bg-[#1C1917] text-[#D6CEBE] py-3.5 px-4 text-center text-xs border-t border-[#292524]">
-          <button
-            type="button"
-            onClick={() => exitPublicViewToStudio()}
-            className="hover:text-white underline underline-offset-4 cursor-pointer"
-          >
-            {t.publicPage.createOwnCta}
-          </button>
-        </div>
-      </div>
+      </MotionConfig>
     );
   }
 
   // --- VIEW MODE B: Encoded Draft Shared Link (#p=...) ---
   if (sharedProfile) {
     return (
-      <div className="min-h-screen flex flex-col" dir={dir}>
-        <div className="flex-1">
-          <BioPageView profile={sharedProfile} mode="standalone" lang={lang} t={t} />
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen flex flex-col" dir={dir}>
+          <div className="flex-1">
+            <BioPageView profile={sharedProfile} mode="standalone" lang={lang} t={t} />
+          </div>
+          <div className="bg-[#1E1510] text-[#D8C5B3] py-3.5 px-4 text-center text-xs border-t border-[#33241C]">
+            <button
+              type="button"
+              onClick={() => exitPublicViewToStudio()}
+              className="hover:text-[#FFFDF9] underline underline-offset-4 cursor-pointer"
+            >
+              {t.publicPage.createOwnCta}
+            </button>
+          </div>
         </div>
-        <div className="bg-[#1C1917] text-[#D6CEBE] py-3.5 px-4 text-center text-xs border-t border-[#292524]">
-          <button
-            type="button"
-            onClick={() => exitPublicViewToStudio()}
-            className="hover:text-white underline underline-offset-4 cursor-pointer"
-          >
-            {t.publicPage.createOwnCta}
-          </button>
-        </div>
-      </div>
+      </MotionConfig>
     );
   }
 
   // --- VIEW MODE C: Full-screen Standalone Preview from Studio ---
   if (standalonePreview) {
     return (
-      <div className="min-h-screen flex flex-col" dir={dir}>
-        <div className="sticky top-0 z-30 bg-[#FDFCFA]/95 backdrop-blur-sm border-b border-[#E2DCD0] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => setStandalonePreview(false)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1917] hover:text-[#1B365D] transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <BackIcon className="w-4 h-4" />
-            <span>{t.nav.backToStudio}</span>
-          </button>
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen flex flex-col" dir={dir}>
+          <div className="sticky top-0 z-30 bg-[#FFFDF9]/95 backdrop-blur-sm border-b border-[#E5D8CA] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => setStandalonePreview(false)}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#231914] hover:text-[#4A2E20] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <BackIcon className="w-4 h-4" />
+              <span>{t.nav.backToStudio}</span>
+            </button>
 
-          <span dir="ltr" className="text-xs font-mono-num text-[#78716C] truncate">
-            ?u={activeProfile.handle}
-          </span>
+            <span dir="ltr" className="text-xs font-mono-num text-[#7E6757] truncate">
+              ?u={activeProfile.handle}
+            </span>
 
-          <button
-            type="button"
-            onClick={handleCopyQuickLink}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#FDFCFA] bg-[#1B365D] rounded-lg hover:bg-[#142947] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            {copiedQuickLink ? (
-              <>
-                <Check className="w-3.5 h-3.5" />
-                <span>{t.studio.copied}</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" />
-                <span>{t.share.copyLink}</span>
-              </>
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={handleCopyQuickLink}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] rounded-lg hover:bg-[#382217] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {copiedQuickLink ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>{t.studio.copied}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>{t.share.copyLink}</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="flex-1">
+            <BioPageView
+              profile={activeProfile}
+              mode="standalone"
+              lang={lang}
+              t={t}
+              onBlockClick={(blk) => recordBlockClick(activeProfile.id, blk)}
+              onShareClick={handleCopyQuickLink}
+            />
+          </div>
         </div>
-
-        <div className="flex-1">
-          <BioPageView
-            profile={activeProfile}
-            mode="standalone"
-            lang={lang}
-            t={t}
-            onBlockClick={(blk) => recordBlockClick(activeProfile.id, blk)}
-            onShareClick={handleCopyQuickLink}
-          />
-        </div>
-      </div>
+      </MotionConfig>
     );
   }
 
-  const chapterNumbers = isRtl ? ['٠١', '٠٢', '٠٣', '٠٤'] : ['01', '02', '03', '04'];
-
-  // --- VIEW MODE D: Main Editorial Studio Workspace ---
+  // --- VIEW MODE D: Espresso Left-Sidebar Workspace ---
   return (
-    <div dir={dir} className="min-h-screen flex flex-col bg-[#F7F4EE] text-[#1C1917]">
-      {/* Strict 3-Zone Editorial Top Bar Contract */}
-      <header className="sticky top-0 z-30 bg-[#FDFCFA]/95 backdrop-blur-sm border-b border-[#E2DCD0]">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single text element wordmark in editorial serif */}
-          <button
-            type="button"
-            onClick={() => setSection('builder')}
-            className="font-editorial text-2xl font-bold tracking-tight text-[#1C1917] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {t.brand}
-          </button>
+    <MotionConfig reducedMotion="user">
+      {/* Outer physical LTR flex shell keeps the Espresso Sidebar firmly on the LEFT in all languages */}
+      <div dir="ltr" className="min-h-screen flex bg-[#F7F2EC] text-[#231914]">
+        {/* Desktop Physical Left Espresso Sidebar */}
+        <aside className="hidden lg:flex lg:flex-col w-[264px] shrink-0 sticky top-0 h-screen bg-[#1E1510] text-[#F6EFE6] border-r border-[#33241C]">
+          {renderSidebarBody('desktop-nav', false)}
+        </aside>
 
-          {/* Zone 2: 5 clean single-line text nav links */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
-          >
-            {(
-              [
-                { id: 'builder', label: t.nav.builder },
-                { id: 'templates', label: t.nav.templates },
-                { id: 'directory', label: t.nav.directory },
-                { id: 'share', label: t.nav.share },
-                { id: 'analytics', label: t.nav.analytics },
-              ] as Array<{ id: WorkspaceSection; label: string }>
-            ).map((item) => {
-              const active = section === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSection(item.id)}
-                  className={`py-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
-                    active
-                      ? 'text-[#1C1917] border-[#1B365D] font-semibold'
-                      : 'text-[#57534E] border-transparent hover:text-[#1C1917]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Zone 3: 1 primary CTA */}
-          <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={openStandaloneMode}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#FDFCFA] bg-[#1C1917] rounded-lg hover:bg-[#292524] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Eye className="w-3.5 h-3.5" />
-              <span>{t.nav.viewPage}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Section Nav Strip */}
-        <div className="md:hidden border-t border-[#EFEAE0] px-3 py-1.5 flex items-center gap-1 overflow-x-auto bg-[#FDFCFA]">
-          {(
-            [
-              { id: 'builder', label: t.nav.builder },
-              { id: 'templates', label: t.nav.templates },
-              { id: 'directory', label: t.nav.directory },
-              { id: 'share', label: t.nav.share },
-              { id: 'analytics', label: t.nav.analytics },
-            ] as Array<{ id: WorkspaceSection; label: string }>
-          ).map((item) => {
-            const active = section === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSection(item.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-[#1B365D] text-[#FDFCFA]'
-                    : 'text-[#57534E] hover:bg-[#F2EEE6]'
-                }`}
+        {/* Mobile Left Slide-In Drawer */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <div className="fixed inset-0 z-50 lg:hidden flex">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onClick={() => setMobileMenuOpen(false)}
+                className="fixed inset-0 bg-[#140D09]/65 backdrop-blur-[2px]"
+              />
+              <motion.aside
+                initial={{ x: '-100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '-100%' }}
+                transition={{ duration: 0.22, ease: EASE_SMOOTH }}
+                className="relative z-10 w-[276px] max-w-[85vw] h-full bg-[#1E1510] text-[#F6EFE6] border-r border-[#33241C] shadow-2xl"
               >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-      </header>
+                {renderSidebarBody('mobile-nav', true)}
+              </motion.aside>
+            </div>
+          )}
+        </AnimatePresence>
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-8">
-        {/* Quiet Operational Utility Ribbon (Account, Language Switcher & Cloud Save) */}
-        <div className="mb-8 pb-4 border-b border-[#E2DCD0] flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            {currentUser ? (
+        {/* Main Right-Hand Content Column (follows active language direction RTL/LTR) */}
+        <div dir={dir} className="flex-1 min-w-0 flex flex-col">
+          {/* Sleek Workspace Top Bar */}
+          <header className="sticky top-0 z-20 h-16 bg-[#FFFDF9]/95 backdrop-blur-sm border-b border-[#E5D8CA] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
-                onClick={openAccountSettings}
-                className="flex items-center gap-3 min-w-0 text-start group cursor-pointer"
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open menu"
+                className="lg:hidden p-2 -ms-1 rounded-lg text-[#523E32] hover:text-[#231914] hover:bg-[#EFE6DC] transition-colors cursor-pointer shrink-0"
               >
-                <div className="w-9 h-9 rounded-full overflow-hidden bg-[#ECE7DC] border border-[#DDD6C7] shrink-0">
-                  {currentUser.photoURL ? (
-                    <img
-                      src={currentUser.photoURL}
-                      alt={currentUser.displayName || 'Account'}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[#57534E]">
-                      {(currentUser.displayName || currentUser.email || 'K')
-                        .slice(0, 1)
-                        .toUpperCase()}
-                    </div>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#1C1917] group-hover:text-[#1B365D] transition-colors truncate">
-                    {currentUser.displayName || currentUser.email}
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#78716C] truncate">
-                    <span dir="ltr" className="font-latin truncate">
-                      {currentUser.email}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums shrink-0">
-                      {t.toolbar.publishedPagesCount(cloudPages.length)}
-                    </span>
-                  </div>
-                </div>
+                <Menu className="w-5 h-5" />
               </button>
-            ) : (
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#1C1917]">
-                  {t.toolbar.guestTitle}
-                </p>
-                <p className="text-xs text-[#78716C] mt-0.5">
-                  {t.toolbar.guestSubtitle}
-                </p>
+
+              <div className="min-w-0 flex items-center gap-2.5">
+                <span className="font-editorial text-lg sm:text-xl font-bold text-[#231914] truncate">
+                  {sectionLabelMap[section]}
+                </span>
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#7E6757] truncate">
+                  <span aria-hidden="true">·</span>
+                  <span dir="ltr" className="font-mono-num text-[#6E5849]">
+                    @{activeProfile.handle}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {activeProfile.isCloud
+                      ? t.studio.published
+                      : t.studio.localDraft}
+                  </span>
+                </span>
               </div>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            {/* Trilingual Switcher: English (1st) · Kurdish (2nd) · Arabic (3rd) */}
-            <div
-              className="inline-flex items-center gap-0.5 p-0.5 bg-[#ECE7DC] rounded-lg border border-[#E2DCD0]"
-              role="group"
-              aria-label="Language"
-            >
-              <Globe className="w-3.5 h-3.5 text-[#78716C] mx-1.5 shrink-0" />
-              {LANG_ORDER.map((code) => {
-                const active = lang === code;
-                return (
-                  <button
-                    key={code}
-                    type="button"
-                    onClick={() => setLang(code)}
-                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'bg-[#FDFCFA] text-[#1C1917] shadow-xs'
-                        : 'text-[#57534E] hover:text-[#1C1917]'
-                    }`}
-                  >
-                    {LANG_META[code].label}
-                  </button>
-                );
-              })}
             </div>
 
-            {currentUser ? (
-              <>
-                <button
+            {/* Strictly 2 Concise Primary Actions */}
+            <div className="flex items-center gap-2 shrink-0">
+              {currentUser ? (
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
                   type="button"
                   disabled={isPublishing || (activeProfile.isCloud && !isDirty)}
                   onClick={() => void handlePublishOrSave()}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                     activeProfile.isCloud && !isDirty
-                      ? 'bg-[#ECE7DC] text-[#57534E] cursor-default'
-                      : 'bg-[#1B365D] text-[#FDFCFA] hover:bg-[#142947]'
+                      ? 'bg-[#EFE6DC] text-[#6E5849] cursor-default'
+                      : 'bg-[#4A2E20] text-[#FFFDF9] hover:bg-[#382217] cursor-pointer'
                   }`}
                 >
                   {activeProfile.isCloud && !isDirty ? (
                     <>
-                      <Cloud className="w-3.5 h-3.5 text-[#1B365D]" />
-                      <span>{t.toolbar.saved}</span>
+                      <Cloud className="w-3.5 h-3.5 text-[#7C4D32]" />
+                      <span className="hidden sm:inline">{t.toolbar.saved}</span>
                     </>
                   ) : (
                     <>
@@ -1018,343 +1198,298 @@ export default function App() {
                       </span>
                     </>
                   )}
-                </button>
-
-                <button
+                </motion.button>
+              ) : (
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
                   type="button"
-                  onClick={openAccountSettings}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#44403C] bg-[#FDFCFA] border border-[#D8D1C3] rounded-lg hover:bg-[#F2EEE6] transition-colors cursor-pointer whitespace-nowrap"
+                  onClick={() => setAuthModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] rounded-lg hover:bg-[#382217] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <Shield className="w-3.5 h-3.5 text-[#1B365D]" />
-                  <span>{t.toolbar.accountSettings}</span>
-                </button>
+                  <CloudUpload className="w-3.5 h-3.5" />
+                  <span>{t.toolbar.publishPage}</span>
+                </motion.button>
+              )}
 
-                <button
-                  type="button"
-                  onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#44403C] bg-[#FDFCFA] border border-[#D8D1C3] rounded-lg hover:bg-[#F2EEE6] transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>{t.toolbar.signOut}</span>
-                </button>
-              </>
-            ) : (
-              <button
+              <motion.button
+                whileTap={{ scale: 0.98 }}
                 type="button"
-                onClick={() => setAuthModalOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#FDFCFA] bg-[#1B365D] rounded-lg hover:bg-[#142947] transition-colors cursor-pointer whitespace-nowrap"
+                onClick={openStandaloneMode}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#FFFDF9] bg-[#231914] rounded-lg hover:bg-[#38271E] transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>{t.toolbar.signIn}</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {section === 'builder' && (
-          <div className="space-y-6">
-            {/* Editorial Studio Title Row */}
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1C1917] tracking-tight">
-                  {t.studio.title}
-                </h1>
-                <p className="text-xs text-[#57534E] mt-1.5">
-                  {t.studio.activePage}:{' '}
-                  <span className="font-semibold text-[#1C1917]">
-                    {activeProfile.displayName}
-                  </span>
-                  <span className="mx-1.5" aria-hidden="true">
-                    ·
-                  </span>
-                  <span dir="ltr" className="font-latin">
-                    @{activeProfile.handle}
-                  </span>
-                  <span className="mx-1.5" aria-hidden="true">
-                    ·
-                  </span>
-                  <span>
-                    {activeProfile.isCloud ? t.studio.published : t.studio.localDraft}
-                  </span>
-                </p>
-              </div>
-
-              {/* Mobile Preview Toggle */}
-              <div className="flex lg:hidden items-center gap-1 p-1 bg-[#ECE7DC] rounded-lg">
-                <button
-                  type="button"
-                  onClick={() => setMobileShowPreview(false)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
-                    !mobileShowPreview
-                      ? 'bg-[#FDFCFA] text-[#1C1917] shadow-xs'
-                      : 'text-[#57534E]'
-                  }`}
-                >
-                  {t.studio.editMode}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMobileShowPreview(true)}
-                  className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
-                    mobileShowPreview
-                      ? 'bg-[#FDFCFA] text-[#1C1917] shadow-xs'
-                      : 'text-[#57534E]'
-                  }`}
-                >
-                  <Smartphone className="w-3.5 h-3.5" />
-                  <span>{t.studio.previewMode}</span>
-                </button>
-              </div>
+                <Eye className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{t.nav.viewPage}</span>
+              </motion.button>
             </div>
+          </header>
 
-            {/* 2-Column Editorial Studio Split */}
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_396px] gap-8 items-start">
-              {/* Main Editor Sheet */}
-              <div
-                className={`bg-[#FDFCFA] border border-[#E2DCD0] rounded-xl overflow-hidden ${
-                  mobileShowPreview ? 'hidden lg:block' : 'block'
-                }`}
-              >
-                {/* Clean Numbered Chapter Tabs */}
-                <div className="px-4 sm:px-6 pt-4 pb-3 border-b border-[#E2DCD0] bg-[#FAF8F4] flex items-center gap-1.5 overflow-x-auto">
-                  {(
-                    [
-                      { id: 'links', num: chapterNumbers[0], label: t.studio.tabs.links, icon: Link2 },
-                      { id: 'profile', num: chapterNumbers[1], label: t.studio.tabs.profile, icon: User },
-                      { id: 'design', num: chapterNumbers[2], label: t.studio.tabs.design, icon: Palette },
-                      {
-                        id: 'pages',
-                        num: chapterNumbers[3],
-                        label: `${t.studio.tabs.pages} (${allPages.length})`,
-                        icon: Layers,
-                      },
-                    ] as Array<{
-                      id: EditorTab;
-                      num: string;
-                      label: string;
-                      icon: React.FC<{ className?: string }>;
-                    }>
-                  ).map((tab) => {
-                    const Icon = tab.icon;
-                    const active = editorTab === tab.id;
-                    return (
+          {/* Main Animated Section Viewport */}
+          <main className="flex-1 w-full max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-8">
+            <AnimatePresence mode="wait">
+              {isBuilderSection ? (
+                <motion.div
+                  key={`builder-${section}`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                  className="space-y-6"
+                >
+                  {/* Clean Mobile Edit / Preview Switch (< xl) */}
+                  <div className="flex xl:hidden items-center justify-between gap-3">
+                    <p className="text-xs text-[#6E5849] truncate">
+                      {t.studio.activePage}:{' '}
+                      <span className="font-semibold text-[#231914]">
+                        {activeProfile.displayName}
+                      </span>
+                    </p>
+                    <div className="inline-flex items-center gap-1 p-1 bg-[#EFE6DC] rounded-lg border border-[#E5D8CA] shrink-0">
                       <button
-                        key={tab.id}
                         type="button"
-                        onClick={() => setEditorTab(tab.id)}
-                        className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                          active
-                            ? 'bg-[#1B365D] text-[#FDFCFA]'
-                            : 'text-[#57534E] hover:text-[#1C1917] hover:bg-[#EFEAE0]'
+                        onClick={() => setMobileShowPreview(false)}
+                        className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
+                          !mobileShowPreview
+                            ? 'bg-[#FFFDF9] text-[#231914] shadow-xs'
+                            : 'text-[#6E5849]'
                         }`}
                       >
-                        <Icon className="w-3.5 h-3.5" />
-                        <span className="opacity-70 font-mono-num">{tab.num}.</span>
-                        <span>{tab.label}</span>
+                        {t.studio.editMode}
                       </button>
-                    );
-                  })}
-                </div>
+                      <button
+                        type="button"
+                        onClick={() => setMobileShowPreview(true)}
+                        className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
+                          mobileShowPreview
+                            ? 'bg-[#FFFDF9] text-[#231914] shadow-xs'
+                            : 'text-[#6E5849]'
+                        }`}
+                      >
+                        <Smartphone className="w-3.5 h-3.5" />
+                        <span>{t.studio.previewMode}</span>
+                      </button>
+                    </div>
+                  </div>
 
-                {/* Tab Body */}
-                <div className="p-6 sm:p-7">
-                  {editorTab === 'profile' && (
-                    <ProfileEditor
+                  {/* Focused 2-Column Studio Grid: Clean Dedicated Editor + Sticky Live Phone Preview */}
+                  <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_372px] gap-8 items-start">
+                    {/* Single Focused Editor Sheet (No nested tabs!) */}
+                    <section
+                      className={`bg-[#FFFDF9] border border-[#E5D8CA] rounded-2xl p-5 sm:p-7 ${
+                        mobileShowPreview ? 'hidden xl:block' : 'block'
+                      }`}
+                    >
+                      {section === 'links' && (
+                        <BlocksEditor
+                          profile={activeProfile}
+                          lang={lang}
+                          t={t}
+                          onChange={updateActiveProfile}
+                        />
+                      )}
+                      {section === 'profile' && (
+                        <ProfileEditor
+                          profile={activeProfile}
+                          currentUserId={currentUser?.uid}
+                          t={t}
+                          onChange={updateActiveProfile}
+                        />
+                      )}
+                      {section === 'design' && (
+                        <DesignEditor
+                          profile={activeProfile}
+                          t={t}
+                          onChange={updateActiveProfile}
+                        />
+                      )}
+                      {section === 'pages' && (
+                        <PagesManager
+                          pages={allPages}
+                          activePageId={activeProfile.id}
+                          isSignedIn={Boolean(currentUser)}
+                          t={t}
+                          onSelectPage={(id) => {
+                            setActivePageId(id);
+                            showToast(t.toasts.activeSwitched);
+                          }}
+                          onCreateBlankPage={handleCreateBlankPage}
+                          onDuplicatePage={handleDuplicatePage}
+                          onDeletePage={(p) => void handleDeletePage(p)}
+                        />
+                      )}
+                    </section>
+
+                    {/* Sticky Live Mobile Preview Column */}
+                    <aside
+                      className={`xl:sticky xl:top-22 flex flex-col items-center ${
+                        mobileShowPreview ? 'flex' : 'hidden xl:flex'
+                      }`}
+                    >
+                      {/* Roasted Espresso Phone Bezel */}
+                      <div className="w-full max-w-[356px] rounded-[36px] p-2.5 bg-[#1E1510] shadow-lg border border-[#38271E]">
+                        <div className="w-24 h-4 bg-[#1E1510] rounded-b-xl mx-auto mb-1 flex items-center justify-center">
+                          <span className="w-10 h-1 rounded-full bg-[#4A3529]" />
+                        </div>
+                        <div className="w-full h-[620px] rounded-[26px] overflow-y-auto preview-scroll bg-white">
+                          <BioPageView
+                            profile={activeProfile}
+                            mode="preview"
+                            lang={lang}
+                            t={t}
+                            onBlockClick={(blk) => {
+                              recordBlockClick(activeProfile.id, blk);
+                              showToast(t.toasts.clickRecorded(blk.title));
+                            }}
+                            onShareClick={handleCopyQuickLink}
+                          />
+                        </div>
+                      </div>
+
+                      <p className="mt-3 text-[11px] text-[#7E6757]">
+                        {t.studio.mobileCaption}
+                      </p>
+
+                      {/* Compact Share Bar Under Phone */}
+                      <div className="mt-2.5 w-full max-w-[356px] flex items-center justify-between gap-2 px-3.5 py-2.5 bg-[#FFFDF9] border border-[#E5D8CA] rounded-xl">
+                        <span
+                          dir="ltr"
+                          className="text-xs font-mono-num text-[#6E5849] truncate"
+                        >
+                          ?u={activeProfile.handle}
+                        </span>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={handleCopyQuickLink}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#231914] bg-[#EFE6DC] hover:bg-[#E5D8CA] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            {copiedQuickLink ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-[#4A2E20]" />
+                                <span>{t.studio.copied}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>{t.studio.copy}</span>
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => navigateSection('share')}
+                            title={t.nav.share}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] hover:bg-[#382217] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            <QrCode className="w-3.5 h-3.5" />
+                            <span>QR</span>
+                          </button>
+                        </div>
+                      </div>
+                    </aside>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={`full-${section}`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                  className="max-w-[1120px]"
+                >
+                  {section === 'templates' && (
+                    <TemplatesGallery
+                      lang={lang}
+                      t={t}
+                      onApplyTemplate={handleApplyTemplate}
+                    />
+                  )}
+
+                  {section === 'directory' && (
+                    <PublicDirectoryView
+                      lang={lang}
+                      t={t}
+                      onOpenPublicHandle={openPublicHandleView}
+                      onStartCreating={() => navigateSection('links')}
+                    />
+                  )}
+
+                  {section === 'share' && (
+                    <ShareQrStudio
                       profile={activeProfile}
+                      isSignedIn={Boolean(currentUser)}
+                      isPublishing={isPublishing}
+                      lang={lang}
+                      t={t}
+                      onPublishOrSave={() => void handlePublishOrSave()}
+                      onOpenStandalone={openStandaloneMode}
+                      onImportProfile={handleImportProfile}
+                    />
+                  )}
+
+                  {section === 'analytics' && (
+                    <AnalyticsView
+                      profile={activeProfile}
+                      analytics={activeAnalytics}
+                      lang={lang}
+                      t={t}
+                      onResetAnalytics={() => {
+                        setAnalyticsMap((prev) => ({
+                          ...prev,
+                          [activeProfile.id]: EMPTY_ANALYTICS,
+                        }));
+                        showToast(t.toasts.analyticsReset);
+                      }}
+                    />
+                  )}
+
+                  {section === 'account' && (
+                    <AccountSecurityPanel
                       user={currentUser}
                       t={t}
-                      onChange={updateActiveProfile}
                       onOpenAuthModal={() => setAuthModalOpen(true)}
                       onToast={showToast}
                       onUserRefreshed={() => setUserRefreshTick((n) => n + 1)}
                     />
                   )}
-                  {editorTab === 'links' && (
-                    <BlocksEditor
-                      profile={activeProfile}
-                      lang={lang}
-                      t={t}
-                      onChange={updateActiveProfile}
-                    />
-                  )}
-                  {editorTab === 'design' && (
-                    <DesignEditor
-                      profile={activeProfile}
-                      t={t}
-                      onChange={updateActiveProfile}
-                    />
-                  )}
-                  {editorTab === 'pages' && (
-                    <PagesManager
-                      pages={allPages}
-                      activePageId={activeProfile.id}
-                      isSignedIn={Boolean(currentUser)}
-                      t={t}
-                      onSelectPage={(id) => {
-                        setActivePageId(id);
-                        showToast(t.toasts.activeSwitched);
-                      }}
-                      onCreateBlankPage={handleCreateBlankPage}
-                      onDuplicatePage={handleDuplicatePage}
-                      onDeletePage={(p) => void handleDeletePage(p)}
-                    />
-                  )}
-                </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </main>
+
+          {/* Quiet Warm Footer */}
+          <footer className="mt-10 border-t border-[#E5D8CA] bg-[#FFFDF9]">
+            <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[#7E6757]">
+              <span>{t.footerTagline}</span>
+              <div className="flex items-center gap-5">
+                <button
+                  type="button"
+                  onClick={() => navigateSection('directory')}
+                  className="hover:text-[#231914] transition-colors cursor-pointer"
+                >
+                  {t.nav.directory}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateSection('templates')}
+                  className="hover:text-[#231914] transition-colors cursor-pointer"
+                >
+                  {t.nav.templates}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateSection('share')}
+                  className="hover:text-[#231914] transition-colors cursor-pointer"
+                >
+                  {t.nav.share}
+                </button>
               </div>
-
-              {/* Sticky Live Mobile Preview Column */}
-              <aside
-                className={`lg:sticky lg:top-22 flex flex-col items-center ${
-                  mobileShowPreview ? 'flex' : 'hidden lg:flex'
-                }`}
-              >
-                {/* Device Frame */}
-                <div className="w-full max-w-[366px] rounded-[36px] p-2.5 bg-[#1C1917] shadow-md border border-[#292524]">
-                  <div className="w-24 h-4 bg-[#1C1917] rounded-b-xl mx-auto mb-1 flex items-center justify-center">
-                    <span className="w-10 h-1 rounded-full bg-[#44403C]" />
-                  </div>
-                  <div className="w-full h-[640px] rounded-[26px] overflow-y-auto preview-scroll bg-white">
-                    <BioPageView
-                      profile={activeProfile}
-                      mode="preview"
-                      lang={lang}
-                      t={t}
-                      onBlockClick={(blk) => {
-                        recordBlockClick(activeProfile.id, blk);
-                        showToast(t.toasts.clickRecorded(blk.title));
-                      }}
-                      onShareClick={handleCopyQuickLink}
-                    />
-                  </div>
-                </div>
-
-                {/* Archival Figure Caption & Share Strip */}
-                <p className="mt-3 text-[11px] text-[#78716C]">
-                  {t.studio.mobileCaption}
-                </p>
-
-                <div className="mt-2.5 w-full max-w-[366px] flex items-center justify-between gap-2 px-3.5 py-2.5 bg-[#FDFCFA] border border-[#E2DCD0] rounded-xl">
-                  <span
-                    dir="ltr"
-                    className="text-xs font-mono-num text-[#57534E] truncate"
-                  >
-                    ?u={activeProfile.handle}
-                  </span>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={handleCopyQuickLink}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#1C1917] bg-[#EFEAE0] hover:bg-[#E2DCD0] rounded-md transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      {copiedQuickLink ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-[#1B365D]" />
-                          <span>{t.studio.copied}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>{t.studio.copy}</span>
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setSection('share')}
-                      title={t.nav.share}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#1B365D] bg-[#EEF2F7] hover:bg-[#E2E8F0] rounded-md transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <QrCode className="w-3.5 h-3.5" />
-                      <span>QR</span>
-                    </button>
-                  </div>
-                </div>
-              </aside>
             </div>
-          </div>
-        )}
-
-        {section === 'templates' && (
-          <TemplatesGallery
-            lang={lang}
-            t={t}
-            onApplyTemplate={handleApplyTemplate}
-          />
-        )}
-
-        {section === 'directory' && (
-          <PublicDirectoryView
-            lang={lang}
-            t={t}
-            onOpenPublicHandle={openPublicHandleView}
-            onStartCreating={() => {
-              setSection('builder');
-              setEditorTab('profile');
-            }}
-          />
-        )}
-
-        {section === 'share' && (
-          <ShareQrStudio
-            profile={activeProfile}
-            isSignedIn={Boolean(currentUser)}
-            isPublishing={isPublishing}
-            lang={lang}
-            t={t}
-            onPublishOrSave={() => void handlePublishOrSave()}
-            onOpenStandalone={openStandaloneMode}
-            onImportProfile={handleImportProfile}
-          />
-        )}
-
-        {section === 'analytics' && (
-          <AnalyticsView
-            profile={activeProfile}
-            analytics={activeAnalytics}
-            lang={lang}
-            t={t}
-            onResetAnalytics={() => {
-              setAnalyticsMap((prev) => ({
-                ...prev,
-                [activeProfile.id]: EMPTY_ANALYTICS,
-              }));
-              showToast(t.toasts.analyticsReset);
-            }}
-          />
-        )}
-      </main>
-
-      {/* Quiet Editorial Footer */}
-      <footer className="mt-14 border-t border-[#E2DCD0] bg-[#FDFCFA]">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#78716C]">
-          <span>{t.footerTagline}</span>
-          <div className="flex items-center gap-5">
-            <button
-              type="button"
-              onClick={() => setSection('directory')}
-              className="hover:text-[#1C1917] cursor-pointer"
-            >
-              {t.nav.directory}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSection('templates')}
-              className="hover:text-[#1C1917] cursor-pointer"
-            >
-              {t.nav.templates}
-            </button>
-            <button
-              type="button"
-              onClick={() => setSection('share')}
-              className="hover:text-[#1C1917] cursor-pointer"
-            >
-              {t.nav.share}
-            </button>
-          </div>
+          </footer>
         </div>
-      </footer>
+      </div>
 
       {/* Unified Sign-In / Sign-Up / Reset Password Modal */}
       <AuthModal
@@ -1368,16 +1503,23 @@ export default function App() {
         }}
       />
 
-      {/* Subtle Transient Toast */}
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 end-5 z-50 px-4 py-2.5 text-xs font-semibold text-[#FDFCFA] bg-[#1C1917] rounded-lg shadow-md border border-[#292524]"
-        >
-          {toastMessage}
-        </div>
-      )}
-    </div>
+      {/* Animated Espresso Toast */}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            key="toast"
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.97 }}
+            transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+            className="fixed bottom-5 end-5 z-50 px-4 py-2.5 text-xs font-semibold text-[#F6EFE6] bg-[#1E1510] rounded-xl shadow-lg border border-[#4A3529]"
+          >
+            {toastMessage}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
   );
 }

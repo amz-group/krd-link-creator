@@ -92,5 +92,14 @@ export interface ProfileAnalytics {
   recentEvents: ClickEventRecord[];
 }
 
-export type WorkspaceSection = 'builder' | 'templates' | 'directory' | 'share' | 'analytics';
+export type WorkspaceSection =
+  | 'links'
+  | 'profile'
+  | 'design'
+  | 'pages'
+  | 'templates'
+  | 'share'
+  | 'directory'
+  | 'analytics'
+  | 'account';
 export type EditorTab = 'profile' | 'links' | 'design' | 'pages';

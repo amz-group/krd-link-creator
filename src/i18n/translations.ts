@@ -23,6 +23,13 @@ export interface Translations {
   footerTagline: string;
   nav: {
     builder: string;
+    createGroup: string;
+    manageGroup: string;
+    links: string;
+    profile: string;
+    design: string;
+    pages: string;
+    account: string;
     templates: string;
     directory: string;
     share: string;
@@ -337,6 +344,13 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
     footerTagline: 'KurdLink — Academic, Media & Business Link Studio',
     nav: {
       builder: 'Studio',
+      createGroup: 'Page Studio',
+      manageGroup: 'Publish & Account',
+      links: 'Links',
+      profile: 'Profile',
+      design: 'Design',
+      pages: 'My Pages',
+      account: 'Account & Password',
       templates: 'Templates',
       directory: 'Directory',
       share: 'Share & QR',
@@ -657,11 +671,11 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       subtle: 'Subtle Tinted',
     },
     themes: {
-      'academic-ivory': { name: 'Academic Ivory', subtitle: 'Archival paper & Oxford navy' },
+      'academic-ivory': { name: 'Espresso & Crema', subtitle: 'Warm oat paper & dark espresso' },
       'editorial-light': { name: 'Classic White', subtitle: 'Clean editorial clarity' },
       'broadcast-dark': { name: 'Broadcast Dark', subtitle: 'For anchors, studios & video' },
       'executive-emerald': { name: 'Executive Emerald', subtitle: 'Prestige for firms & advisors' },
-      'studio-sand': { name: 'Warm Stone', subtitle: 'Refined cafes & architecture' },
+      'studio-sand': { name: 'Roasted Latte', subtitle: 'Refined cafes & architecture' },
       'newsroom-navy': { name: 'Newsroom Navy', subtitle: 'Journalism & public affairs' },
       'minimal-ink': { name: 'Minimal Ink', subtitle: 'Monochrome studio restraint' },
     },
@@ -693,6 +707,13 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
     footerTagline: 'کوردلینک — سەکۆی ئەکادیمی و گشتی بۆ دروستکردنی پەڕەی لینک و کارتی دیجیتاڵی',
     nav: {
       builder: 'دروستکەر',
+      createGroup: 'دروستکردنی پەڕە',
+      manageGroup: 'بڵاوکردنەوە و هەژمار',
+      links: 'لینکەکان',
+      profile: 'پرۆفایل',
+      design: 'ڕووکار و ڕەنگ',
+      pages: 'پەڕەکانم',
+      account: 'هەژمار و پاسۆرد',
       templates: 'قاڵبەکان',
       directory: 'پەڕە گشتییەکان',
       share: 'بڵاوکردنەوە و QR',
@@ -1049,6 +1070,13 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
     footerTagline: 'كوردلينك — منصة أكاديمية وعامة لإنشاء صفحات الروابط والبطاقات الرقمية',
     nav: {
       builder: 'الاستوديو',
+      createGroup: 'إنشاء الصفحة',
+      manageGroup: 'النشر والحساب',
+      links: 'الروابط',
+      profile: 'الملف الشخصي',
+      design: 'المظهر والألوان',
+      pages: 'صفحاتي',
+      account: 'الحساب وكلمة المرور',
       templates: 'القوالب',
       directory: 'الدليل العام',
       share: 'النشر و QR',

@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { BioProfile, ButtonRadius, ButtonVariant } from '../types/bio';
 import { THEME_LIST } from '../data/themes';
@@ -30,11 +31,11 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
     <div className="space-y-8">
       {/* Theme Selection */}
       <section>
-        <div className="pb-4 mb-5 border-b border-[#EAE4D8]">
-          <h2 className="font-editorial text-xl font-bold text-[#1C1917]">
+        <div className="pb-4 mb-5 border-b border-[#E5D8CA]">
+          <h2 className="font-editorial text-2xl font-bold text-[#231914]">
             {t.design.title}
           </h2>
-          <p className="text-xs text-[#57534E] mt-1">
+          <p className="text-xs text-[#6E5849] mt-1">
             {t.design.subtitle}
           </p>
         </div>
@@ -44,14 +45,16 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
             const active = profile.themeId === theme.id;
             const themeMeta = t.themes[theme.id];
             return (
-              <button
+              <motion.button
                 key={theme.id}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.99 }}
                 type="button"
                 onClick={() => update('themeId', theme.id)}
-                className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border text-start transition-all cursor-pointer ${
+                className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border text-start transition-colors cursor-pointer ${
                   active
-                    ? 'border-[#1B365D] bg-[#F4F6FA] ring-1 ring-[#1B365D]/20'
-                    : 'border-[#E2DCD0] bg-white hover:border-[#C8BFA9]'
+                    ? 'border-[#4A2E20] bg-[#FAF4EC] ring-1 ring-[#4A2E20]/20'
+                    : 'border-[#E5D8CA] bg-white hover:border-[#C7B39F]'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -69,80 +72,82 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
                     />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#1C1917] truncate">
+                    <div className="text-sm font-semibold text-[#231914] truncate">
                       {themeMeta?.name || theme.nameKu}
                     </div>
-                    <div className="text-xs text-[#78716C] truncate mt-0.5">
+                    <div className="text-xs text-[#8C7362] truncate mt-0.5">
                       {themeMeta?.subtitle || theme.subtitleKu}
                     </div>
                   </div>
                 </div>
 
                 {active && (
-                  <span className="w-5 h-5 rounded-full bg-[#1B365D] text-[#FDFCFA] flex items-center justify-center shrink-0">
+                  <span className="w-5 h-5 rounded-full bg-[#4A2E20] text-[#FFFDF9] flex items-center justify-center shrink-0">
                     <Check className="w-3.5 h-3.5" />
                   </span>
                 )}
-              </button>
+              </motion.button>
             );
           })}
         </div>
       </section>
 
-      <hr className="border-[#EAE4D8]" />
+      <hr className="border-[#E5D8CA]" />
 
       {/* Button Style */}
       <section>
-        <h3 className="font-editorial text-lg font-bold text-[#1C1917] mb-3.5">
+        <h3 className="font-editorial text-xl font-bold text-[#231914] mb-4">
           {t.design.buttonStyleTitle}
         </h3>
 
         <div className="space-y-4">
           <div>
-            <span className="block text-xs font-semibold text-[#44403C] mb-2">
+            <span className="block text-xs font-semibold text-[#4A382E] mb-2">
               {t.design.cornersLabel}
             </span>
             <div className="grid grid-cols-3 gap-2">
               {RADIUS_IDS.map((id) => {
                 const active = profile.buttonRadius === id;
                 return (
-                  <button
+                  <motion.button
                     key={id}
+                    whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={() => update('buttonRadius', id)}
                     className={`px-3 py-2.5 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap truncate ${
                       active
-                        ? 'bg-[#1B365D] text-[#FDFCFA] border-[#1B365D]'
-                        : 'bg-white text-[#44403C] border-[#DDD6C7] hover:border-[#A8A29E]'
+                        ? 'bg-[#4A2E20] text-[#FFFDF9] border-[#4A2E20]'
+                        : 'bg-white text-[#4A382E] border-[#DCCEC0] hover:border-[#A48E7B]'
                     }`}
                   >
                     {t.radii[id]}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
           </div>
 
           <div>
-            <span className="block text-xs font-semibold text-[#44403C] mb-2">
+            <span className="block text-xs font-semibold text-[#4A382E] mb-2">
               {t.design.fillLabel}
             </span>
             <div className="grid grid-cols-3 gap-2">
               {VARIANT_IDS.map((id) => {
                 const active = profile.buttonVariant === id;
                 return (
-                  <button
+                  <motion.button
                     key={id}
+                    whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={() => update('buttonVariant', id)}
                     className={`px-3 py-2.5 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap truncate ${
                       active
-                        ? 'bg-[#1B365D] text-[#FDFCFA] border-[#1B365D]'
-                        : 'bg-white text-[#44403C] border-[#DDD6C7] hover:border-[#A8A29E]'
+                        ? 'bg-[#4A2E20] text-[#FFFDF9] border-[#4A2E20]'
+                        : 'bg-white text-[#4A382E] border-[#DCCEC0] hover:border-[#A48E7B]'
                     }`}
                   >
                     {t.variants[id]}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
