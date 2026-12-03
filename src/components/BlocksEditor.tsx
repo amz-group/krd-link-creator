@@ -15,25 +15,42 @@ import {
   Trash2,
 } from 'lucide-react';
 import { BioBlock, BioProfile, BlockType, PlatformId } from '../types/bio';
-import { ASSET_PATHS, PLATFORM_LABELS } from '../data/templates';
+import { ASSET_PATHS } from '../data/templates';
 import { detectPlatformFromUrl } from '../utils/share';
 import { compressImageFile } from '../services/bioService';
 import { PlatformIcon } from './PlatformIcon';
+import { AppLang, Translations } from '../i18n/translations';
 
 interface BlocksEditorProps {
   profile: BioProfile;
+  lang: AppLang;
+  t: Translations;
   onChange: (updated: BioProfile) => void;
 }
 
-const BLOCK_TYPE_NAMES: Record<BlockType, string> = {
-  link: 'لینک',
-  featured: 'کارتی میدیایی',
-  business_info: 'کاتی کار و ناونیشان',
-  heading: 'سەردێڕی بەش',
-};
+const PLATFORM_IDS: PlatformId[] = [
+  'website',
+  'instagram',
+  'facebook',
+  'youtube',
+  'tiktok',
+  'x',
+  'telegram',
+  'whatsapp',
+  'snapchat',
+  'linkedin',
+  'podcast',
+  'maps',
+  'menu',
+  'press',
+  'phone',
+  'email',
+];
 
 export const BlocksEditor: React.FC<BlocksEditorProps> = ({
   profile,
+  lang,
+  t,
   onChange,
 }) => {
   const [expandedId, setExpandedId] = useState<string | null>(
@@ -56,9 +73,24 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
       newBlock = {
         id,
         type: 'featured',
-        kicker: 'تازەترین بەرهەم',
-        title: 'ناونیشانی ڕاپۆرت، ڤیدیۆ یان پڕۆژەی تایبەت',
-        subtitle: 'کلیک بکە بۆ بینینی وردەکاری تەواو',
+        kicker:
+          lang === 'ku'
+            ? 'تازەترین بڵاوکراوە'
+            : lang === 'ar'
+              ? 'أحدث منشور'
+              : 'Featured Publication',
+        title:
+          lang === 'ku'
+            ? 'ناونیشانی ڕاپۆرت، توێژینەوە یان ڤیدیۆی تایبەت'
+            : lang === 'ar'
+              ? 'عنوان التقرير أو الدراسة أو الفيديو المميز'
+              : 'Featured Paper, Report, or Video Title',
+        subtitle:
+          lang === 'ku'
+            ? 'کلیک بکە بۆ بینینی دەق یان ڤیدیۆی تەواو'
+            : lang === 'ar'
+              ? 'اضغط للمشاهدة أو القراءة الكاملة'
+              : 'Click to view full manuscript or video',
         url: 'https://youtube.com',
         platform: 'youtube',
         thumbnailUrl: ASSET_PATHS.thumbFeaturedReport,
@@ -69,10 +101,20 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
       newBlock = {
         id,
         type: 'business_info',
-        title: 'کاتی کارکردن و ناونیشان',
-        subtitle: 'شەقامی سەرەکی، نهۆمی دووەم',
-        metaLeft: 'شەممە – پێنجشەممە ٠٩:٠٠ – ١٨:٠٠',
-        metaRight: profile.location || 'هەولێر',
+        title: t.blocks.addHours,
+        subtitle:
+          lang === 'ku'
+            ? 'شەقامی سەرەکی، نهۆمی دووەم'
+            : lang === 'ar'
+              ? 'الشارع الرئيسي، الطابق الثاني'
+              : 'Main Campus or Office Building, Floor 2',
+        metaLeft:
+          lang === 'ku'
+            ? 'شەممە – پێنجشەممە ٠٩:٠٠ – ١٨:٠٠'
+            : lang === 'ar'
+              ? 'السبت – الخميس ٠٩:٠٠ – ١٨:٠٠'
+              : 'Mon – Thu · 09:00 – 17:00',
+        metaRight: profile.location || 'Erbil',
         url: 'https://maps.google.com',
         platform: 'maps',
         active: true,
@@ -81,7 +123,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
       newBlock = {
         id,
         type: 'heading',
-        title: 'بەشی نوێ',
+        title: t.blocks.defaultNewHeading,
         url: '',
         platform: 'website',
         active: true,
@@ -90,7 +132,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
       newBlock = {
         id,
         type: 'link',
-        title: 'لینکێکی نوێ',
+        title: t.blocks.defaultNewLink,
         subtitle: '',
         url: 'https://',
         platform: 'website',
@@ -129,7 +171,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
     const copy: BioBlock = {
       ...block,
       id: `blk-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-      title: `${block.title} (کۆپی)`,
+      title: `${block.title} (${t.studio.copy})`,
     };
     const next = [...profile.blocks];
     next.splice(index + 1, 0, copy);
@@ -157,94 +199,97 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
     e.target.value = '';
   };
 
+  const fieldInput =
+    'w-full px-3 py-2 text-sm bg-white border border-[#D8D1C3] rounded-lg text-[#1C1917] focus:outline-none focus:border-[#1B365D]';
+
   return (
     <div className="space-y-6">
-      {/* Add New Block Toolbar */}
-      <div>
-        <h2 className="text-base font-bold text-slate-900 mb-1">
-          لینک و بلۆکەکانی پەڕە
+      {/* Header & Quick Add Row */}
+      <div className="pb-4 border-b border-[#EAE4D8]">
+        <h2 className="font-editorial text-xl font-bold text-[#1C1917]">
+          {t.blocks.title}
         </h2>
-        <p className="text-xs text-slate-500 mb-4">
-          لینکی سۆشیاڵ میدیا، ڕاپۆرتی تایبەت، مینۆ یان زانیاری کارەکانت زیاد بکە و ڕێکیان بخە.
+        <p className="text-xs text-[#57534E] mt-1 mb-4">
+          {t.blocks.subtitle}
         </p>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button
             type="button"
             onClick={() => addBlock('link')}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-[#FDFCFA] bg-[#1B365D] rounded-lg hover:bg-[#142947] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>لینکی نوێ</span>
+            <span>{t.blocks.addLink}</span>
           </button>
 
           <button
             type="button"
             onClick={() => addBlock('featured')}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-[#1C1917] bg-white border border-[#D8D1C3] rounded-lg hover:bg-[#F7F4EE] transition-colors cursor-pointer whitespace-nowrap"
           >
-            <ImageIcon className="w-3.5 h-3.5 text-teal-700" />
-            <span>کارتی میدیایی</span>
+            <ImageIcon className="w-3.5 h-3.5 text-[#1B365D]" />
+            <span>{t.blocks.addFeatured}</span>
           </button>
 
           <button
             type="button"
             onClick={() => addBlock('business_info')}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-[#1C1917] bg-white border border-[#D8D1C3] rounded-lg hover:bg-[#F7F4EE] transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Clock className="w-3.5 h-3.5 text-teal-700" />
-            <span>کاتی کارکردن</span>
+            <Clock className="w-3.5 h-3.5 text-[#1B365D]" />
+            <span>{t.blocks.addHours}</span>
           </button>
 
           <button
             type="button"
             onClick={() => addBlock('heading')}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-[#1C1917] bg-white border border-[#D8D1C3] rounded-lg hover:bg-[#F7F4EE] transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Heading className="w-3.5 h-3.5 text-slate-500" />
-            <span>سەردێڕی بەش</span>
+            <Heading className="w-3.5 h-3.5 text-[#78716C]" />
+            <span>{t.blocks.addHeading}</span>
           </button>
         </div>
       </div>
 
       {/* Blocks Stack */}
       {profile.blocks.length === 0 ? (
-        <div className="py-12 px-6 text-center border border-dashed border-slate-300 rounded-xl bg-slate-50/50">
-          <Link2 className="w-7 h-7 text-slate-400 mx-auto mb-3" />
-          <p className="text-sm font-semibold text-slate-800">
-            هیچ لینکێک لەم پەڕەیەدا نییە
+        <div className="py-12 px-6 text-center border border-dashed border-[#D6CEBE] rounded-xl bg-[#FAF8F3]">
+          <Link2 className="w-7 h-7 text-[#78716C] mx-auto mb-3" />
+          <p className="text-sm font-semibold text-[#1C1917]">
+            {t.blocks.emptyTitle}
           </p>
-          <p className="text-xs text-slate-500 mt-1 mb-4">
-            بە دوگمەی سەرەوە یەکەم لینک یان کارتی میدیایی خۆت دروست بکە.
+          <p className="text-xs text-[#57534E] mt-1 mb-4">
+            {t.blocks.emptySubtitle}
           </p>
           <button
             type="button"
             onClick={() => addBlock('link')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-teal-700 rounded-lg hover:bg-teal-800 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#FDFCFA] bg-[#1B365D] rounded-lg hover:bg-[#142947] transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>زیادکردنی یەکەم لینک</span>
+            <span>{t.blocks.addFirstLink}</span>
           </button>
         </div>
       ) : (
-        <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl bg-white overflow-hidden">
+        <div className="divide-y divide-[#EAE4D8] border border-[#E2DCD0] rounded-xl bg-white overflow-hidden">
           {profile.blocks.map((block, index) => {
             const isExpanded = expandedId === block.id;
             return (
               <div
                 key={block.id}
                 className={`transition-colors ${
-                  !block.active ? 'bg-slate-50/75 opacity-75' : 'bg-white'
+                  !block.active ? 'bg-[#FAF8F3] opacity-75' : 'bg-white'
                 }`}
               >
-                {/* Compact Row Header */}
-                <div className="flex items-center justify-between gap-3 px-4 py-3">
+                {/* Row Header */}
+                <div className="flex items-center justify-between gap-3 px-4 py-3.5">
                   <button
                     type="button"
                     onClick={() => setExpandedId(isExpanded ? null : block.id)}
-                    className="flex items-center gap-3 min-w-0 flex-1 text-right cursor-pointer"
+                    className="flex items-center gap-3 min-w-0 flex-1 text-start cursor-pointer"
                   >
-                    <span className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-lg bg-[#F4F0E8] text-[#1C1917] flex items-center justify-center shrink-0">
                       {block.type === 'heading' ? (
                         <Heading className="w-4 h-4" />
                       ) : block.type === 'business_info' ? (
@@ -255,21 +300,23 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                     </span>
 
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm font-semibold text-slate-900 truncate">
-                        {block.title || 'بێ ناونیشان'}
+                      <div className="text-sm font-semibold text-[#1C1917] truncate">
+                        {block.title || t.blocks.untitled}
                       </div>
-                      <div className="flex items-center gap-1.5 text-xs text-slate-500 truncate mt-0.5">
-                        <span>{BLOCK_TYPE_NAMES[block.type]}</span>
+                      <div className="flex items-center gap-1.5 text-xs text-[#78716C] truncate mt-0.5">
+                        <span>{t.blockTypes[block.type]}</span>
                         {block.type !== 'heading' && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span>{PLATFORM_LABELS[block.platform]}</span>
+                            <span>{t.platforms[block.platform]}</span>
                           </>
                         )}
                         {!block.active && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="text-amber-700 font-medium">شاردراوەتەوە</span>
+                            <span className="text-[#92400E] font-medium">
+                              {t.blocks.hiddenLabel}
+                            </span>
                           </>
                         )}
                       </div>
@@ -282,8 +329,8 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                       type="button"
                       onClick={() => moveBlock(index, -1)}
                       disabled={index === 0}
-                      aria-label="بردنە سەرەوە"
-                      className="p-1.5 text-slate-500 hover:text-slate-900 disabled:opacity-30 rounded-md hover:bg-slate-100 cursor-pointer disabled:cursor-not-allowed"
+                      aria-label="Move up"
+                      className="p-1.5 text-[#78716C] hover:text-[#1C1917] disabled:opacity-30 rounded-md hover:bg-[#F4F0E8] cursor-pointer disabled:cursor-not-allowed"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
                     </button>
@@ -291,20 +338,19 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                       type="button"
                       onClick={() => moveBlock(index, 1)}
                       disabled={index === profile.blocks.length - 1}
-                      aria-label="بردنە خوارەوە"
-                      className="p-1.5 text-slate-500 hover:text-slate-900 disabled:opacity-30 rounded-md hover:bg-slate-100 cursor-pointer disabled:cursor-not-allowed"
+                      aria-label="Move down"
+                      className="p-1.5 text-[#78716C] hover:text-[#1C1917] disabled:opacity-30 rounded-md hover:bg-[#F4F0E8] cursor-pointer disabled:cursor-not-allowed"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => updateBlock(block.id, { active: !block.active })}
-                      aria-label={block.active ? 'شاردنەوە' : 'پیشاندان'}
-                      title={block.active ? 'شاردنەوە' : 'پیشاندان'}
-                      className="p-1.5 text-slate-500 hover:text-slate-900 rounded-md hover:bg-slate-100 cursor-pointer"
+                      aria-label="Toggle visibility"
+                      className="p-1.5 text-[#78716C] hover:text-[#1C1917] rounded-md hover:bg-[#F4F0E8] cursor-pointer"
                     >
                       {block.active ? (
-                        <Eye className="w-3.5 h-3.5 text-teal-700" />
+                        <Eye className="w-3.5 h-3.5 text-[#1B365D]" />
                       ) : (
                         <EyeOff className="w-3.5 h-3.5" />
                       )}
@@ -312,8 +358,8 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                     <button
                       type="button"
                       onClick={() => setExpandedId(isExpanded ? null : block.id)}
-                      aria-label="کردنەوەی دەستکاری"
-                      className="p-1.5 text-slate-500 hover:text-slate-900 rounded-md hover:bg-slate-100 cursor-pointer"
+                      aria-label="Expand editor"
+                      className="p-1.5 text-[#78716C] hover:text-[#1C1917] rounded-md hover:bg-[#F4F0E8] cursor-pointer"
                     >
                       {isExpanded ? (
                         <ChevronUp className="w-4 h-4" />
@@ -326,11 +372,13 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
 
                 {/* Expanded Inline Form */}
                 {isExpanded && (
-                  <div className="px-4 pb-4 pt-2 border-t border-slate-100 bg-slate-50/40 space-y-3.5">
+                  <div className="px-4 pb-4 pt-3 border-t border-[#EFEAE0] bg-[#FAF8F4] space-y-3.5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className={block.type === 'heading' ? 'sm:col-span-2' : ''}>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
-                          {block.type === 'heading' ? 'ناونیشانی بەش' : 'ناونیشانی سەرەکی'}
+                        <label className="block text-xs font-semibold text-[#44403C] mb-1">
+                          {block.type === 'heading'
+                            ? t.blocks.sectionTitleField
+                            : t.blocks.mainTitleField}
                         </label>
                         <input
                           type="text"
@@ -338,14 +386,14 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                           onChange={(e) =>
                             updateBlock(block.id, { title: e.target.value })
                           }
-                          className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700"
+                          className={fieldInput}
                         />
                       </div>
 
                       {block.type !== 'heading' && (
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            سەکۆ / ئایکۆن
+                          <label className="block text-xs font-semibold text-[#44403C] mb-1">
+                            {t.blocks.platformField}
                           </label>
                           <select
                             value={block.platform}
@@ -354,11 +402,11 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                 platform: e.target.value as PlatformId,
                               })
                             }
-                            className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700"
+                            className={fieldInput}
                           >
-                            {(Object.keys(PLATFORM_LABELS) as PlatformId[]).map((p) => (
+                            {PLATFORM_IDS.map((p) => (
                               <option key={p} value={p}>
-                                {PLATFORM_LABELS[p]}
+                                {t.platforms[p]}
                               </option>
                             ))}
                           </select>
@@ -369,8 +417,8 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                     {block.type !== 'heading' && (
                       <>
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            بەستەر (URL)
+                          <label className="block text-xs font-semibold text-[#44403C] mb-1">
+                            {t.blocks.urlField}
                           </label>
                           <input
                             type="url"
@@ -378,13 +426,13 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                             value={block.url}
                             onChange={(e) => handleUrlChange(block, e.target.value)}
                             placeholder="https://instagram.com/username"
-                            className="w-full px-3 py-2 text-sm font-latin bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700 text-left"
+                            className={`${fieldInput} font-latin text-left`}
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            وەسفی کورت (ئارەزوومەندانە)
+                          <label className="block text-xs font-semibold text-[#44403C] mb-1">
+                            {t.blocks.subtitleField}
                           </label>
                           <input
                             type="text"
@@ -392,8 +440,8 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                             onChange={(e) =>
                               updateBlock(block.id, { subtitle: e.target.value })
                             }
-                            placeholder="وردەکاری یان کورتەیەک لە ژێر ناونیشانەکە..."
-                            className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700"
+                            placeholder={t.blocks.subtitlePlaceholder}
+                            className={fieldInput}
                           />
                         </div>
                       </>
@@ -402,8 +450,8 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                     {block.type === 'featured' && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            تێبینی سەرەوە (بۆ نموونە: ڕاپۆرتی تایبەت · ١٠ خولەک)
+                          <label className="block text-xs font-semibold text-[#44403C] mb-1">
+                            {t.blocks.kickerField}
                           </label>
                           <input
                             type="text"
@@ -411,22 +459,22 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                             onChange={(e) =>
                               updateBlock(block.id, { kicker: e.target.value })
                             }
-                            className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700"
+                            className={fieldInput}
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            وێنەی کارت
+                          <label className="block text-xs font-semibold text-[#44403C] mb-1">
+                            {t.blocks.cardImageField}
                           </label>
                           <div className="flex items-center gap-2">
-                            <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap">
-                              <ImageIcon className="w-3.5 h-3.5" />
-                              <span>گۆڕینی وێنە</span>
+                            <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#1C1917] bg-white border border-[#D8D1C3] rounded-lg hover:bg-[#F7F4EE] cursor-pointer whitespace-nowrap">
+                              <ImageIcon className="w-3.5 h-3.5 text-[#1B365D]" />
+                              <span>{t.blocks.changeImage}</span>
                               <input
                                 type="file"
                                 accept="image/*"
-                                onChange={(e) => handleThumbnailUpload(e, block.id)}
+                                onChange={(e) => void handleThumbnailUpload(e, block.id)}
                                 className="hidden"
                               />
                             </label>
@@ -437,9 +485,9 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                   thumbnailUrl: ASSET_PATHS.thumbFeaturedReport,
                                 })
                               }
-                              className="px-2.5 py-2 text-xs text-slate-600 hover:text-slate-900 cursor-pointer"
+                              className="px-2.5 py-2 text-xs text-[#57534E] hover:text-[#1C1917] cursor-pointer"
                             >
-                              وێنەی ئامادە
+                              {t.blocks.presetImage}
                             </button>
                           </div>
                         </div>
@@ -449,8 +497,8 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                     {block.type === 'business_info' && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            کاتی کارکردن
+                          <label className="block text-xs font-semibold text-[#44403C] mb-1">
+                            {t.blocks.hoursField}
                           </label>
                           <input
                             type="text"
@@ -458,13 +506,13 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                             onChange={(e) =>
                               updateBlock(block.id, { metaLeft: e.target.value })
                             }
-                            placeholder="ڕۆژانە ٠٩:٠٠ – ٢٢:٠٠"
-                            className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700"
+                            placeholder="09:00 – 17:00"
+                            className={fieldInput}
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
-                            ناوچە یان لق
+                          <label className="block text-xs font-semibold text-[#44403C] mb-1">
+                            {t.blocks.branchField}
                           </label>
                           <input
                             type="text"
@@ -472,17 +520,17 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                             onChange={(e) =>
                               updateBlock(block.id, { metaRight: e.target.value })
                             }
-                            placeholder="سلێمانی"
-                            className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700"
+                            placeholder="Erbil"
+                            className={fieldInput}
                           />
                         </div>
                       </div>
                     )}
 
-                    {/* Action Footer inside expanded editor */}
-                    <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70">
+                    {/* Action Footer */}
+                    <div className="pt-2.5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E0D4]">
                       {block.type === 'link' ? (
-                        <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                        <label className="inline-flex items-center gap-2 text-xs font-medium text-[#44403C] cursor-pointer">
                           <input
                             type="checkbox"
                             checked={Boolean(block.highlight)}
@@ -491,9 +539,9 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                 highlight: e.target.checked,
                               })
                             }
-                            className="rounded border-slate-300 text-teal-700 focus:ring-teal-700"
+                            className="rounded border-[#D8D1C3] text-[#1B365D] focus:ring-[#1B365D]"
                           />
-                          <span>لینکی سەرەکی و جیاواز (Highlight)</span>
+                          <span>{t.blocks.highlightToggle}</span>
                         </label>
                       ) : (
                         <span />
@@ -503,18 +551,18 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                         <button
                           type="button"
                           onClick={() => duplicateBlock(block, index)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-200/60 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#57534E] hover:text-[#1C1917] rounded-md hover:bg-[#ECE7DC] cursor-pointer"
                         >
                           <Copy className="w-3.5 h-3.5" />
-                          <span>لەبەرگرتنەوە</span>
+                          <span>{t.blocks.duplicate}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => deleteBlock(block.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:text-red-700 rounded-md hover:bg-red-50 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#991B1B] hover:text-[#7F1D1D] rounded-md hover:bg-red-50 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                          <span>سڕینەوە</span>
+                          <span>{t.blocks.delete}</span>
                         </button>
                       </div>
                     </div>

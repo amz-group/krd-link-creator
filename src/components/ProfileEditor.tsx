@@ -1,24 +1,37 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { User as FirebaseUser } from 'firebase/auth';
 import { Check, Lock, Upload } from 'lucide-react';
 import { BioProfile, ProfileCategory } from '../types/bio';
-import { CATEGORY_LABELS, PRESET_AVATARS, PRESET_COVERS } from '../data/templates';
+import { PRESET_AVATARS, PRESET_COVERS } from '../data/templates';
 import { sanitizeHandle } from '../utils/share';
 import {
   checkHandleAvailability,
   compressImageFile,
   HANDLE_REGEX,
 } from '../services/bioService';
+import { Translations } from '../i18n/translations';
+import { AccountSecurityPanel } from './AccountSecurityPanel';
 
 interface ProfileEditorProps {
   profile: BioProfile;
-  currentUserId?: string;
+  user: FirebaseUser | null;
+  t: Translations;
   onChange: (updated: BioProfile) => void;
+  onOpenAuthModal: () => void;
+  onToast: (msg: string) => void;
+  onUserRefreshed: () => void;
 }
+
+const CATEGORIES: ProfileCategory[] = ['creator', 'media', 'business', 'agency'];
 
 export const ProfileEditor: React.FC<ProfileEditorProps> = ({
   profile,
-  currentUserId,
+  user,
+  t,
   onChange,
+  onOpenAuthModal,
+  onToast,
+  onUserRefreshed,
 }) => {
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -37,7 +50,6 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
     });
   };
 
-  // Live handle availability checker for unclaimed (non-cloud) drafts
   useEffect(() => {
     if (profile.isCloud) {
       setHandleStatus('idle');
@@ -57,7 +69,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
           if (cancelled) return;
           if (!res.valid) {
             setHandleStatus('invalid');
-          } else if (res.available || (currentUserId && res.ownerId === currentUserId)) {
+          } else if (res.available || (user?.uid && res.ownerId === user.uid)) {
             setHandleStatus('available');
           } else {
             setHandleStatus('taken');
@@ -72,7 +84,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [profile.handle, profile.isCloud, currentUserId]);
+  }, [profile.handle, profile.isCloud, user?.uid]);
 
   const handleFileUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -87,29 +99,45 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
           : await compressImageFile(file, 880, 480, 0.76);
       updateField(field, compressed);
     } catch {
-      // Fallback ignored if invalid image
+      // Ignore invalid image
     }
     e.target.value = '';
   };
 
-  return (
-    <div className="space-y-8">
-      {/* Identity Section */}
-      <section>
-        <h2 className="text-base font-bold text-slate-900 mb-1">
-          زانیاری سەرەکی و ناساندن
-        </h2>
-        <p className="text-xs text-slate-500 mb-5">
-          ناو، پیشە و وێنەی خۆت یان بڕاندەکەت بە شێوەیەکی ڕوون و پڕۆفیشناڵ دابنێ.
-        </p>
+  const inputClass =
+    'w-full px-3.5 py-2.5 text-sm bg-white border border-[#D8D1C3] rounded-lg text-[#1C1917] placeholder:text-[#A8A29E] focus:outline-none focus:border-[#1B365D] focus:ring-2 focus:ring-[#1B365D]/12 transition-colors';
 
-        {/* Avatar Picker */}
+  return (
+    <div className="space-y-9">
+      {/* Section 0: Account, Sign-In Methods & Password Security */}
+      <AccountSecurityPanel
+        user={user}
+        t={t}
+        onOpenAuthModal={onOpenAuthModal}
+        onToast={onToast}
+        onUserRefreshed={onUserRefreshed}
+      />
+
+      <hr className="border-[#EAE4D8]" />
+
+      {/* Section 1: Public Page Profile Identity */}
+      <section>
+        <div className="pb-4 mb-6 border-b border-[#EAE4D8]">
+          <h2 className="font-editorial text-xl font-bold text-[#1C1917]">
+            {t.profile.sectionTitle}
+          </h2>
+          <p className="text-xs text-[#57534E] mt-1">
+            {t.profile.sectionSubtitle}
+          </p>
+        </div>
+
+        {/* Avatar Row */}
         <div className="mb-6">
-          <label className="block text-xs font-semibold text-slate-700 mb-2.5">
-            وێنەی پرۆفایل یان لۆگۆ
+          <label className="block text-xs font-semibold text-[#44403C] mb-2.5">
+            {t.profile.avatarLabel}
           </label>
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="w-16 h-16 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
+          <div className="flex flex-wrap items-center gap-3.5">
+            <div className="w-16 h-16 rounded-xl overflow-hidden border border-[#DDD6C7] bg-[#F2EEE6] shrink-0">
               {profile.avatarUrl ? (
                 <img
                   src={profile.avatarUrl}
@@ -118,8 +146,8 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-sm font-bold text-slate-400">
-                  وێنە
+                <div className="w-full h-full flex items-center justify-center text-sm font-bold text-[#78716C]">
+                  {(profile.displayName || 'K').slice(0, 1).toUpperCase()}
                 </div>
               )}
             </div>
@@ -128,10 +156,10 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#1C1917] bg-white border border-[#D8D1C3] rounded-lg hover:bg-[#F7F4EE] transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Upload className="w-3.5 h-3.5" />
-                <span>بارکردنی وێنە</span>
+                <Upload className="w-3.5 h-3.5 text-[#1B365D]" />
+                <span>{t.profile.uploadImage}</span>
               </button>
               <input
                 ref={avatarInputRef}
@@ -152,8 +180,8 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                       title={preset.label}
                       className={`relative w-9 h-9 rounded-lg overflow-hidden border transition-all cursor-pointer ${
                         selected
-                          ? 'border-teal-700 ring-2 ring-teal-700/25'
-                          : 'border-slate-200 hover:border-slate-400'
+                          ? 'border-[#1B365D] ring-2 ring-[#1B365D]/20'
+                          : 'border-[#DDD6C7] hover:border-[#A8A29E]'
                       }`}
                     >
                       <img
@@ -170,14 +198,14 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
           </div>
         </div>
 
-        {/* Name & Handle Grid */}
+        {/* Name & Handle */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label
               htmlFor="display-name"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-[#44403C] mb-1.5"
             >
-              ناوی تەواو یان ناوی کار
+              {t.profile.displayName}
             </label>
             <input
               id="display-name"
@@ -185,8 +213,8 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
               maxLength={80}
               value={profile.displayName}
               onChange={(e) => updateField('displayName', e.target.value)}
-              placeholder="بۆ نموونە: کاروان سەباح"
-              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+              placeholder={t.profile.displayNamePlaceholder}
+              className={inputClass}
             />
           </div>
 
@@ -194,40 +222,42 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <label
                 htmlFor="handle"
-                className="text-xs font-semibold text-slate-700"
+                className="text-xs font-semibold text-[#44403C]"
               >
-                ناونیشانی لینک (@handle)
+                {t.profile.handleLabel}
               </label>
               {profile.isCloud ? (
-                <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                <span className="inline-flex items-center gap-1 text-[11px] text-[#78716C]">
                   <Lock className="w-3 h-3" />
-                  <span>تۆمارکراوە</span>
+                  <span>{t.profile.handleRegistered}</span>
                 </span>
               ) : handleStatus === 'checking' ? (
-                <span className="text-[11px] text-slate-400">پشکنین...</span>
+                <span className="text-[11px] text-[#78716C]">
+                  {t.profile.handleChecking}
+                </span>
               ) : handleStatus === 'available' ? (
-                <span className="text-[11px] font-semibold text-teal-700">
-                  بەردەستە
+                <span className="text-[11px] font-semibold text-[#14532D]">
+                  {t.profile.handleAvailable}
                 </span>
               ) : handleStatus === 'taken' ? (
-                <span className="text-[11px] font-semibold text-red-600">
-                  پێشتر گیراوە
+                <span className="text-[11px] font-semibold text-[#991B1B]">
+                  {t.profile.handleTaken}
                 </span>
               ) : handleStatus === 'invalid' ? (
-                <span className="text-[11px] text-amber-700">
-                  لانی کەم ٣ پیت (a-z, 0-9, -)
+                <span className="text-[11px] text-[#92400E]">
+                  {t.profile.handleInvalid}
                 </span>
               ) : null}
             </div>
             <div
               dir="ltr"
-              className={`flex items-center border rounded-lg overflow-hidden ${
+              className={`flex items-center border rounded-lg overflow-hidden transition-colors ${
                 profile.isCloud
-                  ? 'bg-slate-50 border-slate-200 text-slate-500'
-                  : 'bg-white border-slate-300 focus-within:border-teal-700 focus-within:ring-2 focus-within:ring-teal-700/15'
+                  ? 'bg-[#F5F2EB] border-[#E2DCD0] text-[#78716C]'
+                  : 'bg-white border-[#D8D1C3] focus-within:border-[#1B365D] focus-within:ring-2 focus-within:ring-[#1B365D]/12'
               }`}
             >
-              <span className="px-3 py-2.5 text-xs font-mono-num text-slate-500 bg-slate-50 border-r border-slate-200 select-none">
+              <span className="px-3 py-2.5 text-xs font-mono-num text-[#78716C] bg-[#F7F4EE] border-r border-[#E2DCD0] select-none">
                 ?u=
               </span>
               <input
@@ -238,7 +268,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 onChange={(e) =>
                   updateField('handle', sanitizeHandle(e.target.value))
                 }
-                placeholder="karwan-media"
+                placeholder="dr-sherko-academic"
                 className="w-full px-3 py-2.5 text-sm font-latin focus:outline-none disabled:bg-transparent disabled:cursor-not-allowed"
               />
             </div>
@@ -250,9 +280,9 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
           <div>
             <label
               htmlFor="role-title"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-[#44403C] mb-1.5"
             >
-              پیشە یان ناونیشانی کار
+              {t.profile.roleLabel}
             </label>
             <input
               id="role-title"
@@ -260,17 +290,17 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
               maxLength={120}
               value={profile.roleTitle}
               onChange={(e) => updateField('roleTitle', e.target.value)}
-              placeholder="بۆ نموونە: پێشکەشکاری تەلەفزیۆنی / خاوەن کار"
-              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+              placeholder={t.profile.rolePlaceholder}
+              className={inputClass}
             />
           </div>
 
           <div>
             <label
               htmlFor="location"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-[#44403C] mb-1.5"
             >
-              شار یان شوێن
+              {t.profile.locationLabel}
             </label>
             <input
               id="location"
@@ -278,19 +308,19 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
               maxLength={80}
               value={profile.location}
               onChange={(e) => updateField('location', e.target.value)}
-              placeholder="هەولێر، سلێمانی، دهۆک..."
-              className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+              placeholder={t.profile.locationPlaceholder}
+              className={inputClass}
             />
           </div>
         </div>
 
         {/* Category Segmented Picker */}
-        <div className="mt-4">
-          <span className="block text-xs font-semibold text-slate-700 mb-1.5">
-            بواری کارکردن
+        <div className="mt-5">
+          <span className="block text-xs font-semibold text-[#44403C] mb-2">
+            {t.profile.categoryLabel}
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {(Object.keys(CATEGORY_LABELS) as ProfileCategory[]).map((cat) => {
+            {CATEGORIES.map((cat) => {
               const active = profile.category === cat;
               return (
                 <button
@@ -299,27 +329,27 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   onClick={() => updateField('category', cat)}
                   className={`px-3 py-2 text-xs font-medium rounded-lg border text-center transition-colors cursor-pointer whitespace-nowrap truncate ${
                     active
-                      ? 'bg-slate-900 text-white border-slate-900'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                      ? 'bg-[#1B365D] text-[#FDFCFA] border-[#1B365D]'
+                      : 'bg-white text-[#44403C] border-[#DDD6C7] hover:border-[#A8A29E]'
                   }`}
                 >
-                  {CATEGORY_LABELS[cat]}
+                  {t.categories[cat]}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Bio Textarea */}
-        <div className="mt-4">
+        {/* Bio */}
+        <div className="mt-5">
           <div className="flex items-center justify-between mb-1.5">
             <label
               htmlFor="bio-text"
-              className="text-xs font-semibold text-slate-700"
+              className="text-xs font-semibold text-[#44403C]"
             >
-              کورتەیەک دەربارەت (Bio)
+              {t.profile.bioLabel}
             </label>
-            <span className="text-[11px] font-mono-num text-slate-400">
+            <span className="text-[11px] font-mono-num text-[#78716C]">
               {profile.bio.length}/260
             </span>
           </div>
@@ -329,14 +359,14 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
             maxLength={260}
             value={profile.bio}
             onChange={(e) => updateField('bio', e.target.value)}
-            placeholder="بە کورتی باسی کارەکانت، بەرنامەکانت یان خزمەتگوزارییەکانت بکە..."
-            className="w-full px-3.5 py-2.5 text-sm leading-relaxed bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 resize-none"
+            placeholder={t.profile.bioPlaceholder}
+            className={`${inputClass} leading-relaxed resize-none`}
           />
         </div>
 
-        {/* Toggles Row */}
-        <div className="mt-4 flex flex-wrap items-center gap-5 pt-2">
-          <label className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer select-none">
+        {/* Visibility & vCard Switches */}
+        <div className="mt-5 flex flex-wrap items-center gap-6 pt-2">
+          <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#44403C] cursor-pointer select-none">
             <button
               type="button"
               role="switch"
@@ -345,54 +375,54 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 updateField('isPublished', profile.isPublished === false)
               }
               className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer ${
-                profile.isPublished !== false ? 'bg-teal-700' : 'bg-slate-300'
+                profile.isPublished !== false ? 'bg-[#1B365D]' : 'bg-[#D6CEBE]'
               }`}
             >
               <span
-                className={`block w-3.5 h-3.5 rounded-full bg-white transition-transform absolute top-[3px] ${
-                  profile.isPublished !== false ? 'left-[3px]' : 'right-[3px]'
+                className={`block w-3.5 h-3.5 rounded-full bg-white transition-all absolute top-[3px] ${
+                  profile.isPublished !== false ? 'end-[3px]' : 'start-[3px]'
                 }`}
               />
             </button>
             <span>
               {profile.isPublished !== false
-                ? 'پەڕەی گشتی (بۆ هەمووان کراوەیە)'
-                : 'ڕەشنووس (تەنها خۆت دەیبینیت)'}
+                ? t.profile.visibilityPublic
+                : t.profile.visibilityDraft}
             </span>
           </label>
 
-          <label className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-700 cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#44403C] cursor-pointer select-none">
             <button
               type="button"
               role="switch"
               aria-checked={profile.showVCard}
               onClick={() => updateField('showVCard', !profile.showVCard)}
               className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer ${
-                profile.showVCard ? 'bg-teal-700' : 'bg-slate-300'
+                profile.showVCard ? 'bg-[#1B365D]' : 'bg-[#D6CEBE]'
               }`}
             >
               <span
-                className={`block w-3.5 h-3.5 rounded-full bg-white transition-transform absolute top-[3px] ${
-                  profile.showVCard ? 'left-[3px]' : 'right-[3px]'
+                className={`block w-3.5 h-3.5 rounded-full bg-white transition-all absolute top-[3px] ${
+                  profile.showVCard ? 'end-[3px]' : 'start-[3px]'
                 }`}
               />
             </button>
-            <span>دوگمەی پاشەکەوتی ژمارە (vCard)</span>
+            <span>{t.profile.showVCard}</span>
           </label>
         </div>
       </section>
 
-      <hr className="border-slate-200" />
+      <hr className="border-[#EAE4D8]" />
 
-      {/* Cover Image Section */}
+      {/* Section 2: Cover Banner */}
       <section>
-        <div className="flex items-center justify-between gap-4 mb-3">
+        <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              وێنەی کەڤەر (بانەری سەرەوە)
+            <h3 className="font-editorial text-lg font-bold text-[#1C1917]">
+              {t.profile.coverTitle}
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              دیمەنێکی ستۆدیۆ، کافێ یان کارەکەت لە سەرەوەی پەڕەکە پیشان بدە.
+            <p className="text-xs text-[#57534E] mt-0.5">
+              {t.profile.coverSubtitle}
             </p>
           </div>
           <button
@@ -401,26 +431,26 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
             aria-checked={profile.showCover}
             onClick={() => updateField('showCover', !profile.showCover)}
             className={`w-9 h-5 rounded-full transition-colors relative shrink-0 cursor-pointer ${
-              profile.showCover ? 'bg-teal-700' : 'bg-slate-300'
+              profile.showCover ? 'bg-[#1B365D]' : 'bg-[#D6CEBE]'
             }`}
           >
             <span
-              className={`block w-3.5 h-3.5 rounded-full bg-white transition-transform absolute top-[3px] ${
-                profile.showCover ? 'left-[3px]' : 'right-[3px]'
+              className={`block w-3.5 h-3.5 rounded-full bg-white transition-all absolute top-[3px] ${
+                profile.showCover ? 'end-[3px]' : 'start-[3px]'
               }`}
             />
           </button>
         </div>
 
         {profile.showCover && (
-          <div className="flex flex-wrap items-center gap-2.5 mt-3">
+          <div className="flex flex-wrap items-center gap-2.5 mt-4">
             <button
               type="button"
               onClick={() => coverInputRef.current?.click()}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-900 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#1C1917] bg-white border border-[#D8D1C3] rounded-lg hover:bg-[#F7F4EE] transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Upload className="w-3.5 h-3.5" />
-              <span>بارکردنی کەڤەر</span>
+              <Upload className="w-3.5 h-3.5 text-[#1B365D]" />
+              <span>{t.profile.uploadCover}</span>
             </button>
             <input
               ref={coverInputRef}
@@ -439,8 +469,8 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   onClick={() => updateField('coverUrl', c.url)}
                   className={`relative h-10 w-16 rounded-lg overflow-hidden border transition-all cursor-pointer ${
                     selected
-                      ? 'border-teal-700 ring-2 ring-teal-700/25'
-                      : 'border-slate-200 hover:border-slate-400'
+                      ? 'border-[#1B365D] ring-2 ring-[#1B365D]/20'
+                      : 'border-[#DDD6C7] hover:border-[#A8A29E]'
                   }`}
                   title={c.label}
                 >
@@ -462,24 +492,24 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
         )}
       </section>
 
-      <hr className="border-slate-200" />
+      <hr className="border-[#EAE4D8]" />
 
-      {/* Quick Contact Bar Section */}
+      {/* Section 3: Quick Contact */}
       <section>
-        <h3 className="text-sm font-bold text-slate-900 mb-1">
-          دوگمەکانی پەیوەندی خێرا
+        <h3 className="font-editorial text-lg font-bold text-[#1C1917] mb-1">
+          {t.profile.quickContactTitle}
         </h3>
-        <p className="text-xs text-slate-500 mb-4">
-          بۆ ئەوەی کڕیار یان بینەر بە یەک کلیک پەیوەندیت پێوە بکات (هەر خانەیەک بەتاڵ بێت پیشان نادرێت).
+        <p className="text-xs text-[#57534E] mb-4">
+          {t.profile.quickContactSubtitle}
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label
               htmlFor="qc-phone"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-[#44403C] mb-1.5"
             >
-              ژمارەی تەلەفۆن
+              {t.profile.phone}
             </label>
             <input
               id="qc-phone"
@@ -494,16 +524,16 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 })
               }
               placeholder="+964 750 123 4567"
-              className="w-full px-3.5 py-2.5 text-sm font-mono-num bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 text-left"
+              className={`${inputClass} font-mono-num text-left`}
             />
           </div>
 
           <div>
             <label
               htmlFor="qc-whatsapp"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-[#44403C] mb-1.5"
             >
-              ژمارەی واتسئاپ
+              {t.profile.whatsapp}
             </label>
             <input
               id="qc-whatsapp"
@@ -518,16 +548,16 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 })
               }
               placeholder="+964 750 123 4567"
-              className="w-full px-3.5 py-2.5 text-sm font-mono-num bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 text-left"
+              className={`${inputClass} font-mono-num text-left`}
             />
           </div>
 
           <div>
             <label
               htmlFor="qc-email"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-[#44403C] mb-1.5"
             >
-              ئیمەیڵی کار و میدیا
+              {t.profile.email}
             </label>
             <input
               id="qc-email"
@@ -541,17 +571,17 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   email: e.target.value,
                 })
               }
-              placeholder="press@domain.com"
-              className="w-full px-3.5 py-2.5 text-sm font-latin bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 text-left"
+              placeholder="name@institution.edu"
+              className={`${inputClass} font-latin text-left`}
             />
           </div>
 
           <div>
             <label
               htmlFor="qc-maps"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
+              className="block text-xs font-semibold text-[#44403C] mb-1.5"
             >
-              لینکی نەخشەی گووگڵ
+              {t.profile.mapsUrl}
             </label>
             <input
               id="qc-maps"
@@ -566,7 +596,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 })
               }
               placeholder="https://maps.google.com/..."
-              className="w-full px-3.5 py-2.5 text-sm font-latin bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15 text-left"
+              className={`${inputClass} font-latin text-left`}
             />
           </div>
         </div>

@@ -21,6 +21,7 @@ export const HANDLE_REGEX = /^[a-z0-9_-]{3,32}$/;
 
 const VALID_CATEGORIES = new Set(['media', 'business', 'agency', 'creator']);
 const VALID_THEMES = new Set([
+  'academic-ivory',
   'editorial-light',
   'broadcast-dark',
   'executive-emerald',

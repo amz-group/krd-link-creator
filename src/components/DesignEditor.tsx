@@ -2,26 +2,20 @@ import React from 'react';
 import { Check } from 'lucide-react';
 import { BioProfile, ButtonRadius, ButtonVariant } from '../types/bio';
 import { THEME_LIST } from '../data/themes';
+import { Translations } from '../i18n/translations';
 
 interface DesignEditorProps {
   profile: BioProfile;
+  t: Translations;
   onChange: (updated: BioProfile) => void;
 }
 
-const RADIUS_OPTIONS: Array<{ id: ButtonRadius; label: string }> = [
-  { id: 'sharp', label: 'گۆشەی تیژ' },
-  { id: 'soft', label: 'نەرم و مۆدێرن' },
-  { id: 'pill', label: 'خڕ (بازنەیی)' },
-];
-
-const VARIANT_OPTIONS: Array<{ id: ButtonVariant; label: string }> = [
-  { id: 'filled', label: 'پڕکراوە (بەهێز)' },
-  { id: 'outline', label: 'چوارچێوەدار' },
-  { id: 'subtle', label: 'سادە و نەرم' },
-];
+const RADIUS_IDS: ButtonRadius[] = ['sharp', 'soft', 'pill'];
+const VARIANT_IDS: ButtonVariant[] = ['filled', 'outline', 'subtle'];
 
 export const DesignEditor: React.FC<DesignEditorProps> = ({
   profile,
+  t,
   onChange,
 }) => {
   const update = <K extends keyof BioProfile>(key: K, value: BioProfile[K]) => {
@@ -36,29 +30,31 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
     <div className="space-y-8">
       {/* Theme Selection */}
       <section>
-        <h2 className="text-base font-bold text-slate-900 mb-1">
-          ڕووکار و ڕەنگەکان
-        </h2>
-        <p className="text-xs text-slate-500 mb-4">
-          ڕووکارێک هەڵبژێرە کە لەگەڵ ناسنامەی میدیایی یان بڕاندەکەت بگونجێت.
-        </p>
+        <div className="pb-4 mb-5 border-b border-[#EAE4D8]">
+          <h2 className="font-editorial text-xl font-bold text-[#1C1917]">
+            {t.design.title}
+          </h2>
+          <p className="text-xs text-[#57534E] mt-1">
+            {t.design.subtitle}
+          </p>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {THEME_LIST.map((theme) => {
             const active = profile.themeId === theme.id;
+            const themeMeta = t.themes[theme.id];
             return (
               <button
                 key={theme.id}
                 type="button"
                 onClick={() => update('themeId', theme.id)}
-                className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border text-right transition-all cursor-pointer ${
+                className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border text-start transition-all cursor-pointer ${
                   active
-                    ? 'border-teal-700 bg-teal-50/40 ring-2 ring-teal-700/15'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
+                    ? 'border-[#1B365D] bg-[#F4F6FA] ring-1 ring-[#1B365D]/20'
+                    : 'border-[#E2DCD0] bg-white hover:border-[#C8BFA9]'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  {/* Clean Color Swatch Preview */}
                   <div
                     className="w-11 h-11 rounded-lg border border-black/10 shrink-0 flex flex-col justify-between p-1.5"
                     style={{ backgroundColor: theme.swatchPrimary }}
@@ -73,17 +69,17 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
                     />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-slate-900 truncate">
-                      {theme.nameKu}
+                    <div className="text-sm font-semibold text-[#1C1917] truncate">
+                      {themeMeta?.name || theme.nameKu}
                     </div>
-                    <div className="text-xs text-slate-500 truncate mt-0.5">
-                      {theme.subtitleKu}
+                    <div className="text-xs text-[#78716C] truncate mt-0.5">
+                      {themeMeta?.subtitle || theme.subtitleKu}
                     </div>
                   </div>
                 </div>
 
                 {active && (
-                  <span className="w-5 h-5 rounded-full bg-teal-700 text-white flex items-center justify-center shrink-0">
+                  <span className="w-5 h-5 rounded-full bg-[#1B365D] text-[#FDFCFA] flex items-center justify-center shrink-0">
                     <Check className="w-3.5 h-3.5" />
                   </span>
                 )}
@@ -93,34 +89,34 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
         </div>
       </section>
 
-      <hr className="border-slate-200" />
+      <hr className="border-[#EAE4D8]" />
 
       {/* Button Style */}
       <section>
-        <h3 className="text-sm font-bold text-slate-900 mb-3">
-          شێوازی دوگمەی لینکەکان
+        <h3 className="font-editorial text-lg font-bold text-[#1C1917] mb-3.5">
+          {t.design.buttonStyleTitle}
         </h3>
 
         <div className="space-y-4">
           <div>
-            <span className="block text-xs font-semibold text-slate-700 mb-2">
-              شێوەی گۆشەکان
+            <span className="block text-xs font-semibold text-[#44403C] mb-2">
+              {t.design.cornersLabel}
             </span>
             <div className="grid grid-cols-3 gap-2">
-              {RADIUS_OPTIONS.map((opt) => {
-                const active = profile.buttonRadius === opt.id;
+              {RADIUS_IDS.map((id) => {
+                const active = profile.buttonRadius === id;
                 return (
                   <button
-                    key={opt.id}
+                    key={id}
                     type="button"
-                    onClick={() => update('buttonRadius', opt.id)}
-                    className={`px-3 py-2.5 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                    onClick={() => update('buttonRadius', id)}
+                    className={`px-3 py-2.5 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap truncate ${
                       active
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                        ? 'bg-[#1B365D] text-[#FDFCFA] border-[#1B365D]'
+                        : 'bg-white text-[#44403C] border-[#DDD6C7] hover:border-[#A8A29E]'
                     }`}
                   >
-                    {opt.label}
+                    {t.radii[id]}
                   </button>
                 );
               })}
@@ -128,24 +124,24 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
           </div>
 
           <div>
-            <span className="block text-xs font-semibold text-slate-700 mb-2">
-              پڕی و چوارچێوە
+            <span className="block text-xs font-semibold text-[#44403C] mb-2">
+              {t.design.fillLabel}
             </span>
             <div className="grid grid-cols-3 gap-2">
-              {VARIANT_OPTIONS.map((opt) => {
-                const active = profile.buttonVariant === opt.id;
+              {VARIANT_IDS.map((id) => {
+                const active = profile.buttonVariant === id;
                 return (
                   <button
-                    key={opt.id}
+                    key={id}
                     type="button"
-                    onClick={() => update('buttonVariant', opt.id)}
-                    className={`px-3 py-2.5 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                    onClick={() => update('buttonVariant', id)}
+                    className={`px-3 py-2.5 text-xs font-medium border rounded-lg transition-colors cursor-pointer whitespace-nowrap truncate ${
                       active
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                        ? 'bg-[#1B365D] text-[#FDFCFA] border-[#1B365D]'
+                        : 'bg-white text-[#44403C] border-[#DDD6C7] hover:border-[#A8A29E]'
                     }`}
                   >
-                    {opt.label}
+                    {t.variants[id]}
                   </button>
                 );
               })}

@@ -2,28 +2,29 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   getRedirectResult,
   onAuthStateChanged,
-  signInWithPopup,
-  signInWithRedirect,
   signOut,
   User as FirebaseUser,
 } from 'firebase/auth';
 import {
+  ArrowLeft,
   ArrowRight,
   Check,
   Cloud,
   CloudUpload,
   Copy,
   Eye,
+  Globe,
   Layers,
   Link2,
   LogIn,
   LogOut,
   Palette,
   QrCode,
+  Shield,
   Smartphone,
   User,
 } from 'lucide-react';
-import { auth, googleProvider } from './firebase';
+import { auth } from './firebase';
 import {
   checkHandleAvailability,
   createCloudBioPage,
@@ -51,6 +52,11 @@ import {
   decodeProfileFromShareParam,
   sanitizeHandle,
 } from './utils/share';
+import {
+  AppLang,
+  LANG_META,
+  TRANSLATIONS,
+} from './i18n/translations';
 import { BioPageView } from './components/BioPageView';
 import { ProfileEditor } from './components/ProfileEditor';
 import { BlocksEditor } from './components/BlocksEditor';
@@ -60,9 +66,13 @@ import { TemplatesGallery } from './components/TemplatesGallery';
 import { PublicDirectoryView } from './components/PublicDirectoryView';
 import { ShareQrStudio } from './components/ShareQrStudio';
 import { AnalyticsView } from './components/AnalyticsView';
+import { AuthModal } from './components/AuthModal';
 
-const STORAGE_DRAFTS_KEY = 'kurdlink_local_drafts_v2';
+const STORAGE_LANG_KEY = 'kurdlink_lang_v1';
+const STORAGE_DRAFTS_KEY = 'kurdlink_local_drafts_v3';
 const STORAGE_ANALYTICS_KEY = 'kurdlink_analytics_v1';
+
+const LANG_ORDER: AppLang[] = ['en', 'ku', 'ar'];
 
 const EMPTY_ANALYTICS: ProfileAnalytics = {
   views: 0,
@@ -70,7 +80,19 @@ const EMPTY_ANALYTICS: ProfileAnalytics = {
   recentEvents: [],
 };
 
-function loadLocalDrafts(): BioProfile[] {
+function loadInitialLang(): AppLang {
+  try {
+    const saved = localStorage.getItem(STORAGE_LANG_KEY);
+    if (saved === 'en' || saved === 'ku' || saved === 'ar') {
+      return saved;
+    }
+  } catch {
+    // Fallback to English primary
+  }
+  return 'en';
+}
+
+function loadLocalDrafts(lang: AppLang): BioProfile[] {
   try {
     const raw = localStorage.getItem(STORAGE_DRAFTS_KEY);
     if (raw) {
@@ -82,7 +104,7 @@ function loadLocalDrafts(): BioProfile[] {
   } catch {
     // Fallback
   }
-  return [createInitialProfileFromTemplate('tv-journalist')];
+  return [createInitialProfileFromTemplate('academic-researcher', lang)];
 }
 
 function loadAnalyticsMap(): Record<string, ProfileAnalytics> {
@@ -121,7 +143,11 @@ function readRouteIntent(): {
 }
 
 export default function App() {
-  // Public Standalone Route State (?u=handle or #p=...)
+  const [lang, setLang] = useState<AppLang>(loadInitialLang);
+  const t = TRANSLATIONS[lang];
+  const dir = LANG_META[lang].dir;
+  const isRtl = dir === 'rtl';
+
   const initialRoute = useMemo(() => readRouteIntent(), []);
   const [sharedProfile, setSharedProfile] = useState<BioProfile | null>(
     initialRoute.encodedProfile
@@ -135,21 +161,21 @@ export default function App() {
   );
   const [publicPageNotFound, setPublicPageNotFound] = useState<boolean>(false);
 
-  // Firebase Auth State
   const [currentUser, setCurrentUser] = useState<FirebaseUser | null>(null);
   const [authReady, setAuthReady] = useState<boolean>(false);
-  const [authBusy, setAuthBusy] = useState<boolean>(false);
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
+  const [, setUserRefreshTick] = useState<number>(0);
 
-  // Pages State (cloud pages merged with any local drafts)
-  const [localDrafts, setLocalDrafts] = useState<BioProfile[]>(loadLocalDrafts);
+  const [localDrafts, setLocalDrafts] = useState<BioProfile[]>(() =>
+    loadLocalDrafts(loadInitialLang())
+  );
   const [cloudPages, setCloudPages] = useState<BioProfile[]>([]);
   const [activePageId, setActivePageId] = useState<string>(
-    () => loadLocalDrafts()[0].id
+    () => loadLocalDrafts(loadInitialLang())[0].id
   );
   const [dirtyCloudIds, setDirtyCloudIds] = useState<Record<string, boolean>>({});
   const [isPublishing, setIsPublishing] = useState<boolean>(false);
 
-  // Analytics & UI State
   const [analyticsMap, setAnalyticsMap] =
     useState<Record<string, ProfileAnalytics>>(loadAnalyticsMap);
   const [section, setSection] = useState<WorkspaceSection>('builder');
@@ -158,6 +184,18 @@ export default function App() {
   const [mobileShowPreview, setMobileShowPreview] = useState(false);
   const [copiedQuickLink, setCopiedQuickLink] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const meta = LANG_META[lang];
+    document.documentElement.lang = meta.htmlLang;
+    document.documentElement.dir = meta.dir;
+    document.title = `${TRANSLATIONS[lang].brand} — ${TRANSLATIONS[lang].studio.title}`;
+    try {
+      localStorage.setItem(STORAGE_LANG_KEY, lang);
+    } catch {
+      // Ignore
+    }
+  }, [lang]);
 
   const allPages = useMemo(() => {
     const cloudHandles = new Set(cloudPages.map((c) => c.handle));
@@ -178,7 +216,13 @@ export default function App() {
 
   const isDirty = Boolean(activeProfile.isCloud && dirtyCloudIds[activeProfile.id]);
 
-  // Listen to browser back/forward navigation
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    window.setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? null : prev));
+    }, 4800);
+  };
+
   useEffect(() => {
     const onPopState = () => {
       const next = readRouteIntent();
@@ -189,7 +233,6 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Fetch public page from Firestore when ?u=handle is open
   useEffect(() => {
     if (!publicRouteHandle) {
       setPublicPageData(null);
@@ -228,19 +271,20 @@ export default function App() {
     };
   }, [publicRouteHandle]);
 
-  // Firebase Auth listener + handle redirect sign-in result (for mobile / popup-blocked fallback)
   useEffect(() => {
     getRedirectResult(auth)
       .then((res) => {
         if (res?.user) {
-          showToast(`بەخێربێیت ${res.user.displayName || ''}!`);
+          showToast(TRANSLATIONS[loadInitialLang()].toasts.welcome(res.user.displayName || ''));
         }
       })
       .catch((err) => {
         const code = (err as { code?: string })?.code || '';
         if (code === 'auth/unauthorized-domain') {
           showToast(
-            `دۆمەینی ${window.location.hostname} لە Firebase Authorized Domains زیاد نەکراوە.`
+            TRANSLATIONS[loadInitialLang()].auth.unauthorizedDomainHint(
+              window.location.hostname
+            )
           );
         }
       });
@@ -249,7 +293,9 @@ export default function App() {
       setCurrentUser(user);
       setAuthReady(true);
       if (user) {
-        syncUserAccount(user).catch(() => {});
+        if (user.emailVerified) {
+          syncUserAccount(user).catch(() => {});
+        }
       } else {
         setCloudPages([]);
       }
@@ -257,14 +303,12 @@ export default function App() {
     return () => unsub();
   }, []);
 
-  // Subscribe to signed-in user's published cloud pages (ONLY when authReady && currentUser)
   useEffect(() => {
     if (!authReady || !currentUser) return;
     const unsub = subscribeUserPages(
       currentUser.uid,
       (incomingCloudPages) => {
         setCloudPages((prev) => {
-          // Preserve locally edited unsaved cloud drafts so typing isn't overwritten
           const prevMap = new Map(prev.map((p) => [p.id, p]));
           return incomingCloudPages.map((remote) =>
             dirtyCloudIds[remote.id] && prevMap.has(remote.id)
@@ -282,14 +326,13 @@ export default function App() {
         }
       },
       () => {
-        showToast('نەتوانرا پەڕەکانت لە هەورەوە بخوێندرێتەوە.');
+        showToast(TRANSLATIONS[lang].toasts.cloudLoadError);
       }
     );
     return () => unsub();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authReady, currentUser?.uid]);
 
-  // Persist local drafts & analytics
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_DRAFTS_KEY, JSON.stringify(localDrafts));
@@ -306,64 +349,11 @@ export default function App() {
     }
   }, [analyticsMap]);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    window.setTimeout(() => {
-      setToastMessage((prev) => (prev === msg ? null : prev));
-    }, 4800);
-  };
-
-  const handleGoogleSignIn = async (): Promise<FirebaseUser | null> => {
-    if (currentUser) return currentUser;
-    setAuthBusy(true);
-    try {
-      const result = await signInWithPopup(auth, googleProvider);
-      showToast(`بەخێربێیت ${result.user.displayName || ''}!`);
-      return result.user;
-    } catch (err) {
-      const code = (err as { code?: string })?.code || '';
-      const msg = err instanceof Error ? err.message : '';
-
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-        return null;
-      }
-
-      if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
-        showToast(
-          `دۆمەینی (${window.location.hostname}) ڕێگەپێنەدراوە لە Firebase — لە Authentication > Settings > Authorized domains زیادی بکە.`
-        );
-        return null;
-      }
-
-      if (
-        code === 'auth/popup-blocked' ||
-        code === 'auth/operation-not-supported-in-this-environment'
-      ) {
-        try {
-          await signInWithRedirect(auth, googleProvider);
-          return null;
-        } catch {
-          showToast('پەنجەرەی چوونەژوورەوە بلۆک کراوە، تکایە ڕێگە بە Pop-up بدە.');
-          return null;
-        }
-      }
-
-      showToast(
-        code
-          ? `چوونەژوورەوە سەرکەوتوو نەبوو (${code}).`
-          : 'چوونەژوورەوە سەرکەوتوو نەبوو، تکایە دووبارە هەوڵبدەرەوە.'
-      );
-      return null;
-    } finally {
-      setAuthBusy(false);
-    }
-  };
-
   const handleSignOut = async () => {
     await signOut(auth);
     setDirtyCloudIds({});
     setActivePageId(localDrafts[0].id);
-    showToast('لە هەژمارەکەت دەرچوویت.');
+    showToast(t.toasts.signedOut);
   };
 
   const updateActiveProfile = (updated: BioProfile) => {
@@ -380,17 +370,24 @@ export default function App() {
   };
 
   const handlePublishOrSave = async () => {
-    let user = currentUser;
+    const user = currentUser;
     if (!user) {
-      user = await handleGoogleSignIn();
-      if (!user) return;
+      setAuthModalOpen(true);
+      return;
+    }
+
+    if (!user.emailVerified) {
+      setSection('builder');
+      setEditorTab('profile');
+      showToast(t.toasts.verifyEmailBeforePublish);
+      return;
     }
 
     const cleanHandle = sanitizeHandle(activeProfile.handle);
     if (!HANDLE_REGEX.test(cleanHandle)) {
       setSection('builder');
       setEditorTab('profile');
-      showToast('ناونیشانی لینک دەبێت لانی کەم ٣ پیتی ئینگلیزی یان ژمارە بێت.');
+      showToast(t.toasts.handleInvalid);
       return;
     }
 
@@ -403,15 +400,13 @@ export default function App() {
           delete next[activeProfile.id];
           return next;
         });
-        showToast('هەموو گۆڕانکارییەکان لەسەر پەڕە گشتییەکەت نوێ کرانەوە!');
+        showToast(t.toasts.changesSaved);
       } else {
         const availability = await checkHandleAvailability(cleanHandle);
         if (!availability.available && availability.ownerId !== user.uid) {
           setSection('builder');
           setEditorTab('profile');
-          showToast(
-            `ناونیشانی @${cleanHandle} پێشتر لەلایەن کەسێکی ترەوە گیراوە — ناوێکی تر هەڵبژێرە.`
-          );
+          showToast(t.toasts.handleTaken(cleanHandle));
           return;
         }
 
@@ -429,14 +424,14 @@ export default function App() {
           return remaining.length > 0 ? remaining : prev;
         });
         setActivePageId(saved.id);
-        showToast(`پەڕەکەت بە سەرکەوتوویی بڵاوکرایەوە لە ?u=${saved.handle}`);
+        showToast(t.toasts.publishedLive(saved.handle));
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
       if (msg.includes('Quota exceeded')) {
-        showToast('ڕێژەی ڕۆژانەی داتابەیس تەواو بووە، سبەینێ نوێ دەبێتەوە.');
+        showToast(t.toasts.quotaExceeded);
       } else {
-        showToast('نەتوانرا پەڕەکە پاشەکەوت بکرێت. دڵنیابە لە دروستی زانیارییەکان.');
+        showToast(t.toasts.saveFailed);
       }
     } finally {
       setIsPublishing(false);
@@ -484,7 +479,11 @@ export default function App() {
   const openPublicHandleView = (handle: string) => {
     const clean = sanitizeHandle(handle);
     if (!clean) return;
-    window.history.pushState(null, '', `${window.location.pathname}?u=${encodeURIComponent(clean)}`);
+    window.history.pushState(
+      null,
+      '',
+      `${window.location.pathname}?u=${encodeURIComponent(clean)}`
+    );
     setPublicRouteHandle(clean);
   };
 
@@ -497,10 +496,10 @@ export default function App() {
 
     if (claimHandle) {
       const fresh: BioProfile = {
-        ...createInitialProfileFromTemplate('tv-journalist'),
+        ...createInitialProfileFromTemplate('academic-researcher', lang),
         id: `draft-${Date.now()}`,
         handle: sanitizeHandle(claimHandle),
-        displayName: 'ناوی تەواو یان بڕاند',
+        displayName: t.profile.displayName,
         isCloud: false,
       };
       setLocalDrafts((prev) => [fresh, ...prev]);
@@ -543,7 +542,7 @@ export default function App() {
     }
     setSection('builder');
     setEditorTab('profile');
-    showToast(`قاڵبی «${template.templateTitle}» چالاک کرا.`);
+    showToast(t.toasts.templateApplied(template.templateTitle));
   };
 
   const handleCreateBlankPage = () => {
@@ -553,26 +552,46 @@ export default function App() {
       handle: `my-link-${suffix}`,
       isCloud: false,
       isPublished: true,
-      displayName: 'پەڕەی نوێ',
-      roleTitle: 'خاوەن کار / میدیاکار',
-      category: 'business',
-      location: 'هەولێر، کوردستان',
-      bio: 'بەخێربێن بۆ پەڕەی فەرمی من. هەموو لینک و ڕێگاکانی پەیوەندیم لێرە بەردەستن.',
+      displayName: t.pages.newPage,
+      roleTitle:
+        lang === 'ku'
+          ? 'ئەکادیمی / میدیاکار / خاوەن کار'
+          : lang === 'ar'
+            ? 'أكاديمي / إعلامي / صاحب عمل'
+            : 'Academic / Media / Business',
+      category: 'creator',
+      location: lang === 'ku' ? 'هەولێر' : lang === 'ar' ? 'أربيل' : 'Erbil',
+      bio:
+        lang === 'ku'
+          ? 'بەخێربێن بۆ پەڕەی فەرمی من. هەموو لینک و ڕێگاکانی پەیوەندیم لێرە بەردەستن.'
+          : lang === 'ar'
+            ? 'مرحباً بكم في صفحتي الرسمية. جميع الروابط وقنوات التواصل متاحة هنا.'
+            : 'Welcome to my official link page. All my channels and contact links are listed below.',
       verified: false,
       avatarUrl: ASSET_PATHS.avatarConsultant,
       coverUrl: ASSET_PATHS.coverArtisanCafe,
       showCover: false,
       showVCard: true,
       quickContact: {},
-      themeId: 'editorial-light',
-      buttonRadius: 'soft',
+      themeId: 'academic-ivory',
+      buttonRadius: 'sharp',
       buttonVariant: 'filled',
       blocks: [
         {
           id: `blk-${Date.now()}`,
           type: 'link',
-          title: 'پەیوەندی لە ڕێگەی واتسئاپەوە',
-          subtitle: 'وەڵامدانەوەی ڕاستەوخۆ',
+          title:
+            lang === 'ku'
+              ? 'پەیوەندی لە ڕێگەی واتسئاپەوە'
+              : lang === 'ar'
+                ? 'التواصل عبر واتساب'
+                : 'Message on WhatsApp',
+          subtitle:
+            lang === 'ku'
+              ? 'وەڵامدانەوەی ڕاستەوخۆ'
+              : lang === 'ar'
+                ? 'رد مباشر وسريع'
+                : 'Direct inquiry',
           url: 'https://wa.me/9647500000000',
           platform: 'whatsapp',
           active: true,
@@ -583,7 +602,7 @@ export default function App() {
     setLocalDrafts((prev) => [blank, ...prev]);
     setActivePageId(blank.id);
     setEditorTab('profile');
-    showToast('پەڕەیەکی نوێ دروست کرا — ناونیشانی @handle دیاری بکە و بڵاوی بکەرەوە.');
+    showToast(t.toasts.blankPageCreated);
   };
 
   const handleDuplicatePage = (page: BioProfile) => {
@@ -595,12 +614,12 @@ export default function App() {
       isCloud: false,
       ownerId: undefined,
       verified: false,
-      displayName: `${page.displayName} (کۆپی)`,
+      displayName: `${page.displayName} (${t.studio.copy})`,
       updatedAt: new Date().toISOString(),
     };
     setLocalDrafts((prev) => [copy, ...prev]);
     setActivePageId(copy.id);
-    showToast('لەبەرگرتنەوەی پەڕە سەرکەوتوو بوو.');
+    showToast(t.toasts.pageDuplicated);
   };
 
   const handleDeletePage = async (page: BioProfile) => {
@@ -610,9 +629,9 @@ export default function App() {
         setCloudPages((prev) => prev.filter((p) => p.id !== page.id));
         const fallback = allPages.find((p) => p.id !== page.id);
         if (fallback) setActivePageId(fallback.id);
-        showToast(`پەڕەی @${page.handle} لە داتابەیس سڕایەوە.`);
+        showToast(t.toasts.cloudDeleted(page.handle));
       } catch {
-        showToast('نەتوانرا پەڕەکە بسڕدرێتەوە.');
+        showToast(t.toasts.deleteFailed);
       }
       return;
     }
@@ -624,7 +643,7 @@ export default function App() {
       const fallback = allPages.find((p) => p.id !== page.id);
       if (fallback) setActivePageId(fallback.id);
     }
-    showToast('ڕەشنووسەکە سڕایەوە.');
+    showToast(t.toasts.draftDeleted);
   };
 
   const handleImportProfile = (imported: BioProfile) => {
@@ -642,22 +661,29 @@ export default function App() {
     window.setTimeout(() => setCopiedQuickLink(false), 1800);
   };
 
+  const openAccountSettings = () => {
+    setSection('builder');
+    setEditorTab('profile');
+  };
+
+  const BackIcon = isRtl ? ArrowRight : ArrowLeft;
+
   // --- VIEW MODE A: Public Cloud Handle Page (?u=handle) ---
   if (publicRouteHandle) {
     if (publicPageLoading) {
       return (
         <div
-          dir="rtl"
-          className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-6"
+          dir={dir}
+          className="min-h-screen bg-[#F7F4EE] flex items-center justify-center p-6"
         >
-          <div className="w-full max-w-[420px] bg-white border border-slate-200 rounded-2xl p-6 space-y-4 animate-pulse">
-            <div className="w-20 h-20 rounded-2xl bg-slate-200" />
-            <div className="h-5 bg-slate-200 rounded w-1/2" />
-            <div className="h-3.5 bg-slate-100 rounded w-3/4" />
+          <div className="w-full max-w-[420px] bg-[#FDFCFA] border border-[#E2DCD0] rounded-2xl p-6 space-y-4 animate-pulse">
+            <div className="w-20 h-20 rounded-2xl bg-[#ECE7DC]" />
+            <div className="h-5 bg-[#ECE7DC] rounded w-1/2" />
+            <div className="h-3.5 bg-[#F2EEE6] rounded w-3/4" />
             <div className="space-y-2.5 pt-4">
-              <div className="h-12 bg-slate-100 rounded-xl" />
-              <div className="h-12 bg-slate-100 rounded-xl" />
-              <div className="h-12 bg-slate-100 rounded-xl" />
+              <div className="h-12 bg-[#F2EEE6] rounded-xl" />
+              <div className="h-12 bg-[#F2EEE6] rounded-xl" />
+              <div className="h-12 bg-[#F2EEE6] rounded-xl" />
             </div>
           </div>
         </div>
@@ -667,33 +693,33 @@ export default function App() {
     if (publicPageNotFound || !publicPageData) {
       return (
         <div
-          dir="rtl"
-          className="min-h-screen bg-[#F8F9FA] flex items-center justify-center p-6"
+          dir={dir}
+          className="min-h-screen bg-[#F7F4EE] flex items-center justify-center p-6"
         >
-          <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-4">
-            <p dir="ltr" className="text-sm font-mono-num text-teal-700 font-semibold">
+          <div className="max-w-md w-full bg-[#FDFCFA] border border-[#E2DCD0] rounded-2xl p-8 text-center space-y-4">
+            <p dir="ltr" className="text-sm font-mono-num text-[#1B365D] font-semibold">
               @{publicRouteHandle}
             </p>
-            <h1 className="text-xl font-bold text-slate-900">
-              ئەم ناونیشانە هێشتا بەردەستە!
+            <h1 className="font-editorial text-2xl font-bold text-[#1C1917]">
+              {t.publicPage.handleAvailableTitle}
             </h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              هیچ پەڕەیەکی بڵاوکراوە بە ناونیشانی <span dir="ltr" className="font-latin font-semibold">@{publicRouteHandle}</span> نەدۆزرایەوە. دەتوانیت هەر ئێستا پەڕەی خۆت بەم ناوە دروست بکەیت.
+            <p className="text-sm text-[#57534E] leading-relaxed">
+              {t.publicPage.handleAvailableDesc(publicRouteHandle)}
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => exitPublicViewToStudio(publicRouteHandle)}
-                className="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-[#FDFCFA] bg-[#1B365D] rounded-lg hover:bg-[#142947] transition-colors cursor-pointer"
               >
-                تۆمارکردنی @{publicRouteHandle}
+                {t.publicPage.claimHandleBtn(publicRouteHandle)}
               </button>
               <button
                 type="button"
                 onClick={() => exitPublicViewToStudio()}
-                className="w-full sm:w-auto px-4 py-2.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 text-xs font-medium text-[#44403C] bg-white border border-[#D8D1C3] rounded-lg hover:bg-[#F7F4EE] transition-colors cursor-pointer"
               >
-                چوون بۆ پەڕەی سەرەکی
+                {t.publicPage.goHomeBtn}
               </button>
             </div>
           </div>
@@ -702,17 +728,17 @@ export default function App() {
     }
 
     return (
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col" dir={dir}>
         <div className="flex-1">
-          <BioPageView profile={publicPageData} mode="standalone" />
+          <BioPageView profile={publicPageData} mode="standalone" lang={lang} t={t} />
         </div>
-        <div className="bg-slate-950 text-slate-300 py-3.5 px-4 text-center text-xs border-t border-slate-800">
+        <div className="bg-[#1C1917] text-[#D6CEBE] py-3.5 px-4 text-center text-xs border-t border-[#292524]">
           <button
             type="button"
             onClick={() => exitPublicViewToStudio()}
             className="hover:text-white underline underline-offset-4 cursor-pointer"
           >
-            پەڕەی لینکی تایبەت بە خۆت بە خۆڕایی دروست بکە لە کوردلینک
+            {t.publicPage.createOwnCta}
           </button>
         </div>
       </div>
@@ -722,17 +748,17 @@ export default function App() {
   // --- VIEW MODE B: Encoded Draft Shared Link (#p=...) ---
   if (sharedProfile) {
     return (
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col" dir={dir}>
         <div className="flex-1">
-          <BioPageView profile={sharedProfile} mode="standalone" />
+          <BioPageView profile={sharedProfile} mode="standalone" lang={lang} t={t} />
         </div>
-        <div className="bg-slate-950 text-slate-300 py-3.5 px-4 text-center text-xs border-t border-slate-800">
+        <div className="bg-[#1C1917] text-[#D6CEBE] py-3.5 px-4 text-center text-xs border-t border-[#292524]">
           <button
             type="button"
             onClick={() => exitPublicViewToStudio()}
             className="hover:text-white underline underline-offset-4 cursor-pointer"
           >
-            پەڕەی لینکی تایبەت بە خۆت دروست بکە لە کوردلینک
+            {t.publicPage.createOwnCta}
           </button>
         </div>
       </div>
@@ -742,35 +768,35 @@ export default function App() {
   // --- VIEW MODE C: Full-screen Standalone Preview from Studio ---
   if (standalonePreview) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+      <div className="min-h-screen flex flex-col" dir={dir}>
+        <div className="sticky top-0 z-30 bg-[#FDFCFA]/95 backdrop-blur-sm border-b border-[#E2DCD0] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => setStandalonePreview(false)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:text-teal-700 transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1C1917] hover:text-[#1B365D] transition-colors cursor-pointer whitespace-nowrap"
           >
-            <ArrowRight className="w-4 h-4" />
-            <span>گەڕانەوە بۆ دروستکەر</span>
+            <BackIcon className="w-4 h-4" />
+            <span>{t.nav.backToStudio}</span>
           </button>
 
-          <span dir="ltr" className="text-xs font-latin text-slate-500 truncate">
+          <span dir="ltr" className="text-xs font-mono-num text-[#78716C] truncate">
             ?u={activeProfile.handle}
           </span>
 
           <button
             type="button"
             onClick={handleCopyQuickLink}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#FDFCFA] bg-[#1B365D] rounded-lg hover:bg-[#142947] transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             {copiedQuickLink ? (
               <>
                 <Check className="w-3.5 h-3.5" />
-                <span>کۆپی کرا</span>
+                <span>{t.studio.copied}</span>
               </>
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5" />
-                <span>کۆپیکردنی لینک</span>
+                <span>{t.share.copyLink}</span>
               </>
             )}
           </button>
@@ -780,6 +806,8 @@ export default function App() {
           <BioPageView
             profile={activeProfile}
             mode="standalone"
+            lang={lang}
+            t={t}
             onBlockClick={(blk) => recordBlockClick(activeProfile.id, blk)}
             onShareClick={handleCopyQuickLink}
           />
@@ -788,33 +816,35 @@ export default function App() {
     );
   }
 
-  // --- VIEW MODE D: Main Studio Workspace ---
+  const chapterNumbers = isRtl ? ['٠١', '٠٢', '٠٣', '٠٤'] : ['01', '02', '03', '04'];
+
+  // --- VIEW MODE D: Main Editorial Studio Workspace ---
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-slate-900">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
-        <div className="max-w-[1340px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single text element wordmark */}
+    <div dir={dir} className="min-h-screen flex flex-col bg-[#F7F4EE] text-[#1C1917]">
+      {/* Strict 3-Zone Editorial Top Bar Contract */}
+      <header className="sticky top-0 z-30 bg-[#FDFCFA]/95 backdrop-blur-sm border-b border-[#E2DCD0]">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+          {/* Zone 1: Single text element wordmark in editorial serif */}
           <button
             type="button"
             onClick={() => setSection('builder')}
-            className="text-xl font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-editorial text-2xl font-bold tracking-tight text-[#1C1917] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            کوردلینک
+            {t.brand}
           </button>
 
           {/* Zone 2: 5 clean single-line text nav links */}
           <nav
-            aria-label="ناڤیگەیشنی سەرەکی"
-            className="hidden md:flex items-center gap-6 text-sm font-medium"
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-7 text-sm font-medium"
           >
             {(
               [
-                { id: 'builder', label: 'دروستکەر' },
-                { id: 'templates', label: 'قاڵبەکان' },
-                { id: 'directory', label: 'پەڕە گشتییەکان' },
-                { id: 'share', label: 'بڵاوکردنەوە و QR' },
-                { id: 'analytics', label: 'ئامارەکان' },
+                { id: 'builder', label: t.nav.builder },
+                { id: 'templates', label: t.nav.templates },
+                { id: 'directory', label: t.nav.directory },
+                { id: 'share', label: t.nav.share },
+                { id: 'analytics', label: t.nav.analytics },
               ] as Array<{ id: WorkspaceSection; label: string }>
             ).map((item) => {
               const active = section === item.id;
@@ -823,10 +853,10 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setSection(item.id)}
-                  className={`py-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
+                  className={`py-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 ${
                     active
-                      ? 'text-slate-950 border-teal-700 font-semibold'
-                      : 'text-slate-600 border-transparent hover:text-slate-950'
+                      ? 'text-[#1C1917] border-[#1B365D] font-semibold'
+                      : 'text-[#57534E] border-transparent hover:text-[#1C1917]'
                   }`}
                 >
                   {item.label}
@@ -840,23 +870,23 @@ export default function App() {
             <button
               type="button"
               onClick={openStandaloneMode}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#FDFCFA] bg-[#1C1917] rounded-lg hover:bg-[#292524] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <Eye className="w-3.5 h-3.5" />
-              <span>بینینی پەڕە</span>
+              <span>{t.nav.viewPage}</span>
             </button>
           </div>
         </div>
 
         {/* Mobile Section Nav Strip */}
-        <div className="md:hidden border-t border-slate-100 px-3 py-1.5 flex items-center gap-1 overflow-x-auto bg-white">
+        <div className="md:hidden border-t border-[#EFEAE0] px-3 py-1.5 flex items-center gap-1 overflow-x-auto bg-[#FDFCFA]">
           {(
             [
-              { id: 'builder', label: 'دروستکەر' },
-              { id: 'templates', label: 'قاڵبەکان' },
-              { id: 'directory', label: 'گشتییەکان' },
-              { id: 'share', label: 'QR و لینک' },
-              { id: 'analytics', label: 'ئامارەکان' },
+              { id: 'builder', label: t.nav.builder },
+              { id: 'templates', label: t.nav.templates },
+              { id: 'directory', label: t.nav.directory },
+              { id: 'share', label: t.nav.share },
+              { id: 'analytics', label: t.nav.analytics },
             ] as Array<{ id: WorkspaceSection; label: string }>
           ).map((item) => {
             const active = section === item.id;
@@ -867,8 +897,8 @@ export default function App() {
                 onClick={() => setSection(item.id)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-[#1B365D] text-[#FDFCFA]'
+                    : 'text-[#57534E] hover:bg-[#F2EEE6]'
                 }`}
               >
                 {item.label}
@@ -879,54 +909,86 @@ export default function App() {
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-[1340px] w-full mx-auto px-4 sm:px-6 py-7">
-        {/* Account & Live Cloud Publish Bar (Workspace Toolbar below Top Bar) */}
-        <div className="mb-6 px-4 sm:px-5 py-3.5 bg-white border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-4">
+      <main className="flex-1 max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-8">
+        {/* Quiet Operational Utility Ribbon (Account, Language Switcher & Cloud Save) */}
+        <div className="mb-8 pb-4 border-b border-[#E2DCD0] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             {currentUser ? (
-              <>
-                <div className="w-9 h-9 rounded-full overflow-hidden bg-slate-200 border border-slate-200 shrink-0">
+              <button
+                type="button"
+                onClick={openAccountSettings}
+                className="flex items-center gap-3 min-w-0 text-start group cursor-pointer"
+              >
+                <div className="w-9 h-9 rounded-full overflow-hidden bg-[#ECE7DC] border border-[#DDD6C7] shrink-0">
                   {currentUser.photoURL ? (
                     <img
                       src={currentUser.photoURL}
-                      alt={currentUser.displayName || 'هەژمار'}
+                      alt={currentUser.displayName || 'Account'}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-xs font-bold text-slate-600">
-                      {(currentUser.displayName || 'ک').slice(0, 1)}
+                    <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[#57534E]">
+                      {(currentUser.displayName || currentUser.email || 'K')
+                        .slice(0, 1)
+                        .toUpperCase()}
                     </div>
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-slate-900 truncate">
-                    {currentUser.displayName || 'بەکارهێنەری کوردلینک'}
+                  <div className="text-xs font-bold text-[#1C1917] group-hover:text-[#1B365D] transition-colors truncate">
+                    {currentUser.displayName || currentUser.email}
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-500 truncate">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#78716C] truncate">
                     <span dir="ltr" className="font-latin truncate">
                       {currentUser.email}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className="tabular-nums shrink-0">
-                      {cloudPages.length} پەڕەی بڵاوکراوە
+                      {t.toolbar.publishedPagesCount(cloudPages.length)}
                     </span>
                   </div>
                 </div>
-              </>
+              </button>
             ) : (
-              <div>
-                <div className="text-sm font-bold text-slate-900">
-                  پەڕەی لینکی خۆت بە خۆڕایی دروست بکە و بڵاوی بکەرەوە
-                </div>
-                <div className="text-xs text-slate-500 mt-0.5">
-                  بۆ تۆمارکردنی ناونیشانی تایبەت (@handle) و بڵاوکردنەوەی هەمیشەیی بۆ هەموو خەڵک، بە هەژماری گووگڵ بچۆ ژوورەوە.
-                </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#1C1917]">
+                  {t.toolbar.guestTitle}
+                </p>
+                <p className="text-xs text-[#78716C] mt-0.5">
+                  {t.toolbar.guestSubtitle}
+                </p>
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {/* Trilingual Switcher: English (1st) · Kurdish (2nd) · Arabic (3rd) */}
+            <div
+              className="inline-flex items-center gap-0.5 p-0.5 bg-[#ECE7DC] rounded-lg border border-[#E2DCD0]"
+              role="group"
+              aria-label="Language"
+            >
+              <Globe className="w-3.5 h-3.5 text-[#78716C] mx-1.5 shrink-0" />
+              {LANG_ORDER.map((code) => {
+                const active = lang === code;
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setLang(code)}
+                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-[#FDFCFA] text-[#1C1917] shadow-xs'
+                        : 'text-[#57534E] hover:text-[#1C1917]'
+                    }`}
+                  >
+                    {LANG_META[code].label}
+                  </button>
+                );
+              })}
+            </div>
+
             {currentUser ? (
               <>
                 <button
@@ -935,24 +997,24 @@ export default function App() {
                   onClick={() => void handlePublishOrSave()}
                   className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                     activeProfile.isCloud && !isDirty
-                      ? 'bg-slate-100 text-slate-500 cursor-default'
-                      : 'bg-teal-700 text-white hover:bg-teal-800'
+                      ? 'bg-[#ECE7DC] text-[#57534E] cursor-default'
+                      : 'bg-[#1B365D] text-[#FDFCFA] hover:bg-[#142947]'
                   }`}
                 >
                   {activeProfile.isCloud && !isDirty ? (
                     <>
-                      <Cloud className="w-3.5 h-3.5 text-teal-700" />
-                      <span>پاشەکەوتکراوە</span>
+                      <Cloud className="w-3.5 h-3.5 text-[#1B365D]" />
+                      <span>{t.toolbar.saved}</span>
                     </>
                   ) : (
                     <>
                       <CloudUpload className="w-3.5 h-3.5" />
                       <span>
                         {isPublishing
-                          ? 'لە پاشەکەوتدایە...'
+                          ? t.toolbar.saving
                           : activeProfile.isCloud
-                            ? 'پاشەکەوتکردنی گۆڕانکارییەکان'
-                            : 'بڵاوکردنەوەی پەڕە بۆ گشتی'}
+                            ? t.toolbar.saveChanges
+                            : t.toolbar.publishPage}
                       </span>
                     </>
                   )}
@@ -960,40 +1022,46 @@ export default function App() {
 
                 <button
                   type="button"
+                  onClick={openAccountSettings}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#44403C] bg-[#FDFCFA] border border-[#D8D1C3] rounded-lg hover:bg-[#F2EEE6] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Shield className="w-3.5 h-3.5 text-[#1B365D]" />
+                  <span>{t.toolbar.accountSettings}</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#44403C] bg-[#FDFCFA] border border-[#D8D1C3] rounded-lg hover:bg-[#F2EEE6] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  <span>دەرچوون</span>
+                  <span>{t.toolbar.signOut}</span>
                 </button>
               </>
             ) : (
               <button
                 type="button"
-                disabled={authBusy}
-                onClick={() => void handleGoogleSignIn()}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-teal-700 rounded-lg hover:bg-teal-800 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+                onClick={() => setAuthModalOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#FDFCFA] bg-[#1B365D] rounded-lg hover:bg-[#142947] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>
-                  {authBusy ? 'چاوەڕێ بە...' : 'چوونەژوورەوە بە گووگڵ'}
-                </span>
+                <span>{t.toolbar.signIn}</span>
               </button>
             )}
           </div>
         </div>
 
         {section === 'builder' && (
-          <div className="space-y-5">
-            {/* Compact Studio Context Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-6">
+            {/* Editorial Studio Title Row */}
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-                  ستۆدیۆی دروستکردنی پەڕەی لینک
+                <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#1C1917] tracking-tight">
+                  {t.studio.title}
                 </h1>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  پەڕەی چالاک:{' '}
-                  <span className="font-semibold text-slate-700">
+                <p className="text-xs text-[#57534E] mt-1.5">
+                  {t.studio.activePage}:{' '}
+                  <span className="font-semibold text-[#1C1917]">
                     {activeProfile.displayName}
                   </span>
                   <span className="mx-1.5" aria-hidden="true">
@@ -1006,61 +1074,63 @@ export default function App() {
                     ·
                   </span>
                   <span>
-                    {activeProfile.isCloud ? 'بڵاوکراوەی گشتی' : 'ڕەشنووس'}
+                    {activeProfile.isCloud ? t.studio.published : t.studio.localDraft}
                   </span>
                 </p>
               </div>
 
               {/* Mobile Preview Toggle */}
-              <div className="flex lg:hidden items-center gap-1 p-1 bg-slate-200/75 rounded-lg">
+              <div className="flex lg:hidden items-center gap-1 p-1 bg-[#ECE7DC] rounded-lg">
                 <button
                   type="button"
                   onClick={() => setMobileShowPreview(false)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
                     !mobileShowPreview
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600'
+                      ? 'bg-[#FDFCFA] text-[#1C1917] shadow-xs'
+                      : 'text-[#57534E]'
                   }`}
                 >
-                  دەستکاری
+                  {t.studio.editMode}
                 </button>
                 <button
                   type="button"
                   onClick={() => setMobileShowPreview(true)}
                   className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
                     mobileShowPreview
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600'
+                      ? 'bg-[#FDFCFA] text-[#1C1917] shadow-xs'
+                      : 'text-[#57534E]'
                   }`}
                 >
                   <Smartphone className="w-3.5 h-3.5" />
-                  <span>پێشبینین</span>
+                  <span>{t.studio.previewMode}</span>
                 </button>
               </div>
             </div>
 
-            {/* 2-Column Studio Split */}
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_400px] gap-8 items-start">
-              {/* Editor Column */}
+            {/* 2-Column Editorial Studio Split */}
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_396px] gap-8 items-start">
+              {/* Main Editor Sheet */}
               <div
-                className={`bg-white border border-slate-200 rounded-xl overflow-hidden ${
+                className={`bg-[#FDFCFA] border border-[#E2DCD0] rounded-xl overflow-hidden ${
                   mobileShowPreview ? 'hidden lg:block' : 'block'
                 }`}
               >
-                {/* Segmented Editor Tabs */}
-                <div className="px-4 sm:px-6 pt-4 pb-3 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto">
+                {/* Clean Numbered Chapter Tabs */}
+                <div className="px-4 sm:px-6 pt-4 pb-3 border-b border-[#E2DCD0] bg-[#FAF8F4] flex items-center gap-1.5 overflow-x-auto">
                   {(
                     [
-                      { id: 'links', label: 'لینک و بلۆکەکان', icon: Link2 },
-                      { id: 'profile', label: 'پرۆفایل و پەیوەندی', icon: User },
-                      { id: 'design', label: 'دیزاین و ڕەنگ', icon: Palette },
+                      { id: 'links', num: chapterNumbers[0], label: t.studio.tabs.links, icon: Link2 },
+                      { id: 'profile', num: chapterNumbers[1], label: t.studio.tabs.profile, icon: User },
+                      { id: 'design', num: chapterNumbers[2], label: t.studio.tabs.design, icon: Palette },
                       {
                         id: 'pages',
-                        label: `پەڕەکانم (${allPages.length})`,
+                        num: chapterNumbers[3],
+                        label: `${t.studio.tabs.pages} (${allPages.length})`,
                         icon: Layers,
                       },
                     ] as Array<{
                       id: EditorTab;
+                      num: string;
                       label: string;
                       icon: React.FC<{ className?: string }>;
                     }>
@@ -1074,11 +1144,12 @@ export default function App() {
                         onClick={() => setEditorTab(tab.id)}
                         className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                           active
-                            ? 'bg-slate-900 text-white'
-                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                            ? 'bg-[#1B365D] text-[#FDFCFA]'
+                            : 'text-[#57534E] hover:text-[#1C1917] hover:bg-[#EFEAE0]'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
+                        <span className="opacity-70 font-mono-num">{tab.num}.</span>
                         <span>{tab.label}</span>
                       </button>
                     );
@@ -1086,23 +1157,30 @@ export default function App() {
                 </div>
 
                 {/* Tab Body */}
-                <div className="p-5 sm:p-6">
+                <div className="p-6 sm:p-7">
                   {editorTab === 'profile' && (
                     <ProfileEditor
                       profile={activeProfile}
-                      currentUserId={currentUser?.uid}
+                      user={currentUser}
+                      t={t}
                       onChange={updateActiveProfile}
+                      onOpenAuthModal={() => setAuthModalOpen(true)}
+                      onToast={showToast}
+                      onUserRefreshed={() => setUserRefreshTick((n) => n + 1)}
                     />
                   )}
                   {editorTab === 'links' && (
                     <BlocksEditor
                       profile={activeProfile}
+                      lang={lang}
+                      t={t}
                       onChange={updateActiveProfile}
                     />
                   )}
                   {editorTab === 'design' && (
                     <DesignEditor
                       profile={activeProfile}
+                      t={t}
                       onChange={updateActiveProfile}
                     />
                   )}
@@ -1111,9 +1189,10 @@ export default function App() {
                       pages={allPages}
                       activePageId={activeProfile.id}
                       isSignedIn={Boolean(currentUser)}
+                      t={t}
                       onSelectPage={(id) => {
                         setActivePageId(id);
-                        showToast('پەڕەی چالاک گۆڕدرا.');
+                        showToast(t.toasts.activeSwitched);
                       }}
                       onCreateBlankPage={handleCreateBlankPage}
                       onDuplicatePage={handleDuplicatePage}
@@ -1130,28 +1209,34 @@ export default function App() {
                 }`}
               >
                 {/* Device Frame */}
-                <div className="w-full max-w-[366px] rounded-[36px] p-2.5 bg-slate-900 shadow-lg border border-slate-800">
-                  <div className="w-24 h-4 bg-slate-900 rounded-b-xl mx-auto mb-1 flex items-center justify-center">
-                    <span className="w-10 h-1 rounded-full bg-slate-700" />
+                <div className="w-full max-w-[366px] rounded-[36px] p-2.5 bg-[#1C1917] shadow-md border border-[#292524]">
+                  <div className="w-24 h-4 bg-[#1C1917] rounded-b-xl mx-auto mb-1 flex items-center justify-center">
+                    <span className="w-10 h-1 rounded-full bg-[#44403C]" />
                   </div>
                   <div className="w-full h-[640px] rounded-[26px] overflow-y-auto preview-scroll bg-white">
                     <BioPageView
                       profile={activeProfile}
                       mode="preview"
+                      lang={lang}
+                      t={t}
                       onBlockClick={(blk) => {
                         recordBlockClick(activeProfile.id, blk);
-                        showToast(`کلیک لەسەر «${blk.title}» تۆمار کرا.`);
+                        showToast(t.toasts.clickRecorded(blk.title));
                       }}
                       onShareClick={handleCopyQuickLink}
                     />
                   </div>
                 </div>
 
-                {/* Quick Share Strip Under Device */}
-                <div className="mt-4 w-full max-w-[366px] flex items-center justify-between gap-2 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl">
+                {/* Archival Figure Caption & Share Strip */}
+                <p className="mt-3 text-[11px] text-[#78716C]">
+                  {t.studio.mobileCaption}
+                </p>
+
+                <div className="mt-2.5 w-full max-w-[366px] flex items-center justify-between gap-2 px-3.5 py-2.5 bg-[#FDFCFA] border border-[#E2DCD0] rounded-xl">
                   <span
                     dir="ltr"
-                    className="text-xs font-mono-num text-slate-600 truncate"
+                    className="text-xs font-mono-num text-[#57534E] truncate"
                   >
                     ?u={activeProfile.handle}
                   </span>
@@ -1160,17 +1245,17 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleCopyQuickLink}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#1C1917] bg-[#EFEAE0] hover:bg-[#E2DCD0] rounded-md transition-colors cursor-pointer whitespace-nowrap"
                     >
                       {copiedQuickLink ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-teal-700" />
-                          <span>کۆپی کرا</span>
+                          <Check className="w-3.5 h-3.5 text-[#1B365D]" />
+                          <span>{t.studio.copied}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" />
-                          <span>کۆپی</span>
+                          <span>{t.studio.copy}</span>
                         </>
                       )}
                     </button>
@@ -1178,8 +1263,8 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setSection('share')}
-                      title="کۆدی QR و بڵاوکردنەوە"
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                      title={t.nav.share}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#1B365D] bg-[#EEF2F7] hover:bg-[#E2E8F0] rounded-md transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <QrCode className="w-3.5 h-3.5" />
                       <span>QR</span>
@@ -1192,11 +1277,17 @@ export default function App() {
         )}
 
         {section === 'templates' && (
-          <TemplatesGallery onApplyTemplate={handleApplyTemplate} />
+          <TemplatesGallery
+            lang={lang}
+            t={t}
+            onApplyTemplate={handleApplyTemplate}
+          />
         )}
 
         {section === 'directory' && (
           <PublicDirectoryView
+            lang={lang}
+            t={t}
             onOpenPublicHandle={openPublicHandleView}
             onStartCreating={() => {
               setSection('builder');
@@ -1210,6 +1301,8 @@ export default function App() {
             profile={activeProfile}
             isSignedIn={Boolean(currentUser)}
             isPublishing={isPublishing}
+            lang={lang}
+            t={t}
             onPublishOrSave={() => void handlePublishOrSave()}
             onOpenStandalone={openStandaloneMode}
             onImportProfile={handleImportProfile}
@@ -1220,53 +1313,67 @@ export default function App() {
           <AnalyticsView
             profile={activeProfile}
             analytics={activeAnalytics}
+            lang={lang}
+            t={t}
             onResetAnalytics={() => {
               setAnalyticsMap((prev) => ({
                 ...prev,
                 [activeProfile.id]: EMPTY_ANALYTICS,
               }));
-              showToast('ئامارەکانی ئەم پەڕەیە سفر کرانەوە.');
+              showToast(t.toasts.analyticsReset);
             }}
           />
         )}
       </main>
 
-      {/* Quiet Footer */}
-      <footer className="mt-12 border-t border-slate-200 bg-white">
-        <div className="max-w-[1340px] mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-          <span>کوردلینک — سەکۆی گشتی بۆ دروستکردنی پەڕەی لینک و کارتی دیجیتاڵی</span>
+      {/* Quiet Editorial Footer */}
+      <footer className="mt-14 border-t border-[#E2DCD0] bg-[#FDFCFA]">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#78716C]">
+          <span>{t.footerTagline}</span>
           <div className="flex items-center gap-5">
             <button
               type="button"
               onClick={() => setSection('directory')}
-              className="hover:text-slate-900 cursor-pointer"
+              className="hover:text-[#1C1917] cursor-pointer"
             >
-              پەڕە گشتییەکان
+              {t.nav.directory}
             </button>
             <button
               type="button"
               onClick={() => setSection('templates')}
-              className="hover:text-slate-900 cursor-pointer"
+              className="hover:text-[#1C1917] cursor-pointer"
             >
-              قاڵبە ئامادەکان
+              {t.nav.templates}
             </button>
             <button
               type="button"
               onClick={() => setSection('share')}
-              className="hover:text-slate-900 cursor-pointer"
+              className="hover:text-[#1C1917] cursor-pointer"
             >
-              کۆدی QR و vCard
+              {t.nav.share}
             </button>
           </div>
         </div>
       </footer>
+
+      {/* Unified Sign-In / Sign-Up / Reset Password Modal */}
+      <AuthModal
+        open={authModalOpen}
+        t={t}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthenticated={(user, message) => {
+          setCurrentUser(user);
+          setUserRefreshTick((n) => n + 1);
+          showToast(message);
+        }}
+      />
 
       {/* Subtle Transient Toast */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-5 z-50 px-4 py-2.5 text-xs font-semibold text-white bg-slate-900 rounded-lg shadow-md"
+          className="fixed bottom-5 end-5 z-50 px-4 py-2.5 text-xs font-semibold text-[#FDFCFA] bg-[#1C1917] rounded-lg shadow-md border border-[#292524]"
         >
           {toastMessage}
         </div>

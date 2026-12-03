@@ -1,0 +1,1402 @@
+import {
+  BlockType,
+  ButtonRadius,
+  ButtonVariant,
+  PlatformId,
+  ProfileCategory,
+  ThemeId,
+} from '../types/bio';
+
+export type AppLang = 'en' | 'ku' | 'ar';
+
+export const LANG_META: Record<
+  AppLang,
+  { code: AppLang; label: string; nativeLabel: string; dir: 'ltr' | 'rtl'; htmlLang: string }
+> = {
+  en: { code: 'en', label: 'EN', nativeLabel: 'English', dir: 'ltr', htmlLang: 'en' },
+  ku: { code: 'ku', label: 'کوردی', nativeLabel: 'کوردی', dir: 'rtl', htmlLang: 'ckb' },
+  ar: { code: 'ar', label: 'العربية', nativeLabel: 'العربية', dir: 'rtl', htmlLang: 'ar' },
+};
+
+export interface Translations {
+  brand: string;
+  footerTagline: string;
+  nav: {
+    builder: string;
+    templates: string;
+    directory: string;
+    share: string;
+    analytics: string;
+    viewPage: string;
+    backToStudio: string;
+  };
+  toolbar: {
+    guestTitle: string;
+    guestSubtitle: string;
+    signIn: string;
+    signOut: string;
+    publishPage: string;
+    saveChanges: string;
+    saving: string;
+    saved: string;
+    publishedPagesCount: (n: number) => string;
+    accountSettings: string;
+  };
+  studio: {
+    title: string;
+    activePage: string;
+    published: string;
+    localDraft: string;
+    editMode: string;
+    previewMode: string;
+    mobileCaption: string;
+    copy: string;
+    copied: string;
+    tabs: {
+      links: string;
+      profile: string;
+      design: string;
+      pages: string;
+    };
+  };
+  auth: {
+    signInTitle: string;
+    signUpTitle: string;
+    resetTitle: string;
+    signInSubtitle: string;
+    signUpSubtitle: string;
+    resetSubtitle: string;
+    tabSignIn: string;
+    tabSignUp: string;
+    tabReset: string;
+    continueWithGoogle: string;
+    orWithEmail: string;
+    fullName: string;
+    fullNamePlaceholder: string;
+    email: string;
+    emailPlaceholder: string;
+    password: string;
+    passwordPlaceholder: string;
+    confirmPassword: string;
+    submitSignIn: string;
+    submitSignUp: string;
+    submitReset: string;
+    forgotPassword: string;
+    processing: string;
+    resetSent: string;
+    verifySentNotice: string;
+    passwordMismatch: string;
+    passwordTooShort: string;
+    providerDisabledHint: string;
+    unauthorizedDomainHint: (host: string) => string;
+    invalidCredential: string;
+    emailInUse: string;
+    genericError: string;
+    close: string;
+  };
+  account: {
+    sectionTitle: string;
+    sectionSubtitle: string;
+    notSignedInTitle: string;
+    notSignedInDesc: string;
+    openSignIn: string;
+    connectedMethods: string;
+    googleProvider: string;
+    passwordProvider: string;
+    emailVerified: string;
+    emailUnverified: string;
+    resendVerification: string;
+    refreshStatus: string;
+    verificationResent: string;
+    accountNameLabel: string;
+    updateAccountName: string;
+    accountNameUpdated: string;
+    passwordSectionTitle: string;
+    setPasswordTitle: string;
+    passwordSectionDesc: string;
+    setPasswordDesc: string;
+    currentPassword: string;
+    newPassword: string;
+    confirmNewPassword: string;
+    changePasswordBtn: string;
+    setPasswordBtn: string;
+    sendResetEmailBtn: string;
+    passwordUpdated: string;
+    passwordLinked: string;
+    reauthFailed: string;
+    requiresRecentLogin: string;
+  };
+  profile: {
+    sectionTitle: string;
+    sectionSubtitle: string;
+    avatarLabel: string;
+    uploadImage: string;
+    displayName: string;
+    displayNamePlaceholder: string;
+    handleLabel: string;
+    handleRegistered: string;
+    handleChecking: string;
+    handleAvailable: string;
+    handleTaken: string;
+    handleInvalid: string;
+    roleLabel: string;
+    rolePlaceholder: string;
+    locationLabel: string;
+    locationPlaceholder: string;
+    categoryLabel: string;
+    bioLabel: string;
+    bioPlaceholder: string;
+    visibilityPublic: string;
+    visibilityDraft: string;
+    showVCard: string;
+    coverTitle: string;
+    coverSubtitle: string;
+    uploadCover: string;
+    quickContactTitle: string;
+    quickContactSubtitle: string;
+    phone: string;
+    whatsapp: string;
+    email: string;
+    mapsUrl: string;
+  };
+  blocks: {
+    title: string;
+    subtitle: string;
+    addLink: string;
+    addFeatured: string;
+    addHours: string;
+    addHeading: string;
+    emptyTitle: string;
+    emptySubtitle: string;
+    addFirstLink: string;
+    hiddenLabel: string;
+    sectionTitleField: string;
+    mainTitleField: string;
+    platformField: string;
+    urlField: string;
+    subtitleField: string;
+    subtitlePlaceholder: string;
+    kickerField: string;
+    cardImageField: string;
+    changeImage: string;
+    presetImage: string;
+    hoursField: string;
+    branchField: string;
+    highlightToggle: string;
+    duplicate: string;
+    delete: string;
+    untitled: string;
+    defaultNewLink: string;
+    defaultNewHeading: string;
+  };
+  design: {
+    title: string;
+    subtitle: string;
+    buttonStyleTitle: string;
+    cornersLabel: string;
+    fillLabel: string;
+  };
+  pages: {
+    title: (n: number) => string;
+    signedInDesc: string;
+    guestDesc: string;
+    newPage: string;
+    active: string;
+    cloudPublic: string;
+    cloudDraft: string;
+    localOnly: string;
+    blocksCount: (n: number) => string;
+  };
+  templates: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    all: string;
+    useAsNew: string;
+    replaceCurrent: string;
+    applied: string;
+    blocksCount: (n: number) => string;
+  };
+  directory: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    publishYours: string;
+    searchPlaceholder: string;
+    all: string;
+    errorLoad: string;
+    emptyFirstTitle: string;
+    emptySearchTitle: string;
+    emptyFirstDesc: string;
+    emptySearchDesc: string;
+    createFirstBtn: string;
+    linksCount: (n: number) => string;
+  };
+  share: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    draftNoticeTitle: string;
+    draftNoticeSignedIn: (handle: string) => string;
+    draftNoticeGuest: string;
+    publishBtn: string;
+    signInAndPublishBtn: string;
+    permanentLinkTitle: string;
+    previewLinkTitle: string;
+    permanentLinkDesc: string;
+    previewLinkDesc: (handle: string) => string;
+    copyLink: string;
+    openStandalone: string;
+    handlePrefix: string;
+    vcardSectionTitle: string;
+    vcardSectionDesc: string;
+    downloadVcard: string;
+    vcardHint: string;
+    exportJson: string;
+    exportJsonHint: string;
+    haveBackup: string;
+    importJson: string;
+    importErrorInvalid: string;
+    importErrorRead: string;
+    importSuccess: string;
+    qrTitle: string;
+    qrSubtitle: string;
+    qrColorLabel: string;
+    downloadQrPng: string;
+    qrScanHint: string;
+  };
+  analytics: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    resetBtn: string;
+    viewsLabel: string;
+    viewsSub: string;
+    clicksLabel: string;
+    clicksSub: (n: number) => string;
+    ctrLabel: string;
+    ctrSub: string;
+    tableTitle: string;
+    linksCount: (n: number) => string;
+    emptyTable: string;
+    colLink: string;
+    colPlatform: string;
+    colShare: string;
+    colClicks: string;
+    recentTitle: string;
+    emptyRecent: string;
+  };
+  publicPage: {
+    share: string;
+    copied: string;
+    call: string;
+    whatsapp: string;
+    email: string;
+    location: string;
+    saveContact: string;
+    noLinksYet: string;
+    poweredBy: string;
+    createOwnCta: string;
+    handleAvailableTitle: string;
+    handleAvailableDesc: (handle: string) => string;
+    claimHandleBtn: (handle: string) => string;
+    goHomeBtn: string;
+  };
+  categories: Record<ProfileCategory, string>;
+  platforms: Record<PlatformId, string>;
+  blockTypes: Record<BlockType, string>;
+  radii: Record<ButtonRadius, string>;
+  variants: Record<ButtonVariant, string>;
+  themes: Record<ThemeId, { name: string; subtitle: string }>;
+  toasts: {
+    welcome: (name: string) => string;
+    signedOut: string;
+    handleInvalid: string;
+    handleTaken: (handle: string) => string;
+    publishedLive: (handle: string) => string;
+    changesSaved: string;
+    verifyEmailBeforePublish: string;
+    quotaExceeded: string;
+    saveFailed: string;
+    templateApplied: (title: string) => string;
+    blankPageCreated: string;
+    pageDuplicated: string;
+    cloudDeleted: (handle: string) => string;
+    deleteFailed: string;
+    draftDeleted: string;
+    activeSwitched: string;
+    clickRecorded: (title: string) => string;
+    analyticsReset: string;
+    cloudLoadError: string;
+  };
+}
+
+export const TRANSLATIONS: Record<AppLang, Translations> = {
+  en: {
+    brand: 'KurdLink',
+    footerTagline: 'KurdLink — Academic, Media & Business Link Studio',
+    nav: {
+      builder: 'Studio',
+      templates: 'Templates',
+      directory: 'Directory',
+      share: 'Share & QR',
+      analytics: 'Analytics',
+      viewPage: 'View Page',
+      backToStudio: 'Back to Studio',
+    },
+    toolbar: {
+      guestTitle: 'Publish your personal, academic, or business link page',
+      guestSubtitle: 'Sign in with Google or Email to claim your permanent @handle and share it worldwide.',
+      signIn: 'Sign In / Join',
+      signOut: 'Sign Out',
+      publishPage: 'Publish Public Page',
+      saveChanges: 'Save Changes',
+      saving: 'Saving...',
+      saved: 'Saved',
+      publishedPagesCount: (n) => `${n} published`,
+      accountSettings: 'Account',
+    },
+    studio: {
+      title: 'Link Page Studio',
+      activePage: 'Active page',
+      published: 'Publicly live',
+      localDraft: 'Local draft',
+      editMode: 'Editor',
+      previewMode: 'Preview',
+      mobileCaption: 'Live mobile page preview',
+      copy: 'Copy',
+      copied: 'Copied',
+      tabs: {
+        links: 'Links',
+        profile: 'Profile & Account',
+        design: 'Design',
+        pages: 'My Pages',
+      },
+    },
+    auth: {
+      signInTitle: 'Sign in to KurdLink',
+      signUpTitle: 'Create your account',
+      resetTitle: 'Reset your password',
+      signInSubtitle: 'Access your published pages, custom @handles, and account security settings.',
+      signUpSubtitle: 'Claim your unique public handle and manage your links from any device.',
+      resetSubtitle: 'Enter your account email and we will send you a password reset link.',
+      tabSignIn: 'Sign In',
+      tabSignUp: 'Create Account',
+      tabReset: 'Reset Password',
+      continueWithGoogle: 'Continue with Google',
+      orWithEmail: 'or continue with email',
+      fullName: 'Full Name',
+      fullNamePlaceholder: 'Dr. Sherko Abdullah',
+      email: 'Email Address',
+      emailPlaceholder: 'you@institution.edu',
+      password: 'Password',
+      passwordPlaceholder: 'At least 6 characters',
+      confirmPassword: 'Confirm Password',
+      submitSignIn: 'Sign In',
+      submitSignUp: 'Create Account',
+      submitReset: 'Send Reset Email',
+      forgotPassword: 'Forgot password?',
+      processing: 'Please wait...',
+      resetSent: 'Password reset email sent. Check your inbox.',
+      verifySentNotice: 'Account created! We sent a verification link to your email.',
+      passwordMismatch: 'Passwords do not match.',
+      passwordTooShort: 'Password must be at least 6 characters.',
+      providerDisabledHint: 'Email/Password sign-in is not yet enabled in Firebase Console (Authentication → Sign-in method).',
+      unauthorizedDomainHint: (host) => `Domain (${host}) is not authorized in Firebase Console → Authentication → Settings → Authorized domains.`,
+      invalidCredential: 'Invalid email or password. Please check and try again.',
+      emailInUse: 'An account with this email already exists. Try signing in instead.',
+      genericError: 'Authentication failed. Please try again.',
+      close: 'Close',
+    },
+    account: {
+      sectionTitle: 'Account & Security',
+      sectionSubtitle: 'Manage your sign-in methods, display name, email verification, and password.',
+      notSignedInTitle: 'Sign in to unlock permanent links & password controls',
+      notSignedInDesc: 'Sign in with Google or Email & Password to claim your @handle, sync pages across devices, and manage your account password.',
+      openSignIn: 'Sign In or Create Account',
+      connectedMethods: 'Sign-in methods',
+      googleProvider: 'Google',
+      passwordProvider: 'Email & Password',
+      emailVerified: 'Verified email',
+      emailUnverified: 'Email not verified yet',
+      resendVerification: 'Resend verification email',
+      refreshStatus: 'Refresh status',
+      verificationResent: 'Verification link sent. Open your inbox and click the link.',
+      accountNameLabel: 'Account Display Name',
+      updateAccountName: 'Update Name',
+      accountNameUpdated: 'Account display name updated.',
+      passwordSectionTitle: 'Change Password',
+      setPasswordTitle: 'Add Password Login',
+      passwordSectionDesc: 'Enter your current password to verify your identity, then choose a new password.',
+      setPasswordDesc: 'You signed in with Google. Add a password so you can also sign in directly with your email.',
+      currentPassword: 'Current Password',
+      newPassword: 'New Password',
+      confirmNewPassword: 'Confirm New Password',
+      changePasswordBtn: 'Update Password',
+      setPasswordBtn: 'Set Password',
+      sendResetEmailBtn: 'Send Password Reset Email',
+      passwordUpdated: 'Your password has been updated successfully.',
+      passwordLinked: 'Password login has been added to your account.',
+      reauthFailed: 'Current password is incorrect.',
+      requiresRecentLogin: 'For security, please sign out and sign in again before changing your password.',
+    },
+    profile: {
+      sectionTitle: 'Public Page Profile',
+      sectionSubtitle: 'Set the name, role, handle, and bio shown to visitors on your public link page.',
+      avatarLabel: 'Profile Portrait or Logo',
+      uploadImage: 'Upload Image',
+      displayName: 'Full Name or Brand',
+      displayNamePlaceholder: 'e.g. Dr. Sherko Abdullah',
+      handleLabel: 'Public Handle (@handle)',
+      handleRegistered: 'Claimed',
+      handleChecking: 'Checking...',
+      handleAvailable: 'Available',
+      handleTaken: 'Already taken',
+      handleInvalid: 'Min 3 chars (a-z, 0-9, -)',
+      roleLabel: 'Role / Academic Title',
+      rolePlaceholder: 'Professor, Journalist, Founder...',
+      locationLabel: 'City or Institution',
+      locationPlaceholder: 'Erbil, Sulaymaniyah, London...',
+      categoryLabel: 'Field / Category',
+      bioLabel: 'Short Bio',
+      bioPlaceholder: 'Briefly introduce your work, research, or services...',
+      visibilityPublic: 'Public page (visible to everyone)',
+      visibilityDraft: 'Private draft (only visible to you)',
+      showVCard: 'Show Save Contact button (vCard)',
+      coverTitle: 'Cover Banner',
+      coverSubtitle: 'Display an editorial photograph across the top of your page.',
+      uploadCover: 'Upload Cover',
+      quickContactTitle: 'Direct Contact Bar',
+      quickContactSubtitle: 'Only fields you fill in will appear as quick-action buttons on your page.',
+      phone: 'Phone Number',
+      whatsapp: 'WhatsApp Number',
+      email: 'Public Work Email',
+      mapsUrl: 'Google Maps Link',
+    },
+    blocks: {
+      title: 'Links & Content Blocks',
+      subtitle: 'Add social links, featured publications or videos, office hours, and section headings.',
+      addLink: 'New Link',
+      addFeatured: 'Featured Card',
+      addHours: 'Hours & Location',
+      addHeading: 'Section Heading',
+      emptyTitle: 'No links on this page yet',
+      emptySubtitle: 'Use the buttons above to add your first link or featured card.',
+      addFirstLink: 'Add First Link',
+      hiddenLabel: 'Hidden',
+      sectionTitleField: 'Section Heading',
+      mainTitleField: 'Title',
+      platformField: 'Platform / Icon',
+      urlField: 'Destination URL',
+      subtitleField: 'Short Description (optional)',
+      subtitlePlaceholder: 'Concise detail shown beneath the title...',
+      kickerField: 'Top Kicker (e.g. Research Paper · 2026)',
+      cardImageField: 'Card Image',
+      changeImage: 'Upload Image',
+      presetImage: 'Use Preset',
+      hoursField: 'Hours / Schedule',
+      branchField: 'City / Office',
+      highlightToggle: 'Primary highlighted button',
+      duplicate: 'Duplicate',
+      delete: 'Delete',
+      untitled: 'Untitled',
+      defaultNewLink: 'New Link',
+      defaultNewHeading: 'New Section',
+    },
+    design: {
+      title: 'Appearance & Themes',
+      subtitle: 'Choose a refined palette that reflects your academic, media, or business identity.',
+      buttonStyleTitle: 'Button Geometry & Finish',
+      cornersLabel: 'Corner Radius',
+      fillLabel: 'Button Style',
+    },
+    pages: {
+      title: (n) => `My Pages (${n})`,
+      signedInDesc: 'Published pages are synced to your account and accessible from any device.',
+      guestDesc: 'Prepare multiple pages locally and sign in when ready to publish them publicly.',
+      newPage: 'New Page',
+      active: 'Active',
+      cloudPublic: 'Published',
+      cloudDraft: 'Cloud Draft',
+      localOnly: 'Local Draft',
+      blocksCount: (n) => `${n} blocks`,
+    },
+    templates: {
+      kicker: 'Curated Catalog',
+      title: 'Ready Templates for Academics, Media & Business',
+      subtitle: 'Start with a structured layout tailored to your profession and customize every detail in seconds.',
+      all: 'All Templates',
+      useAsNew: 'Create Page from Template',
+      replaceCurrent: 'Replace Current Page',
+      applied: 'Opened in Studio',
+      blocksCount: (n) => `${n} blocks`,
+    },
+    directory: {
+      kicker: 'Public Registry',
+      title: 'Published Pages on KurdLink',
+      subtitle: 'Browse public profiles created by academics, journalists, media studios, and business owners.',
+      publishYours: 'Publish Your Page',
+      searchPlaceholder: 'Search by name, role, city, or @handle...',
+      all: 'All',
+      errorLoad: 'Unable to load the public directory right now.',
+      emptyFirstTitle: 'Be the first to publish your public page',
+      emptySearchTitle: 'No published pages match your search',
+      emptyFirstDesc: 'Sign in, choose your unique @handle, and publish your page so anyone can visit it.',
+      emptySearchDesc: 'Try another search term or switch the filter back to All.',
+      createFirstBtn: 'Create First Page',
+      linksCount: (n) => `${n} links`,
+    },
+    share: {
+      kicker: 'Distribution & Print',
+      title: 'Public Link, QR Code & Digital Card',
+      subtitle: 'Share your short permanent URL in social bios, or download a high-resolution QR card for print and broadcast.',
+      draftNoticeTitle: 'This page is not published yet',
+      draftNoticeSignedIn: (handle) => `Publish now to claim @${handle} permanently and activate your short public URL.`,
+      draftNoticeGuest: 'Sign in with Google or Email to claim your handle and publish your page worldwide.',
+      publishBtn: 'Claim & Publish Page',
+      signInAndPublishBtn: 'Sign In & Publish',
+      permanentLinkTitle: 'Permanent Public URL',
+      previewLinkTitle: 'Temporary Preview Link',
+      permanentLinkDesc: 'Whenever you save updates, this same URL refreshes automatically for all visitors.',
+      previewLinkDesc: (handle) => `Once published to your account, this shortens to ?u=${handle}`,
+      copyLink: 'Copy Link',
+      openStandalone: 'Open Standalone Page',
+      handlePrefix: 'Handle',
+      vcardSectionTitle: 'Digital Contact Card (vCard) & Backup',
+      vcardSectionDesc: 'Let colleagues, students, or clients save your phone, email, and link directly to their contacts.',
+      downloadVcard: 'Download vCard (.vcf)',
+      vcardHint: 'Works on iPhone & Android',
+      exportJson: 'Export Backup (JSON)',
+      exportJsonHint: 'Save a portable copy of this page',
+      haveBackup: 'Have an existing backup file?',
+      importJson: 'Import JSON',
+      importErrorInvalid: 'Invalid file format. Please select a valid KurdLink JSON backup.',
+      importErrorRead: 'Could not read the selected file.',
+      importSuccess: 'Page imported and opened in Studio.',
+      qrTitle: 'Print-Ready QR Code',
+      qrSubtitle: 'Pick a palette and export a crisp PNG card for business cards, slides, or broadcasts.',
+      qrColorLabel: 'QR Palette',
+      downloadQrPng: 'Download High-Res QR Card (PNG)',
+      qrScanHint: 'Scan with your phone camera',
+    },
+    analytics: {
+      kicker: 'Engagement Ledger',
+      title: 'Page Views & Link Clicks',
+      subtitle: 'Clicks made inside the live preview and standalone view are logged here in real time.',
+      resetBtn: 'Reset Stats',
+      viewsLabel: 'Total Page Views',
+      viewsSub: 'Standalone page opens',
+      clicksLabel: 'Recorded Link Clicks',
+      clicksSub: (n) => `Across ${n} active links`,
+      ctrLabel: 'Click Rate (CTR)',
+      ctrSub: 'Clicks relative to views',
+      tableTitle: 'Link Performance Breakdown',
+      linksCount: (n) => `${n} links`,
+      emptyTable: 'No links available to measure yet.',
+      colLink: 'Link Title',
+      colPlatform: 'Platform',
+      colShare: 'Share',
+      colClicks: 'Clicks',
+      recentTitle: 'Recent Activity',
+      emptyRecent: 'No clicks recorded yet. Click any link in the live preview to test tracking.',
+    },
+    publicPage: {
+      share: 'Share',
+      copied: 'Copied',
+      call: 'Call',
+      whatsapp: 'WhatsApp',
+      email: 'Email',
+      location: 'Location',
+      saveContact: 'Save Contact',
+      noLinksYet: 'No links published yet',
+      poweredBy: 'Created with KurdLink',
+      createOwnCta: 'Create your own public link page free on KurdLink',
+      handleAvailableTitle: 'This handle is still available',
+      handleAvailableDesc: (handle) => `No published page exists for @${handle} yet. Claim it now and build your page in minutes.`,
+      claimHandleBtn: (handle) => `Claim @${handle}`,
+      goHomeBtn: 'Go to Studio',
+    },
+    categories: {
+      media: 'Media & Journalism',
+      business: 'Business & Brand',
+      agency: 'Agency & Studio',
+      creator: 'Academic & Creator',
+    },
+    platforms: {
+      website: 'Website',
+      instagram: 'Instagram',
+      facebook: 'Facebook',
+      youtube: 'YouTube',
+      tiktok: 'TikTok',
+      x: 'X (Twitter)',
+      telegram: 'Telegram',
+      whatsapp: 'WhatsApp',
+      snapchat: 'Snapchat',
+      linkedin: 'LinkedIn',
+      podcast: 'Podcast',
+      maps: 'Google Maps',
+      menu: 'Menu / PDF',
+      press: 'Press & Papers',
+      phone: 'Phone',
+      email: 'Email',
+    },
+    blockTypes: {
+      link: 'Link',
+      featured: 'Featured Card',
+      business_info: 'Hours & Location',
+      heading: 'Section Heading',
+    },
+    radii: {
+      sharp: 'Classic Sharp',
+      soft: 'Soft Modern',
+      pill: 'Rounded Pill',
+    },
+    variants: {
+      filled: 'Solid Filled',
+      outline: 'Hairline Outline',
+      subtle: 'Subtle Tinted',
+    },
+    themes: {
+      'academic-ivory': { name: 'Academic Ivory', subtitle: 'Archival paper & Oxford navy' },
+      'editorial-light': { name: 'Classic White', subtitle: 'Clean editorial clarity' },
+      'broadcast-dark': { name: 'Broadcast Dark', subtitle: 'For anchors, studios & video' },
+      'executive-emerald': { name: 'Executive Emerald', subtitle: 'Prestige for firms & advisors' },
+      'studio-sand': { name: 'Warm Stone', subtitle: 'Refined cafes & architecture' },
+      'newsroom-navy': { name: 'Newsroom Navy', subtitle: 'Journalism & public affairs' },
+      'minimal-ink': { name: 'Minimal Ink', subtitle: 'Monochrome studio restraint' },
+    },
+    toasts: {
+      welcome: (name) => `Welcome${name ? `, ${name}` : ''}!`,
+      signedOut: 'Signed out successfully.',
+      handleInvalid: 'Handle must be 3–32 lowercase letters, numbers, hyphens, or underscores.',
+      handleTaken: (handle) => `@${handle} is already taken. Please choose another handle.`,
+      publishedLive: (handle) => `Published live at ?u=${handle}`,
+      changesSaved: 'All changes saved to your live page.',
+      verifyEmailBeforePublish: 'Please verify your email first (open Profile & Account → Resend verification link).',
+      quotaExceeded: 'Daily database quota reached. It resets tomorrow.',
+      saveFailed: 'Could not save your page. Please check your inputs and try again.',
+      templateApplied: (title) => `Template "${title}" applied.`,
+      blankPageCreated: 'New draft created. Choose your @handle and publish when ready.',
+      pageDuplicated: 'Page duplicated.',
+      cloudDeleted: (handle) => `Deleted @${handle} from cloud.`,
+      deleteFailed: 'Could not delete page.',
+      draftDeleted: 'Draft removed.',
+      activeSwitched: 'Switched active page.',
+      clickRecorded: (title) => `Recorded click on "${title}".`,
+      analyticsReset: 'Analytics reset for this page.',
+      cloudLoadError: 'Could not sync your cloud pages.',
+    },
+  },
+
+  ku: {
+    brand: 'کوردلینک',
+    footerTagline: 'کوردلینک — سەکۆی ئەکادیمی و گشتی بۆ دروستکردنی پەڕەی لینک و کارتی دیجیتاڵی',
+    nav: {
+      builder: 'دروستکەر',
+      templates: 'قاڵبەکان',
+      directory: 'پەڕە گشتییەکان',
+      share: 'بڵاوکردنەوە و QR',
+      analytics: 'ئامارەکان',
+      viewPage: 'بینینی پەڕە',
+      backToStudio: 'گەڕانەوە بۆ دروستکەر',
+    },
+    toolbar: {
+      guestTitle: 'پەڕەی لینکی ئەکادیمی، میدیایی یان بازرگانی خۆت دروست بکە',
+      guestSubtitle: 'بە گووگڵ یان ئیمەیڵ بچۆ ژوورەوە بۆ تۆمارکردنی ناونیشانی @handle و بڵاوکردنەوەی هەمیشەیی.',
+      signIn: 'چوونەژوورەوە / تۆمارکردن',
+      signOut: 'دەرچوون',
+      publishPage: 'بڵاوکردنەوەی پەڕە بۆ گشتی',
+      saveChanges: 'پاشەکەوتکردنی گۆڕانکارییەکان',
+      saving: 'لە پاشەکەوتدایە...',
+      saved: 'پاشەکەوتکراوە',
+      publishedPagesCount: (n) => `${n} پەڕەی بڵاوکراوە`,
+      accountSettings: 'هەژمار',
+    },
+    studio: {
+      title: 'ستۆدیۆی دروستکردنی پەڕەی لینک',
+      activePage: 'پەڕەی چالاک',
+      published: 'بڵاوکراوەی گشتی',
+      localDraft: 'ڕەشنووسی ناوخۆیی',
+      editMode: 'دەستکاری',
+      previewMode: 'پێشبینین',
+      mobileCaption: 'پێشبینینی ڕاستەوخۆی پەڕە لەسەر مۆبایل',
+      copy: 'کۆپی',
+      copied: 'کۆپی کرا',
+      tabs: {
+        links: 'لینکەکان',
+        profile: 'پرۆفایل و هەژمار',
+        design: 'ڕووکار و ڕەنگ',
+        pages: 'پەڕەکانم',
+      },
+    },
+    auth: {
+      signInTitle: 'چوونەژوورەوە بۆ کوردلینک',
+      signUpTitle: 'دروستکردنی هەژماری نوێ',
+      resetTitle: 'گەڕاندنەوەی وشەی نهێنی',
+      signInSubtitle: 'بچۆ ناو هەژمارەکەت بۆ بەڕێوەبردنی پەڕەکان، لینکەکان و ئاسایشی هەژمار.',
+      signUpSubtitle: 'هەژمارێک بکەرەوە تا ناونیشانی تایبەتی خۆت تۆمار بکەیت و لە هەموو ئامێرێکەوە کاری لەسەر بکەیت.',
+      resetSubtitle: 'ئیمەیڵەکەت بنووسە بۆ ناردنی لینکی گۆڕینی وشەی نهێنی.',
+      tabSignIn: 'چوونەژوورەوە',
+      tabSignUp: 'تۆمارکردن',
+      tabReset: 'بیرچوونەوەی پاسۆرد',
+      continueWithGoogle: 'چوونەژوورەوە بە گووگڵ',
+      orWithEmail: 'یان لە ڕێگەی ئیمەیڵ و وشەی نهێنییەوە',
+      fullName: 'ناوی تەواو',
+      fullNamePlaceholder: 'پ. ی. د. شێرکۆ عەبدوڵڵا',
+      email: 'ئیمەیڵ',
+      emailPlaceholder: 'you@institution.edu',
+      password: 'وشەی نهێنی (پاسۆرد)',
+      passwordPlaceholder: 'لانی کەم ٦ پیت یان ژمارە',
+      confirmPassword: 'دووبارەکردنەوەی وشەی نهێنی',
+      submitSignIn: 'چوونەژوورەوە',
+      submitSignUp: 'دروستکردنی هەژمار',
+      submitReset: 'ناردنی لینکی گۆڕینی پاسۆرد',
+      forgotPassword: 'وشەی نهێنیت لەبیرچووە؟',
+      processing: 'چاوەڕێ بە...',
+      resetSent: 'لینکی گۆڕینی وشەی نهێنی نێردرا بۆ ئیمەیڵەکەت.',
+      verifySentNotice: 'هەژمارەکەت دروست کرا! لینکی پشتڕاستکردنەوە نێردرا بۆ ئیمەیڵەکەت.',
+      passwordMismatch: 'وشە نهێنییەکان وەک یەک نین.',
+      passwordTooShort: 'وشەی نهێنی دەبێت لانی کەم ٦ پیت بێت.',
+      providerDisabledHint: 'چوونەژوورەوە بە ئیمەیڵ و پاسۆرد هێشتا لە Firebase Console چالاک نەکراوە (Authentication → Sign-in method).',
+      unauthorizedDomainHint: (host) => `دۆمەینی (${host}) لە Firebase Console → Authentication → Settings → Authorized domains زیاد نەکراوە.`,
+      invalidCredential: 'ئیمەیڵ یان وشەی نهێنی هەڵەیە، تکایە دڵنیابەرەوە.',
+      emailInUse: 'پێشتر هەژمارێک بەم ئیمەیڵە تۆمار کراوە. تکایە بچۆ ژوورەوە.',
+      genericError: 'چوونەژوورەوە سەرکەوتوو نەبوو، دووبارە هەوڵبدەرەوە.',
+      close: 'داخستن',
+    },
+    account: {
+      sectionTitle: 'هەژمار و ئاسایشی پاسۆرد',
+      sectionSubtitle: 'شێوازەکانی چوونەژوورەوە، ناوی هەژمار، پشتڕاستکردنەوەی ئیمەیڵ و گۆڕینی وشەی نهێنی.',
+      notSignedInTitle: 'بچۆ ژوورەوە بۆ کۆنترۆڵی تەواوی هەژمار و پاسۆرد',
+      notSignedInDesc: 'بە گووگڵ یان ئیمەیڵ و پاسۆرد بچۆ ژوورەوە بۆ تۆمارکردنی @handle و گۆڕینی وشەی نهێنی هەژمارەکەت.',
+      openSignIn: 'چوونەژوورەوە یان تۆمارکردن',
+      connectedMethods: 'شێوازە پەیوەستکراوەکان',
+      googleProvider: 'گووگڵ',
+      passwordProvider: 'ئیمەیڵ و پاسۆرد',
+      emailVerified: 'ئیمەیڵ پشتڕاستکراوەتەوە',
+      emailUnverified: 'ئیمەیڵ هێشتا پشتڕاست نەکراوەتەوە',
+      resendVerification: 'دووبارە ناردنی لینکی پشتڕاستکردنەوە',
+      refreshStatus: 'نوێکردنەوەی دۆخ',
+      verificationResent: 'لینکی پشتڕاستکردنەوە نێردرا. ئیمەیڵەکەت بکەرەوە و کلیکی لەسەر بکە.',
+      accountNameLabel: 'ناوی هەژمار',
+      updateAccountName: 'نوێکردنەوەی ناو',
+      accountNameUpdated: 'ناوی هەژمارەکەت نوێ کرایەوە.',
+      passwordSectionTitle: 'گۆڕینی وشەی نهێنی (پاسۆرد)',
+      setPasswordTitle: 'دانانی وشەی نهێنی بۆ هەژمار',
+      passwordSectionDesc: 'سەرەتا وشەی نهێنی ئێستات بنووسە و پاشان وشەی نهێنی نوێ هەڵبژێرە.',
+      setPasswordDesc: 'تۆ بە گووگڵ چوویتەتە ژوورەوە. دەتوانیت پاسۆردێک دابنێیت تا بە ئیمەیڵ و پاسۆردیش بچیتە ژوورەوە.',
+      currentPassword: 'وشەی نهێنی ئێستا',
+      newPassword: 'وشەی نهێنی نوێ',
+      confirmNewPassword: 'دووبارەکردنەوەی وشەی نهێنی نوێ',
+      changePasswordBtn: 'گۆڕینی پاسۆرد',
+      setPasswordBtn: 'دانانی پاسۆرد',
+      sendResetEmailBtn: 'ناردنی ئیمەیڵی گۆڕینی پاسۆرد',
+      passwordUpdated: 'وشەی نهێنی هەژمارەکەت بە سەرکەوتوویی گۆڕدرا.',
+      passwordLinked: 'وشەی نهێنی بە سەرکەوتوویی بۆ هەژمارەکەت زیاد کرا.',
+      reauthFailed: 'وشەی نهێنی ئێستا هەڵەیە.',
+      requiresRecentLogin: 'بۆ سەلامەتی هەژمارەکەت، تکایە جارێکی تر دەربچۆ و بچۆوە ژوورەوە پێش گۆڕینی پاسۆرد.',
+    },
+    profile: {
+      sectionTitle: 'زانیاری پەڕەی گشتی (پرۆفایل)',
+      sectionSubtitle: 'ناو، پیشە، ناونیشانی لینک و کورتەیەک دەربارەی خۆت یان دامەزراوەکەت ڕێکبخە.',
+      avatarLabel: 'وێنەی پرۆفایل یان لۆگۆ',
+      uploadImage: 'بارکردنی وێنە',
+      displayName: 'ناوی تەواو یان ناوی کار',
+      displayNamePlaceholder: 'بۆ نموونە: پ. ی. د. شێرکۆ عەبدوڵڵا',
+      handleLabel: 'ناونیشانی لینک (@handle)',
+      handleRegistered: 'تۆمارکراوە',
+      handleChecking: 'پشکنین...',
+      handleAvailable: 'بەردەستە',
+      handleTaken: 'پێشتر گیراوە',
+      handleInvalid: 'لانی کەم ٣ پیت (a-z, 0-9, -)',
+      roleLabel: 'پیشە یان ناونیشانی ئەکادیمی و کار',
+      rolePlaceholder: 'مامۆستای زانکۆ، ڕۆژنامەنووس، خاوەن کار...',
+      locationLabel: 'شار یان دامەزراوە',
+      locationPlaceholder: 'هەولێر، سلێمانی، دهۆک...',
+      categoryLabel: 'بواری کارکردن',
+      bioLabel: 'کورتەیەک دەربارەت (Bio)',
+      bioPlaceholder: 'بە کورتی باسی کارەکانت یان توێژینەوەکانت بکە...',
+      visibilityPublic: 'بڵاوکراوەی گشتی (بۆ هەمووان کراوەیە)',
+      visibilityDraft: 'ڕەشنووس (تەنها خۆت دەیبینیت)',
+      showVCard: 'دوگمەی پاشەکەوتی ژمارە (vCard)',
+      coverTitle: 'وێنەی کەڤەر (بانەری سەرەوە)',
+      coverSubtitle: 'دیمەنێکی فۆتۆگرافی لە سەرەوەی پەڕەکە پیشان بدە.',
+      uploadCover: 'بارکردنی کەڤەر',
+      quickContactTitle: 'پەیوەندیی ڕاستەوخۆ',
+      quickContactSubtitle: 'تەنها ئەو خانانە پڕ بکەرەوە کە دەتەوێت لە ژێر ناوەکەتدا دەربکەون.',
+      phone: 'ژمارەی تەلەفۆن',
+      whatsapp: 'ژمارەی واتسئاپ',
+      email: 'ئیمەیڵی فەرمی',
+      mapsUrl: 'لینکی نەخشەی گووگڵ',
+    },
+    blocks: {
+      title: 'لینک و ناوەڕۆکی پەڕە',
+      subtitle: 'بە سادەیی لینک، کارتی ڕاپۆرت یان کاتی کارکردن زیاد بکە و ڕیزبەندییان بگۆڕە.',
+      addLink: 'لینکی نوێ',
+      addFeatured: 'کارتی تایبەت',
+      addHours: 'کاتی کارکردن',
+      addHeading: 'سەردێڕی بەش',
+      emptyTitle: 'هیچ لینکێک لەم پەڕەیەدا نییە',
+      emptySubtitle: 'بە دوگمەی سەرەوە یەکەم لینکی خۆت زیاد بکە.',
+      addFirstLink: 'زیادکردنی یەکەم لینک',
+      hiddenLabel: 'شاردراوەتەوە',
+      sectionTitleField: 'ناونیشانی بەش',
+      mainTitleField: 'ناونیشانی سەرەکی',
+      platformField: 'سەکۆ / ئایکۆن',
+      urlField: 'بەستەر (URL)',
+      subtitleField: 'وەسفی کورت (ئارەزوومەندانە)',
+      subtitlePlaceholder: 'کورتەیەکی ڕوون لە ژێر ناونیشانەکە...',
+      kickerField: 'تێبینی سەرەوە (بۆ نموونە: توێژینەوە · ٢٠٢٦)',
+      cardImageField: 'وێنەی کارت',
+      changeImage: 'گۆڕینی وێنە',
+      presetImage: 'وێنەی ئامادە',
+      hoursField: 'کاتی کارکردن',
+      branchField: 'ناوچە یان لق',
+      highlightToggle: 'لینکی سەرەکی و جیاواز',
+      duplicate: 'لەبەرگرتنەوە',
+      delete: 'سڕینەوە',
+      untitled: 'بێ ناونیشان',
+      defaultNewLink: 'لینکێکی نوێ',
+      defaultNewHeading: 'بەشی نوێ',
+    },
+    design: {
+      title: 'ڕووکار و ڕەنگەکانی پەڕە',
+      subtitle: 'ڕووکارێکی ئارام و پڕۆفیشناڵ هەڵبژێرە کە لەگەڵ کەسایەتی ئەکادیمی یان کارەکەت بگونجێت.',
+      buttonStyleTitle: 'شێوازی دوگمەی لینکەکان',
+      cornersLabel: 'شێوەی گۆشەکان',
+      fillLabel: 'پڕی و چوارچێوە',
+    },
+    pages: {
+      title: (n) => `پەڕەکانم (${n})`,
+      signedInDesc: 'پەڕە بڵاوکراوەکانت لە هەژمارەکەتدا پارێزراون و لە هەموو ئامێرێکەوە دەستت پێیان دەگات.',
+      guestDesc: 'دەتوانیت چەندین پەڕە ئامادە بکەیت و بە چوونەژوورەوە بڵاویان بکەیتەوە.',
+      newPage: 'پەڕەیەکی نوێ',
+      active: 'چالاک',
+      cloudPublic: 'بڵاوکراوەی گشتی',
+      cloudDraft: 'ڕەشنووس',
+      localOnly: 'ڕەشنووسی ناوخۆیی',
+      blocksCount: (n) => `${n} بلۆک`,
+    },
+    templates: {
+      kicker: 'کەتەلۆگی قاڵبە ئامادەکان',
+      title: 'قاڵبی ئامادە بۆ ئەکادیمی، میدیا و خاوەن کار',
+      subtitle: 'بە یەک کلیک دەست پێ بکە و هەموو نووسین، وێنە و ڕەنگەکان بە سادەیی بگۆڕە.',
+      all: 'هەموو قاڵبەکان',
+      useAsNew: 'دروستکردنی پەڕە بەم قاڵبە',
+      replaceCurrent: 'گۆڕینی پەڕەی ئێستا',
+      applied: 'کرایەوە لە دروستکەر',
+      blocksCount: (n) => `${n} بلۆک`,
+    },
+    directory: {
+      kicker: 'تۆماری گشتیی پەڕەکان',
+      title: 'پەڕە بڵاوکراوەکانی کوردلینک',
+      subtitle: 'تۆماری فەرمی ئەو مامۆستا، توێژەر، میدیاکار و خاوەن کارانەی پەڕەکانیان بە گشتی بڵاوکردووەتەوە.',
+      publishYours: 'پەڕەی خۆت بڵاوبکەرەوە',
+      searchPlaceholder: 'گەڕان بەدوای ناو، پیشە، شار یان @handle...',
+      all: 'هەمووی',
+      errorLoad: 'نەتوانرا لیستی پەڕە گشتییەکان بهێنرێت.',
+      emptyFirstTitle: 'یەکەم کەس بە کە پەڕەکەت بڵاودەکەیتەوە',
+      emptySearchTitle: 'هیچ پەڕەیەک بەم گەڕانە نەدۆزرایەوە',
+      emptyFirstDesc: 'بچۆ ژوورەوە، ناونیشانی @handle ی خۆت دیاری بکە و بڵاوی بکەرەوە.',
+      emptySearchDesc: 'وشەیەکی تر تاقی بکەرەوە یان فلتەرەکە بگۆڕە بۆ هەمووی.',
+      createFirstBtn: 'دروستکردنی یەکەم پەڕە',
+      linksCount: (n) => `${n} لینک`,
+    },
+    share: {
+      kicker: 'بڵاوکردنەوە و ناسنامەی دیجیتاڵی',
+      title: 'لینکی گشتی، کۆدی QR و کارتی پەیوەندی',
+      subtitle: 'پەڕەکەت بە فەرمی بڵاوبکەرەوە تا لە ڕێگەی لینکە کورتەکە و کۆدی QRی ئامادە بۆ چاپەوە بەردەست بێت.',
+      draftNoticeTitle: 'ئەم پەڕەیە هێشتا بە شێوەی گشتی تۆمار نەکراوە',
+      draftNoticeSignedIn: (handle) => `کلیک لە بڵاوکردنەوە بکە تا @${handle} بە ناوی تۆوە تۆمار بکرێت و ببێتە لینکی هەمیشەیی.`,
+      draftNoticeGuest: 'بە گووگڵ یان ئیمەیڵ بچۆ ژوورەوە بۆ تۆمارکردنی ناونیشانی خۆت و چالاککردنی لینکەکەت.',
+      publishBtn: 'تۆمارکردن و بڵاوکردنەوەی لینک',
+      signInAndPublishBtn: 'چوونەژوورەوە و بڵاوکردنەوە',
+      permanentLinkTitle: 'لینکی هەمیشەیی و کورت',
+      previewLinkTitle: 'لینکی پێشبینینی کاتی',
+      permanentLinkDesc: 'هەر کاتێک گۆڕانکاری پاشەکەوت بکەیت، هەمان ئەم لینکە ڕاستەوخۆ نوێ دەبێتەوە.',
+      previewLinkDesc: (handle) => `پاش بڵاوکردنەوە، ئەم لینکە کورت دەبێتەوە بۆ ?u=${handle}`,
+      copyLink: 'کۆپیکردنی لینک',
+      openStandalone: 'کردنەوەی پەڕەکە بە شێوەی سەربەخۆ',
+      handlePrefix: 'ناونیشان',
+      vcardSectionTitle: 'کارتی ژمارەی مۆبایل (vCard) و پاشەکەوت',
+      vcardSectionDesc: 'فایلی vCard بدە بە خوێندکاران، کڕیاران و هاوکارانت بۆ پاشەکەوتکردنی ژمارە و ئیمەیڵت.',
+      downloadVcard: 'داگرتنی فایلی vCard (.vcf)',
+      vcardHint: 'گونجاو بۆ iPhone و Android',
+      exportJson: 'پاشەکەوتی نوسخەی یەدەگ (JSON)',
+      exportJsonHint: 'بۆ هەڵگرتن یان گواستنەوەی پەڕەکەت',
+      haveBackup: 'فایلی پاشەکەوتکراوی پێشووت هەیە؟',
+      importJson: 'گەڕاندنەوەی فایل (Import)',
+      importErrorInvalid: 'فایلەکە دروست نییە یان فۆرماتی کوردلینک نییە.',
+      importErrorRead: 'نەتوانرا فایلەکە بخوێندرێتەوە.',
+      importSuccess: 'پەڕەکە بە سەرکەوتوویی گەڕێندرایەوە.',
+      qrTitle: 'کۆدی QRی ئامادە بۆ چاپ و شاشە',
+      qrSubtitle: 'ڕەنگەکە هەڵبژێرە و کارتی QR بە کوالێتی بەرز دابگرە بۆ کارتی بزنس یان پەخش.',
+      qrColorLabel: 'ڕەنگی کۆدی QR',
+      downloadQrPng: 'داگرتنی کارتی QR بە کوالێتی بەرز (PNG)',
+      qrScanHint: 'کامیرای مۆبایلەکەت بگرە سەر کۆدەکە',
+    },
+    analytics: {
+      kicker: 'تۆماری پێوانە و چالاکی',
+      title: 'ئامارەکانی کلیک و بینینی پەڕە',
+      subtitle: 'هەر کلیکێک کە لە پێشبینین یان لە پەڕەی گشتیدا لەسەر لینکەکانت دەکرێت، لێرە تۆمار دەکرێت.',
+      resetBtn: 'سفرکردنەوەی ئامارەکان',
+      viewsLabel: 'کۆی بینینەکانی پەڕە',
+      viewsSub: 'کردنەوەی پەڕەی سەربەخۆ',
+      clicksLabel: 'کۆی کلیکە تۆمارکراوەکان',
+      clicksSub: (n) => `لەسەر ${n} لینکی چالاک`,
+      ctrLabel: 'ڕێژەی کلیک (CTR)',
+      ctrSub: 'بەراورد بە کۆی بینینەکان',
+      tableTitle: 'کارایی لینکەکان بە جیا',
+      linksCount: (n) => `${n} لینک`,
+      emptyTable: 'هیچ لینکێک بۆ پێوانەکردن بوونی نییە.',
+      colLink: 'ناونیشانی لینک',
+      colPlatform: 'سەکۆ',
+      colShare: 'ڕێژە',
+      colClicks: 'ژمارەی کلیک',
+      recentTitle: 'دوایین چالاکییەکان',
+      emptyRecent: 'هێشتا هیچ کلیکێک تۆمار نەکراوە.',
+    },
+    publicPage: {
+      share: 'هاوبەشکردن',
+      copied: 'کۆپی کرا',
+      call: 'پەیوەندی',
+      whatsapp: 'واتسئاپ',
+      email: 'ئیمەیڵ',
+      location: 'ناونیشان',
+      saveContact: 'پاشەکەوتی ژمارە',
+      noLinksYet: 'هێشتا هیچ لینکێک زیاد نەکراوە',
+      poweredBy: 'دروستکراوە بە کوردلینک',
+      createOwnCta: 'پەڕەی لینکی تایبەت بە خۆت بە خۆڕایی دروست بکە لە کوردلینک',
+      handleAvailableTitle: 'ئەم ناونیشانە هێشتا بەردەستە',
+      handleAvailableDesc: (handle) => `هیچ پەڕەیەک بە ناونیشانی @${handle} تۆمار نەکراوە. هەر ئێستا پەڕەکەت بەم ناوە دروست بکە.`,
+      claimHandleBtn: (handle) => `تۆمارکردنی @${handle}`,
+      goHomeBtn: 'چوون بۆ پەڕەی سەرەکی',
+    },
+    categories: {
+      media: 'میدیاکار و ڕۆژنامەنووس',
+      business: 'خاوەن کار و بڕاند',
+      agency: 'ئەجێنسی و ستۆدیۆ',
+      creator: 'ئەکادیمی و ناوەڕۆک',
+    },
+    platforms: {
+      website: 'وێبسایت',
+      instagram: 'ئینستاگرام',
+      facebook: 'فەیسبووک',
+      youtube: 'یوتیوب',
+      tiktok: 'تیکتۆک',
+      x: 'ئێکس (X)',
+      telegram: 'تێلێگرام',
+      whatsapp: 'واتسئاپ',
+      snapchat: 'سناپچات',
+      linkedin: 'لینکدئین',
+      podcast: 'پۆدکاست',
+      maps: 'نەخشەی گووگڵ',
+      menu: 'مینۆ / PDF',
+      press: 'توێژینەوە و میدیا',
+      phone: 'تەلەفۆن',
+      email: 'ئیمەیڵ',
+    },
+    blockTypes: {
+      link: 'لینک',
+      featured: 'کارتی تایبەت',
+      business_info: 'کاتی کار و ناونیشان',
+      heading: 'سەردێڕی بەش',
+    },
+    radii: {
+      sharp: 'گۆشەی کلاسیک',
+      soft: 'نەرم و مۆدێرن',
+      pill: 'خڕ (بازنەیی)',
+    },
+    variants: {
+      filled: 'پڕکراوە (بەهێز)',
+      outline: 'چوارچێوەدار',
+      subtle: 'سادە و نەرم',
+    },
+    themes: {
+      'academic-ivory': { name: 'کاغەزی ئەکادیمی', subtitle: 'شێوازی ئەکادیمی و زانکۆیی' },
+      'editorial-light': { name: 'سپیی کلاسیک', subtitle: 'پاک و ڕەسمی بۆ کار و میدیا' },
+      'broadcast-dark': { name: 'ستۆدیۆی تاریک', subtitle: 'بۆ پێشکەشکاران و ڤیدیۆ' },
+      'executive-emerald': { name: 'زەمەردی بازرگانی', subtitle: 'شکۆ و متمانە بۆ کۆمپانیاکان' },
+      'studio-sand': { name: 'بەردی گەرم', subtitle: 'گونجاو بۆ کافێ و بڕاندەکان' },
+      'newsroom-navy': { name: 'شینی هەواڵ', subtitle: 'دیزاینی ژووری هەواڵ و ڕۆژنامەگەری' },
+      'minimal-ink': { name: 'ڕەشی مینیمال', subtitle: 'سادە و پڕۆفیشناڵ بۆ ئەجێنسی' },
+    },
+    toasts: {
+      welcome: (name) => `بەخێربێیت ${name}!`,
+      signedOut: 'لە هەژمارەکەت دەرچوویت.',
+      handleInvalid: 'ناونیشانی لینک دەبێت لانی کەم ٣ پیتی ئینگلیزی یان ژمارە بێت.',
+      handleTaken: (handle) => `ناونیشانی @${handle} پێشتر گیراوە — ناوێکی تر هەڵبژێرە.`,
+      publishedLive: (handle) => `پەڕەکەت بە سەرکەوتوویی بڵاوکرایەوە لە ?u=${handle}`,
+      changesSaved: 'هەموو گۆڕانکارییەکان لەسەر پەڕە گشتییەکەت نوێ کرانەوە!',
+      verifyEmailBeforePublish: 'تکایە سەرەتا ئیمەیڵەکەت پشتڕاست بکەرەوە (بچۆ بەشی پرۆفایل و هەژمار).',
+      quotaExceeded: 'ڕێژەی ڕۆژانەی داتابەیس تەواو بووە، سبەینێ نوێ دەبێتەوە.',
+      saveFailed: 'نەتوانرا پەڕەکە پاشەکەوت بکرێت.',
+      templateApplied: (title) => `قاڵبی «${title}» چالاک کرا.`,
+      blankPageCreated: 'پەڕەیەکی نوێ دروست کرا.',
+      pageDuplicated: 'لەبەرگرتنەوەی پەڕە سەرکەوتوو بوو.',
+      cloudDeleted: (handle) => `پەڕەی @${handle} لە داتابەیس سڕایەوە.`,
+      deleteFailed: 'نەتوانرا پەڕەکە بسڕدرێتەوە.',
+      draftDeleted: 'ڕەشنووسەکە سڕایەوە.',
+      activeSwitched: 'پەڕەی چالاک گۆڕدرا.',
+      clickRecorded: (title) => `کلیک لەسەر «${title}» تۆمار کرا.`,
+      analyticsReset: 'ئامارەکانی ئەم پەڕەیە سفر کرانەوە.',
+      cloudLoadError: 'نەتوانرا پەڕەکانت لە هەورەوە بخوێندرێتەوە.',
+    },
+  },
+
+  ar: {
+    brand: 'كوردلينك',
+    footerTagline: 'كوردلينك — منصة أكاديمية وعامة لإنشاء صفحات الروابط والبطاقات الرقمية',
+    nav: {
+      builder: 'الاستوديو',
+      templates: 'القوالب',
+      directory: 'الدليل العام',
+      share: 'النشر و QR',
+      analytics: 'الإحصاءات',
+      viewPage: 'معاينة الصفحة',
+      backToStudio: 'العودة للاستوديو',
+    },
+    toolbar: {
+      guestTitle: 'أنشئ صفحتك الأكاديمية أو الإعلامية أو التجارية مجاناً',
+      guestSubtitle: 'سجّل الدخول عبر جوجل أو البريد الإلكتروني لحجز معرفك الدائم @handle ونشر صفحتك للجميع.',
+      signIn: 'تسجيل الدخول / إنشاء حساب',
+      signOut: 'تسجيل الخروج',
+      publishPage: 'نشر الصفحة للعامة',
+      saveChanges: 'حفظ التغييرات',
+      saving: 'جارٍ الحفظ...',
+      saved: 'تم الحفظ',
+      publishedPagesCount: (n) => `${n} صفحة منشورة`,
+      accountSettings: 'الحساب',
+    },
+    studio: {
+      title: 'استوديو إنشاء صفحة الروابط',
+      activePage: 'الصفحة النشطة',
+      published: 'منشورة للعامة',
+      localDraft: 'مسودة محلية',
+      editMode: 'التحرير',
+      previewMode: 'المعاينة',
+      mobileCaption: 'معاينة مباشرة لصفحتك على الهاتف',
+      copy: 'نسخ',
+      copied: 'تم النسخ',
+      tabs: {
+        links: 'الروابط',
+        profile: 'الملف والحساب',
+        design: 'التصميم',
+        pages: 'صفحاتي',
+      },
+    },
+    auth: {
+      signInTitle: 'تسجيل الدخول إلى كوردلينك',
+      signUpTitle: 'إنشاء حساب جديد',
+      resetTitle: 'استعادة كلمة المرور',
+      signInSubtitle: 'ادخل إلى حسابك لإدارة صفحاتك المنشورة وإعدادات الأمان.',
+      signUpSubtitle: 'احجز معرفك الفريد وأدر روابطك بسهولة من أي جهاز.',
+      resetSubtitle: 'أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.',
+      tabSignIn: 'تسجيل الدخول',
+      tabSignUp: 'إنشاء حساب',
+      tabReset: 'نسيت كلمة المرور',
+      continueWithGoogle: 'المتابعة باستخدام جوجل',
+      orWithEmail: 'أو عبر البريد الإلكتروني وكلمة المرور',
+      fullName: 'الاسم الكامل',
+      fullNamePlaceholder: 'د. شيركو عبدالله',
+      email: 'البريد الإلكتروني',
+      emailPlaceholder: 'you@institution.edu',
+      password: 'كلمة المرور',
+      passwordPlaceholder: '6 أحرف على الأقل',
+      confirmPassword: 'تأكيد كلمة المرور',
+      submitSignIn: 'تسجيل الدخول',
+      submitSignUp: 'إنشاء الحساب',
+      submitReset: 'إرسال رابط إعادة التعيين',
+      forgotPassword: 'هل نسيت كلمة المرور؟',
+      processing: 'يرجى الانتظار...',
+      resetSent: 'تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.',
+      verifySentNotice: 'تم إنشاء الحساب! أرسلنا رابط تفعيل إلى بريدك الإلكتروني.',
+      passwordMismatch: 'كلمتا المرور غير متطابقتين.',
+      passwordTooShort: 'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.',
+      providerDisabledHint: 'تسجيل الدخول بالبريد وكلمة المرور غير مفعّل بعد في Firebase Console (Authentication → Sign-in method).',
+      unauthorizedDomainHint: (host) => `النطاق (${host}) غير مصرح به في Firebase Console → Authentication → Settings → Authorized domains.`,
+      invalidCredential: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+      emailInUse: 'يوجد حساب مسجّل بهذا البريد الإلكتروني مسبقاً.',
+      genericError: 'فشل تسجيل الدخول، يرجى المحاولة مرة أخرى.',
+      close: 'إغلاق',
+    },
+    account: {
+      sectionTitle: 'الحساب والأمان وكلمة المرور',
+      sectionSubtitle: 'إدارة طرق تسجيل الدخول، اسم الحساب، تفعيل البريد الإلكتروني وتغيير كلمة المرور.',
+      notSignedInTitle: 'سجّل الدخول لإدارة حسابك وكلمة المرور',
+      notSignedInDesc: 'سجّل الدخول عبر جوجل أو البريد الإلكتروني لحجز معرفك الدائم وتغيير كلمة المرور.',
+      openSignIn: 'تسجيل الدخول أو إنشاء حساب',
+      connectedMethods: 'طرق الدخول المرتبطة',
+      googleProvider: 'جوجل',
+      passwordProvider: 'البريد وكلمة المرور',
+      emailVerified: 'بريد إلكتروني موثّق',
+      emailUnverified: 'البريد الإلكتروني غير مفعّل بعد',
+      resendVerification: 'إعادة إرسال رابط التفعيل',
+      refreshStatus: 'تحديث الحالة',
+      verificationResent: 'تم إرسال رابط التفعيل. يرجى فتح بريدك والنقر على الرابط.',
+      accountNameLabel: 'اسم الحساب',
+      updateAccountName: 'تحديث الاسم',
+      accountNameUpdated: 'تم تحديث اسم الحساب بنجاح.',
+      passwordSectionTitle: 'تغيير كلمة المرور',
+      setPasswordTitle: 'إضافة كلمة مرور للحساب',
+      passwordSectionDesc: 'أدخل كلمة المرور الحالية لتأكيد هويتك، ثم اختر كلمة مرور جديدة.',
+      setPasswordDesc: 'سجّلت الدخول عبر جوجل. يمكنك تعيين كلمة مرور لتتمكن أيضاً من الدخول مباشرة عبر البريد.',
+      currentPassword: 'كلمة المرور الحالية',
+      newPassword: 'كلمة المرور الجديدة',
+      confirmNewPassword: 'تأكيد كلمة المرور الجديدة',
+      changePasswordBtn: 'تحديث كلمة المرور',
+      setPasswordBtn: 'تعيين كلمة المرور',
+      sendResetEmailBtn: 'إرسال رابط تغيير كلمة المرور بالبريد',
+      passwordUpdated: 'تم تغيير كلمة المرور بنجاح.',
+      passwordLinked: 'تمت إضافة كلمة المرور إلى حسابك بنجاح.',
+      reauthFailed: 'كلمة المرور الحالية غير صحيحة.',
+      requiresRecentLogin: 'لأمان حسابك، يرجى تسجيل الخروج والدخول مجدداً قبل تغيير كلمة المرور.',
+    },
+    profile: {
+      sectionTitle: 'بيانات الصفحة العامة',
+      sectionSubtitle: 'حدد الاسم، الصفة المهنية، المعرف والنبذة التي ستظهر لزوار صفحتك.',
+      avatarLabel: 'الصورة الشخصية أو الشعار',
+      uploadImage: 'رفع صورة',
+      displayName: 'الاسم الكامل أو اسم النشاط',
+      displayNamePlaceholder: 'مثال: د. شيركو عبدالله',
+      handleLabel: 'معرّف الرابط (@handle)',
+      handleRegistered: 'مسجّل',
+      handleChecking: 'جارٍ الفحص...',
+      handleAvailable: 'متاح',
+      handleTaken: 'محجوز مسبقاً',
+      handleInvalid: '3 أحرف على الأقل (a-z, 0-9, -)',
+      roleLabel: 'المسمى الوظيفي أو الأكاديمي',
+      rolePlaceholder: 'أستاذ جامعي، إعلامي، رائد أعمال...',
+      locationLabel: 'المدينة أو المؤسسة',
+      locationPlaceholder: 'أربيل، السليمانية، بغداد...',
+      categoryLabel: 'مجال العمل',
+      bioLabel: 'نبذة مختصرة (Bio)',
+      bioPlaceholder: 'قدّم لمحة موجزة عن عملك أو أبحاثك أو خدماتك...',
+      visibilityPublic: 'صفحة عامة (متاحة للجميع)',
+      visibilityDraft: 'مسودة خاصة (مرئية لك فقط)',
+      showVCard: 'إظهار زر حفظ جهة الاتصال (vCard)',
+      coverTitle: 'صورة الغلاف العلوية',
+      coverSubtitle: 'عرض صورة فوتوغرافية مميزة في أعلى صفحتك.',
+      uploadCover: 'رفع غلاف',
+      quickContactTitle: 'أزرار التواصل المباشر',
+      quickContactSubtitle: 'تظهر فقط الحقول التي تقوم بتعبئتها في أعلى صفحتك.',
+      phone: 'رقم الهاتف',
+      whatsapp: 'رقم واتساب',
+      email: 'البريد الرسمي',
+      mapsUrl: 'رابط خرائط جوجل',
+    },
+    blocks: {
+      title: 'الروابط وعناصر الصفحة',
+      subtitle: 'أضف روابط التواصل، الأبحاث والتقارير المميزة، أوقات العمل وعناوين الأقسام بسهولة.',
+      addLink: 'رابط جديد',
+      addFeatured: 'بطاقة مميزة',
+      addHours: 'أوقات العمل',
+      addHeading: 'عنوان قسم',
+      emptyTitle: 'لا توجد روابط في هذه الصفحة بعد',
+      emptySubtitle: 'استخدم الأزرار أعلاه لإضافة أول رابط أو بطاقة مميزة.',
+      addFirstLink: 'إضافة أول رابط',
+      hiddenLabel: 'مخفي',
+      sectionTitleField: 'عنوان القسم',
+      mainTitleField: 'العنوان الرئيسي',
+      platformField: 'المنصة / الأيقونة',
+      urlField: 'الرابط (URL)',
+      subtitleField: 'وصف مختصر (اختياري)',
+      subtitlePlaceholder: 'تفصيل موجز يظهر أسفل العنوان...',
+      kickerField: 'تصنيف علوي (مثال: بحث منشور · 2026)',
+      cardImageField: 'صورة البطاقة',
+      changeImage: 'تغيير الصورة',
+      presetImage: 'صورة جاهزة',
+      hoursField: 'ساعات العمل',
+      branchField: 'المدينة أو الفرع',
+      highlightToggle: 'إبراز كزر رئيسي',
+      duplicate: 'نسخ',
+      delete: 'حذف',
+      untitled: 'بدون عنوان',
+      defaultNewLink: 'رابط جديد',
+      defaultNewHeading: 'قسم جديد',
+    },
+    design: {
+      title: 'المظهر والألوان',
+      subtitle: 'اختر تصميماً هادئاً واحترافياً يعكس هويتك الأكاديمية أو المهنية.',
+      buttonStyleTitle: 'شكل الأزرار والحواف',
+      cornersLabel: 'انحناء الزوايا',
+      fillLabel: 'نمط الزر',
+    },
+    pages: {
+      title: (n) => `صفحاتي (${n})`,
+      signedInDesc: 'صفحاتك المنشورة محفوظة في حسابك ويمكن الوصول إليها من أي جهاز.',
+      guestDesc: 'يمكنك تجهيز عدة صفحات محلياً وتسجيل الدخول عند رغبتك في نشرها.',
+      newPage: 'صفحة جديدة',
+      active: 'نشطة',
+      cloudPublic: 'منشورة للعامة',
+      cloudDraft: 'مسودة سحابية',
+      localOnly: 'مسودة محلية',
+      blocksCount: (n) => `${n} عنصر`,
+    },
+    templates: {
+      kicker: 'كتالوج القوالب الجاهزة',
+      title: 'قوالب احترافية للأكاديميين والإعلاميين وأصحاب الأعمال',
+      subtitle: 'ابدأ بقالب منظم خلال ثوانٍ وعدّل جميع النصوص والصور والألوان بسهولة.',
+      all: 'جميع القوالب',
+      useAsNew: 'إنشاء صفحة بهذا القالب',
+      replaceCurrent: 'استبدال الصفحة الحالية',
+      applied: 'تم الفتح في الاستوديو',
+      blocksCount: (n) => `${n} عناصر`,
+    },
+    directory: {
+      kicker: 'السجل العام',
+      title: 'الصفحات المنشورة على كوردلينك',
+      subtitle: 'تصفح الصفحات الرسمية للأكاديميين والصحفيين وأصحاب المشاريع المنشورة للعامة.',
+      publishYours: 'انشر صفحتك الآن',
+      searchPlaceholder: 'ابحث بالاسم أو المهنة أو المدينة أو @handle...',
+      all: 'الكل',
+      errorLoad: 'تعذر تحميل الدليل العام حالياً.',
+      emptyFirstTitle: 'كن أول من ينشر صفحته للعامة',
+      emptySearchTitle: 'لا توجد نتائج مطابقة لبحثك',
+      emptyFirstDesc: 'سجّل الدخول، اختر معرفك الفريد @handle وانشر صفحتك ليراها الجميع.',
+      emptySearchDesc: 'جرّب كلمة بحث أخرى أو اعرض جميع الفئات.',
+      createFirstBtn: 'إنشاء أول صفحة',
+      linksCount: (n) => `${n} روابط`,
+    },
+    share: {
+      kicker: 'النشر والهوية الرقمية',
+      title: 'الرابط العام ورمز QR وبطاقة الاتصال',
+      subtitle: 'شارك رابطك الدائم في حسابات التواصل أو نزّل بطاقة QR عالية الدقة للطباعة والبث.',
+      draftNoticeTitle: 'هذه الصفحة غير منشورة للعامة بعد',
+      draftNoticeSignedIn: (handle) => `انقر على النشر لحجز @${handle} باسمك وتفعيل رابطك المختصر الدائم.`,
+      draftNoticeGuest: 'سجّل الدخول عبر جوجل أو البريد لحجز معرفك ونشر صفحتك للجميع.',
+      publishBtn: 'حجز ونشر الصفحة',
+      signInAndPublishBtn: 'تسجيل الدخول والنشر',
+      permanentLinkTitle: 'الرابط العام الدائم',
+      previewLinkTitle: 'رابط معاينة مؤقت',
+      permanentLinkDesc: 'عند حفظ أي تعديل، يتحدث هذا الرابط تلقائياً لجميع الزوار.',
+      previewLinkDesc: (handle) => `بعد النشر في حسابك سيختصر الرابط إلى ?u=${handle}`,
+      copyLink: 'نسخ الرابط',
+      openStandalone: 'فتح الصفحة بشكل مستقل',
+      handlePrefix: 'المعرّف',
+      vcardSectionTitle: 'بطاقة حفظ الرقم (vCard) والنسخ الاحتياطي',
+      vcardSectionDesc: 'مكّن طلابك وعملاءك من حفظ رقمك وبريدك مباشرة في جهات الاتصال.',
+      downloadVcard: 'تنزيل ملف vCard (.vcf)',
+      vcardHint: 'متوافق مع iPhone و Android',
+      exportJson: 'تصدير نسخة احتياطية (JSON)',
+      exportJsonHint: 'احفظ نسخة محمولة من صفحتك',
+      haveBackup: 'هل لديك ملف نسخة احتياطية سابق؟',
+      importJson: 'استيراد ملف (Import)',
+      importErrorInvalid: 'الملف غير صالح أو لا يطابق صيغة كوردلينك.',
+      importErrorRead: 'تعذر قراءة الملف المختار.',
+      importSuccess: 'تم استيراد الصفحة بنجاح.',
+      qrTitle: 'رمز QR جاهز للطباعة والشاشة',
+      qrSubtitle: 'اختر اللون ونزّل بطاقة QR عالية الدقة للبطاقات الشخصية والمؤتمرات.',
+      qrColorLabel: 'لون رمز QR',
+      downloadQrPng: 'تنزيل بطاقة QR عالية الدقة (PNG)',
+      qrScanHint: 'وجّه كاميرا هاتفك نحو الرمز',
+    },
+    analytics: {
+      kicker: 'سجل الأداء والتفاعل',
+      title: 'إحصاءات المشاهدات والنقرات',
+      subtitle: 'تُسجّل هنا النقرات المباشرة على روابطك أثناء المعاينة والعرض المستقل.',
+      resetBtn: 'تصفير الإحصاءات',
+      viewsLabel: 'إجمالي مشاهدات الصفحة',
+      viewsSub: 'مرات فتح الصفحة المستقلة',
+      clicksLabel: 'إجمالي النقرات المسجلة',
+      clicksSub: (n) => `على ${n} رابطاً نشطاً`,
+      ctrLabel: 'معدل النقر (CTR)',
+      ctrSub: 'نسبة النقرات إلى المشاهدات',
+      tableTitle: 'أداء كل رابط على حدة',
+      linksCount: (n) => `${n} روابط`,
+      emptyTable: 'لا توجد روابط للقياس بعد.',
+      colLink: 'عنوان الرابط',
+      colPlatform: 'المنصة',
+      colShare: 'النسبة',
+      colClicks: 'النقرات',
+      recentTitle: 'أحدث النشاطات',
+      emptyRecent: 'لم تُسجّل أي نقرات بعد.',
+    },
+    publicPage: {
+      share: 'مشاركة',
+      copied: 'تم النسخ',
+      call: 'اتصال',
+      whatsapp: 'واتساب',
+      email: 'بريد',
+      location: 'الموقع',
+      saveContact: 'حفظ الرقم',
+      noLinksYet: 'لم تُضف روابط بعد',
+      poweredBy: 'أُنشئت عبر كوردلينك',
+      createOwnCta: 'أنشئ صفحة روابطك الخاصة مجاناً عبر كوردلينك',
+      handleAvailableTitle: 'هذا المعرّف متاح للحجز',
+      handleAvailableDesc: (handle) => `لا توجد صفحة منشورة للمعرّف @${handle} بعد. يمكنك حجزه الآن وبناء صفحتك خلال دقائق.`,
+      claimHandleBtn: (handle) => `حجز @${handle}`,
+      goHomeBtn: 'العودة للرئيسية',
+    },
+    categories: {
+      media: 'إعلام وصحافة',
+      business: 'أعمال وعلامات تجارية',
+      agency: 'وكالات واستوديوهات',
+      creator: 'أكاديمي وصنّاع محتوى',
+    },
+    platforms: {
+      website: 'موقع إلكتروني',
+      instagram: 'إنستغرام',
+      facebook: 'فيسبوك',
+      youtube: 'يوتيوب',
+      tiktok: 'تيك توك',
+      x: 'إكس (X)',
+      telegram: 'تيليغرام',
+      whatsapp: 'واتساب',
+      snapchat: 'سناب شات',
+      linkedin: 'لينكدإن',
+      podcast: 'بودكاست',
+      maps: 'خرائط جوجل',
+      menu: 'قائمة / PDF',
+      press: 'أبحاث وإعلام',
+      phone: 'هاتف',
+      email: 'بريد إلكتروني',
+    },
+    blockTypes: {
+      link: 'رابط',
+      featured: 'بطاقة مميزة',
+      business_info: 'أوقات العمل والموقع',
+      heading: 'عنوان قسم',
+    },
+    radii: {
+      sharp: 'حواف كلاسيكية',
+      soft: 'ناعمة وعصرية',
+      pill: 'دائرية بالكامل',
+    },
+    variants: {
+      filled: 'ممتلئ',
+      outline: 'إطار رفيع',
+      subtle: 'خلفية هادئة',
+    },
+    themes: {
+      'academic-ivory': { name: 'الورق الأكاديمي', subtitle: 'طابع أكاديمي وجامعي راقٍ' },
+      'editorial-light': { name: 'الأبيض الكلاسيكي', subtitle: 'وضوح تحريري رسمي' },
+      'broadcast-dark': { name: 'استوديو داكن', subtitle: 'للمذيعين وصنّاع الفيديو' },
+      'executive-emerald': { name: 'الزمرد التنفيذي', subtitle: 'فخامة للشركات والمستشارين' },
+      'studio-sand': { name: 'الحجر الدافئ', subtitle: 'مثالي للمقاهي والعمارة' },
+      'newsroom-navy': { name: 'أزرق غرفة الأخبار', subtitle: 'للصحافة والشأن العام' },
+      'minimal-ink': { name: 'الحبر البسيط', subtitle: 'بساطة أحادية للاستوديوهات' },
+    },
+    toasts: {
+      welcome: (name) => `مرحباً${name ? ` ${name}` : ''}!`,
+      signedOut: 'تم تسجيل الخروج بنجاح.',
+      handleInvalid: 'يجب أن يتكون المعرّف من 3 إلى 32 حرفاً إنجليزياً صغيراً أو أرقاماً.',
+      handleTaken: (handle) => `المعرّف @${handle} محجوز مسبقاً — اختر اسماً آخر.`,
+      publishedLive: (handle) => `تم نشر صفحتك بنجاح على ?u=${handle}`,
+      changesSaved: 'تم حفظ جميع التعديلات على صفحتك العامة.',
+      verifyEmailBeforePublish: 'يرجى تفعيل بريدك الإلكتروني أولاً من قسم الملف والحساب.',
+      quotaExceeded: 'تم بلوغ الحد اليومي لقاعدة البيانات، سيتجدد غداً.',
+      saveFailed: 'تعذر حفظ الصفحة، يرجى مراجعة البيانات والمحاولة مجدداً.',
+      templateApplied: (title) => `تم تطبيق قالب «${title}».`,
+      blankPageCreated: 'تم إنشاء مسودة جديدة.',
+      pageDuplicated: 'تم نسخ الصفحة بنجاح.',
+      cloudDeleted: (handle) => `تم حذف @${handle} من السحابة.`,
+      deleteFailed: 'تعذر حذف الصفحة.',
+      draftDeleted: 'تم حذف المسودة.',
+      activeSwitched: 'تم التبديل إلى الصفحة المختارة.',
+      clickRecorded: (title) => `تم تسجيل نقرة على «${title}».`,
+      analyticsReset: 'تم تصفير إحصاءات هذه الصفحة.',
+      cloudLoadError: 'تعذر مزامنة صفحاتك السحابية.',
+    },
+  },
+};

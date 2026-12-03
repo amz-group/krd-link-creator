@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ArrowUpLeft,
+  ArrowUpRight,
   BadgeCheck,
   Clock,
   Contact,
@@ -12,13 +13,15 @@ import {
 } from 'lucide-react';
 import { BioBlock, BioProfile } from '../types/bio';
 import { BIO_THEMES } from '../data/themes';
-import { CATEGORY_LABELS } from '../data/templates';
 import { downloadVCard, normalizeUrl } from '../utils/share';
 import { PlatformIcon } from './PlatformIcon';
+import { AppLang, LANG_META, Translations } from '../i18n/translations';
 
 interface BioPageViewProps {
   profile: BioProfile;
   mode: 'preview' | 'standalone';
+  lang: AppLang;
+  t: Translations;
   onBlockClick?: (block: BioBlock) => void;
   onShareClick?: () => void;
 }
@@ -26,10 +29,16 @@ interface BioPageViewProps {
 export const BioPageView: React.FC<BioPageViewProps> = ({
   profile,
   mode,
+  lang,
+  t,
   onBlockClick,
   onShareClick,
 }) => {
-  const theme = BIO_THEMES[profile.themeId] || BIO_THEMES['editorial-light'];
+  const theme = BIO_THEMES[profile.themeId] || BIO_THEMES['academic-ivory'];
+  const dir = LANG_META[lang].dir;
+  const isRtl = dir === 'rtl';
+  const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
+
   const [avatarError, setAvatarError] = useState(false);
   const [coverError, setCoverError] = useState(false);
   const [brokenThumbs, setBrokenThumbs] = useState<Record<string, boolean>>({});
@@ -93,7 +102,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
     profile.quickContact.phone
       ? {
           id: 'phone',
-          label: 'پەیوەندی',
+          label: t.publicPage.call,
           href: `tel:${profile.quickContact.phone.replace(/\s+/g, '')}`,
           icon: <Phone className="w-4 h-4" />,
         }
@@ -101,7 +110,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
     profile.quickContact.whatsapp
       ? {
           id: 'whatsapp',
-          label: 'واتسئاپ',
+          label: t.publicPage.whatsapp,
           href: `https://wa.me/${profile.quickContact.whatsapp.replace(/[^0-9]/g, '')}`,
           icon: <MessageCircle className="w-4 h-4" />,
         }
@@ -109,7 +118,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
     profile.quickContact.email
       ? {
           id: 'email',
-          label: 'ئیمەیڵ',
+          label: t.publicPage.email,
           href: `mailto:${profile.quickContact.email}`,
           icon: <Mail className="w-4 h-4" />,
         }
@@ -117,7 +126,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
     profile.quickContact.mapUrl
       ? {
           id: 'maps',
-          label: 'ناونیشان',
+          label: t.publicPage.location,
           href: normalizeUrl(profile.quickContact.mapUrl),
           icon: <MapPin className="w-4 h-4" />,
         }
@@ -132,7 +141,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
   return (
     <div
       className={`w-full min-h-full ${theme.pageBg} ${theme.textPrimary} transition-colors duration-200`}
-      dir="rtl"
+      dir={dir}
     >
       <div
         className={`mx-auto w-full ${
@@ -157,11 +166,11 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
             <button
               type="button"
               onClick={handleShareTrigger}
-              aria-label="هاوبەشکردنی پەڕە"
-              className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/50 backdrop-blur-sm text-white text-xs font-medium hover:bg-black/70 transition-colors cursor-pointer whitespace-nowrap"
+              aria-label={t.publicPage.share}
+              className="absolute top-3 end-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/50 backdrop-blur-sm text-white text-xs font-medium hover:bg-black/70 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Share2 className="w-3.5 h-3.5" />
-              <span>{copiedNotice ? 'کۆپی کرا' : 'هاوبەشکردن'}</span>
+              <span>{copiedNotice ? t.publicPage.copied : t.publicPage.share}</span>
             </button>
           </div>
         )}
@@ -188,7 +197,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-xl font-bold text-slate-500">
-                  {initials || 'ک'}
+                  {initials || 'K'}
                 </div>
               )}
             </div>
@@ -200,7 +209,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${theme.cardBorder} ${theme.textSecondary} hover:opacity-80`}
               >
                 <Share2 className="w-3.5 h-3.5" />
-                <span>{copiedNotice ? 'کۆپی کرا' : 'هاوبەشکردن'}</span>
+                <span>{copiedNotice ? t.publicPage.copied : t.publicPage.share}</span>
               </button>
             )}
           </div>
@@ -208,13 +217,19 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
           {/* Name & Verified */}
           <div className="mt-4">
             <div className="flex items-center gap-1.5">
-              <h1 className="text-xl font-bold tracking-tight leading-snug">
-                {profile.displayName || 'ناوی تەواو یان بڕاند'}
+              <h1
+                className={`tracking-tight leading-snug ${
+                  profile.themeId === 'academic-ivory'
+                    ? 'font-editorial text-2xl font-bold'
+                    : 'text-xl font-bold'
+                }`}
+              >
+                {profile.displayName || t.profile.displayName}
               </h1>
               {profile.verified && (
                 <BadgeCheck
                   className={`w-5 h-5 shrink-0 ${theme.accentText}`}
-                  aria-label="پشتڕاستکراوە"
+                  aria-label="Verified"
                 />
               )}
             </div>
@@ -229,7 +244,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
             <div
               className={`mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs ${theme.textMuted}`}
             >
-              <span>{CATEGORY_LABELS[profile.category]}</span>
+              <span>{t.categories[profile.category]}</span>
               {profile.location && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -281,7 +296,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
                   className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${cardRadiusClass} ${theme.cardBg} ${theme.cardBorder} ${theme.textPrimary} hover:opacity-85`}
                 >
                   <Contact className="w-4 h-4" />
-                  <span>پاشەکەوتی ژمارە</span>
+                  <span>{t.publicPage.saveContact}</span>
                 </button>
               )}
             </div>
@@ -296,7 +311,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
               <div
                 className={`p-6 text-center border border-dashed ${cardRadiusClass} ${theme.cardBorder} ${theme.textMuted}`}
               >
-                <p className="text-sm">هێشتا هیچ لینکێک زیاد نەکراوە</p>
+                <p className="text-sm">{t.publicPage.noLinksYet}</p>
               </div>
             ) : (
               activeBlocks.map((block) => {
@@ -323,7 +338,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
                       className={`block p-4 border transition-opacity hover:opacity-90 ${cardRadiusClass} ${theme.cardBg} ${theme.cardBorder}`}
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
+                        <div className="min-w-0 text-start">
                           <div className="flex items-center gap-2 text-sm font-semibold">
                             <Clock className={`w-4 h-4 shrink-0 ${theme.accentText}`} />
                             <span className="truncate">{block.title}</span>
@@ -334,7 +349,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
                             </p>
                           )}
                         </div>
-                        <ArrowUpLeft className={`w-4 h-4 shrink-0 mt-0.5 ${theme.textMuted}`} />
+                        <ArrowIcon className={`w-4 h-4 shrink-0 mt-0.5 ${theme.textMuted}`} />
                       </div>
                       {(block.metaLeft || block.metaRight) && (
                         <div
@@ -379,7 +394,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
                           </div>
                         )}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-                        <div className="absolute bottom-3 right-3 left-3 text-white">
+                        <div className="absolute bottom-3 inset-x-3 text-white text-start">
                           {block.kicker && (
                             <p className="text-[11px] font-medium text-white/80 mb-0.5">
                               {block.kicker}
@@ -395,7 +410,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
                           <span className={`text-xs truncate ${theme.textSecondary}`}>
                             {block.subtitle}
                           </span>
-                          <ArrowUpLeft className={`w-4 h-4 shrink-0 ${theme.textMuted}`} />
+                          <ArrowIcon className={`w-4 h-4 shrink-0 ${theme.textMuted}`} />
                         </div>
                       )}
                     </a>
@@ -418,9 +433,9 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
                       <span className="shrink-0 opacity-90">
                         <PlatformIcon platform={block.platform} className="w-4 h-4" />
                       </span>
-                      <div className="min-w-0 text-right">
+                      <div className="min-w-0 text-start">
                         <div className="text-sm font-semibold leading-snug truncate">
-                          {block.title || 'لینکی بێ ناونیشان'}
+                          {block.title || t.blocks.untitled}
                         </div>
                         {block.subtitle && (
                           <div className="text-xs opacity-75 truncate mt-0.5">
@@ -429,7 +444,11 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
                         )}
                       </div>
                     </div>
-                    <ArrowUpLeft className="w-4 h-4 shrink-0 opacity-70 transition-transform duration-150 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowIcon
+                      className={`w-4 h-4 shrink-0 opacity-70 transition-transform duration-150 group-hover:-translate-y-0.5 ${
+                        isRtl ? 'group-hover:-translate-x-0.5' : 'group-hover:translate-x-0.5'
+                      }`}
+                    />
                   </a>
                 );
               })
@@ -439,7 +458,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
           {/* Quiet Footer Branding */}
           <div className={`mt-8 pt-4 border-t ${theme.divider} text-center`}>
             <p className={`text-[11px] ${theme.textMuted}`}>
-              دروستکراوە بە کوردلینک
+              {t.publicPage.poweredBy}
             </p>
           </div>
         </div>

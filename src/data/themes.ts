@@ -27,6 +27,31 @@ export interface ThemeConfig {
 }
 
 export const BIO_THEMES: Record<ThemeId, ThemeConfig> = {
+  'academic-ivory': {
+    id: 'academic-ivory',
+    nameKu: 'کاغەزی ئەکادیمی',
+    subtitleKu: 'شێوازی ئەکادیمی، زانکۆیی و کتێبخانەیی',
+    isDark: false,
+    pageBg: 'bg-[#F7F4EE]',
+    cardBg: 'bg-[#FDFCFA]',
+    cardBorder: 'border-[#E2DCD0]',
+    textPrimary: 'text-[#1C1917]',
+    textSecondary: 'text-[#57534E]',
+    textMuted: 'text-[#78716C]',
+    accentBg: 'bg-[#1B365D]',
+    accentText: 'text-[#1B365D]',
+    buttonFilledBg: 'bg-[#1B365D]',
+    buttonFilledText: 'text-[#FDFCFA]',
+    buttonFilledHover: 'hover:bg-[#142947]',
+    buttonOutlineBorder: 'border-[#C8BFA9]',
+    buttonOutlineText: 'text-[#1C1917]',
+    buttonSubtleBg: 'bg-[#ECE7DC]',
+    buttonSubtleText: 'text-[#1C1917]',
+    divider: 'border-[#E2DCD0]',
+    swatchPrimary: '#F7F4EE',
+    swatchSecondary: '#ECE7DC',
+    swatchAccent: '#1B365D',
+  },
   'editorial-light': {
     id: 'editorial-light',
     nameKu: 'سپیی کلاسیک',

@@ -99,6 +99,7 @@
         "themeId": {
           "type": "string",
           "enum": [
+            "academic-ivory",
             "editorial-light",
             "broadcast-dark",
             "executive-emerald",

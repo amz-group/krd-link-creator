@@ -37,6 +37,7 @@ export interface BioBlock {
 }
 
 export type ThemeId =
+  | 'academic-ivory'
   | 'editorial-light'
   | 'broadcast-dark'
   | 'executive-emerald'

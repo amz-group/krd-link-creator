@@ -1,12 +1,13 @@
 import React from 'react';
 import { Check, Cloud, Copy, Plus, Trash2 } from 'lucide-react';
 import { BioProfile } from '../types/bio';
-import { CATEGORY_LABELS } from '../data/templates';
+import { Translations } from '../i18n/translations';
 
 interface PagesManagerProps {
   pages: BioProfile[];
   activePageId: string;
   isSignedIn: boolean;
+  t: Translations;
   onSelectPage: (id: string) => void;
   onCreateBlankPage: () => void;
   onDuplicatePage: (page: BioProfile) => void;
@@ -17,6 +18,7 @@ export const PagesManager: React.FC<PagesManagerProps> = ({
   pages,
   activePageId,
   isSignedIn,
+  t,
   onSelectPage,
   onCreateBlankPage,
   onDuplicatePage,
@@ -24,44 +26,42 @@ export const PagesManager: React.FC<PagesManagerProps> = ({
 }) => {
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EAE4D8]">
         <div>
-          <h2 className="text-base font-bold text-slate-900">
-            پەڕەکانم ({pages.length})
+          <h2 className="font-editorial text-xl font-bold text-[#1C1917]">
+            {t.pages.title(pages.length)}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {isSignedIn
-              ? 'پەڕە بڵاوکراوەکانت لە هەژمارەکەتدا پاشەکەوت دەکرێن و لە هەموو ئامێرێکەوە دەستت پێیان دەگات.'
-              : 'دەتوانیت چەندین پەڕە تاقی بکەیتەوە و بە چوونەژوورەوە بە گووگڵ بڵاویان بکەیتەوە بۆ هەمووان.'}
+          <p className="text-xs text-[#57534E] mt-0.5">
+            {isSignedIn ? t.pages.signedInDesc : t.pages.guestDesc}
           </p>
         </div>
 
         <button
           type="button"
           onClick={onCreateBlankPage}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#FDFCFA] bg-[#1B365D] rounded-lg hover:bg-[#142947] transition-colors cursor-pointer whitespace-nowrap"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>پەڕەیەکی نوێ</span>
+          <span>{t.pages.newPage}</span>
         </button>
       </div>
 
-      <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl bg-white overflow-hidden">
+      <div className="divide-y divide-[#EAE4D8] border border-[#E2DCD0] rounded-xl bg-white overflow-hidden">
         {pages.map((page) => {
           const isActive = page.id === activePageId;
           return (
             <div
               key={page.id}
               className={`flex items-center justify-between gap-3 p-4 transition-colors ${
-                isActive ? 'bg-teal-50/40' : 'hover:bg-slate-50'
+                isActive ? 'bg-[#F4F6FA]' : 'hover:bg-[#FAF8F4]'
               }`}
             >
               <button
                 type="button"
                 onClick={() => onSelectPage(page.id)}
-                className="flex items-center gap-3 min-w-0 flex-1 text-right cursor-pointer"
+                className="flex items-center gap-3 min-w-0 flex-1 text-start cursor-pointer"
               >
-                <div className="w-11 h-11 rounded-lg overflow-hidden bg-slate-200 border border-slate-200 shrink-0">
+                <div className="w-11 h-11 rounded-lg overflow-hidden bg-[#F2EEE6] border border-[#DDD6C7] shrink-0">
                   {page.avatarUrl ? (
                     <img
                       src={page.avatarUrl}
@@ -70,40 +70,42 @@ export const PagesManager: React.FC<PagesManagerProps> = ({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-sm font-bold text-slate-500">
-                      {page.displayName.slice(0, 1) || 'ک'}
+                    <div className="w-full h-full flex items-center justify-center text-sm font-bold text-[#78716C]">
+                      {page.displayName.slice(0, 1) || 'K'}
                     </div>
                   )}
                 </div>
 
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-slate-900 truncate">
-                      {page.displayName || 'پەڕەی بێ ناو'}
+                    <span className="text-sm font-bold text-[#1C1917] truncate">
+                      {page.displayName || t.blocks.untitled}
                     </span>
                     {isActive && (
-                      <span className="inline-flex items-center gap-1 text-xs font-medium text-teal-700">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B365D]">
                         <Check className="w-3.5 h-3.5" />
-                        <span>چالاک</span>
+                        <span>{t.pages.active}</span>
                       </span>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500 mt-0.5">
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-[#78716C] mt-0.5">
                     <span dir="ltr" className="font-latin">
                       @{page.handle}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>{CATEGORY_LABELS[page.category]}</span>
+                    <span>{t.categories[page.category]}</span>
                     <span aria-hidden="true">·</span>
                     {page.isCloud ? (
-                      <span className="inline-flex items-center gap-1 text-teal-700 font-medium">
+                      <span className="inline-flex items-center gap-1 text-[#1B365D] font-medium">
                         <Cloud className="w-3 h-3" />
                         <span>
-                          {page.isPublished !== false ? 'بڵاوکراوەی گشتی' : 'ڕەشنووس لە هەور'}
+                          {page.isPublished !== false
+                            ? t.pages.cloudPublic
+                            : t.pages.cloudDraft}
                         </span>
                       </span>
                     ) : (
-                      <span>تۆمارنەکراو (ناوخۆیی)</span>
+                      <span>{t.pages.localOnly}</span>
                     )}
                   </div>
                 </div>
@@ -113,8 +115,8 @@ export const PagesManager: React.FC<PagesManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => onDuplicatePage(page)}
-                  title="لەبەرگرتنەوەی پەڕە"
-                  className="p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100 cursor-pointer"
+                  title={t.blocks.duplicate}
+                  className="p-2 text-[#78716C] hover:text-[#1C1917] rounded-lg hover:bg-[#EFEAE0] cursor-pointer"
                 >
                   <Copy className="w-4 h-4" />
                 </button>
@@ -122,8 +124,8 @@ export const PagesManager: React.FC<PagesManagerProps> = ({
                   type="button"
                   onClick={() => onDeletePage(page)}
                   disabled={pages.length <= 1 && !page.isCloud}
-                  title="سڕینەوەی پەڕە"
-                  className="p-2 text-slate-500 hover:text-red-600 disabled:opacity-30 rounded-lg hover:bg-red-50 cursor-pointer disabled:cursor-not-allowed"
+                  title={t.blocks.delete}
+                  className="p-2 text-[#78716C] hover:text-[#991B1B] disabled:opacity-30 rounded-lg hover:bg-red-50 cursor-pointer disabled:cursor-not-allowed"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
