@@ -40,6 +40,7 @@ import {
   deleteCloudBioPage,
   fetchPublicPageByHandle,
   HANDLE_REGEX,
+  subscribeUserAccountProfile,
   subscribeUserPages,
   syncUserAccount,
   updateCloudBioPage,
@@ -79,6 +80,7 @@ import {
   subscribeAllPaymentOrders,
   subscribeUserPaymentOrders,
   subscribeUserSubscription,
+  UserSubscriptionRecord,
 } from './services/paymentService';
 import { TemplatesGallery } from './components/TemplatesGallery';
 import { PublicDirectoryView } from './components/PublicDirectoryView';
@@ -222,6 +224,9 @@ export default function App() {
     useState<Record<string, ProfileAnalytics>>(loadAnalyticsMap);
   const [section, setSection] = useState<WorkspaceSection>('media');
   const [activePlan, setActivePlan] = useState<PlanTierId>('starter');
+  const [activeSubscription, setActiveSubscription] =
+    useState<UserSubscriptionRecord | null>(null);
+  const [accountPhotoUrl, setAccountPhotoUrl] = useState<string>('');
   const [userOrders, setUserOrders] = useState<PaymentOrderRecord[]>([]);
   const [adminOrders, setAdminOrders] = useState<PaymentOrderRecord[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -360,12 +365,19 @@ export default function App() {
   useEffect(() => {
     if (!authReady || !currentUser) {
       setActivePlan('starter');
+      setActiveSubscription(null);
+      setAccountPhotoUrl('');
       setUserOrders([]);
       setAdminOrders([]);
       return;
     }
 
+    const unsubAccount = subscribeUserAccountProfile(currentUser.uid, (docData) => {
+      setAccountPhotoUrl(docData?.photoURL || '');
+    });
+
     const unsubSub = subscribeUserSubscription(currentUser.uid, (sub) => {
+      setActiveSubscription(sub);
       setActivePlan(sub ? sub.planId : 'starter');
     });
 
@@ -383,6 +395,7 @@ export default function App() {
     }
 
     return () => {
+      unsubAccount();
       unsubSub();
       unsubOrders();
       if (unsubAdmin) unsubAdmin();
@@ -953,17 +966,17 @@ export default function App() {
               onClick={() => navigateSection('account')}
               className="flex-1 min-w-0 flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-[#2A1D16] transition-colors text-start cursor-pointer"
             >
-              <div className="w-8 h-8 rounded-full overflow-hidden bg-[#34241B] border border-[#4D372B] shrink-0">
-                {currentUser.photoURL ? (
+              <div className="w-9 h-9 rounded-full overflow-hidden bg-[#34241B] border border-[#5B402D] shrink-0">
+                {accountPhotoUrl || currentUser.photoURL ? (
                   <img
-                    src={currentUser.photoURL}
+                    src={accountPhotoUrl || currentUser.photoURL || ''}
                     alt={currentUser.displayName || 'Account'}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[#E5C198]">
-                    {(currentUser.displayName || currentUser.email || 'K')
+                    {(currentUser.displayName || currentUser.email || 'C')
                       .slice(0, 1)
                       .toUpperCase()}
                   </div>
@@ -973,11 +986,8 @@ export default function App() {
                 <div className="text-xs font-semibold text-[#F6EFE6] truncate">
                   {currentUser.displayName || currentUser.email}
                 </div>
-                <div
-                  dir="ltr"
-                  className="text-[11px] text-[#9E8875] font-latin truncate"
-                >
-                  {currentUser.email}
+                <div className="text-[11px] text-[#D4A373] font-medium truncate">
+                  {t.pricing.plans[activePlan].name}
                 </div>
               </div>
             </button>
@@ -1572,8 +1582,14 @@ export default function App() {
                   {section === 'account' && (
                     <AccountSecurityPanel
                       user={currentUser}
+                      accountPhotoUrl={accountPhotoUrl}
+                      activePlan={activePlan}
+                      subscription={activeSubscription}
+                      userOrders={userOrders}
+                      publishedPagesCount={cloudPages.length}
                       t={t}
                       onOpenAuthModal={() => setAuthModalOpen(true)}
+                      onOpenPricing={() => navigateSection('pricing')}
                       onToast={showToast}
                       onUserRefreshed={() => setUserRefreshTick((n) => n + 1)}
                     />

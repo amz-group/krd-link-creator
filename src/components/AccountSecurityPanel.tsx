@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   EmailAuthProvider,
@@ -12,36 +12,67 @@ import {
   User as FirebaseUser,
 } from 'firebase/auth';
 import {
+  ArrowUpRight,
+  Building2,
+  Camera,
+  Check,
   CheckCircle2,
+  Clock,
+  Crown,
   Eye,
   EyeOff,
   KeyRound,
+  Loader2,
   LogIn,
   MailCheck,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { auth } from '../firebase';
-import { syncUserAccount } from '../services/bioService';
+import {
+  compressImageFile,
+  syncUserAccount,
+  updateUserAccountPhoto,
+} from '../services/bioService';
+import {
+  PaymentOrderRecord,
+  PlanTierId,
+  UserSubscriptionRecord,
+} from '../services/paymentService';
 import { Translations } from '../i18n/translations';
 
 interface AccountSecurityPanelProps {
   user: FirebaseUser | null;
+  accountPhotoUrl?: string | null;
+  activePlan: PlanTierId;
+  subscription: UserSubscriptionRecord | null;
+  userOrders: PaymentOrderRecord[];
+  publishedPagesCount: number;
   t: Translations;
   onOpenAuthModal: () => void;
+  onOpenPricing: () => void;
   onToast: (msg: string) => void;
   onUserRefreshed: () => void;
 }
 
 export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({
   user,
+  accountPhotoUrl,
+  activePlan,
+  subscription,
+  userOrders,
+  publishedPagesCount,
   t,
   onOpenAuthModal,
+  onOpenPricing,
   onToast,
   onUserRefreshed,
 }) => {
   const [accountName, setAccountName] = useState(user?.displayName || '');
   const [savingName, setSavingName] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   const [currentPass, setCurrentPass] = useState('');
   const [newPass, setNewPass] = useState('');
@@ -56,12 +87,56 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({
     setAccountName(user?.displayName || '');
   }, [user?.displayName]);
 
+  const effectivePhoto = accountPhotoUrl || user?.photoURL || '';
+
+  const pendingOrder = useMemo(
+    () => userOrders.find((o) => o.status === 'pending') || null,
+    [userOrders]
+  );
+
   const hasPasswordProvider = Boolean(
     user?.providerData.some((p) => p.providerId === 'password')
   );
   const hasGoogleProvider = Boolean(
     user?.providerData.some((p) => p.providerId === 'google.com')
   );
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !user) return;
+
+    if (!user.emailVerified) {
+      onToast(t.account.verifyEmailForPhoto);
+      return;
+    }
+
+    setUploadingPhoto(true);
+    try {
+      const compressed = await compressImageFile(file, 320, 320, 0.78);
+      await updateUserAccountPhoto(user, compressed);
+      onUserRefreshed();
+      onToast(t.account.photoUpdatedToast);
+    } catch {
+      onToast(t.auth.genericError);
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    if (!user || !user.emailVerified) return;
+    setUploadingPhoto(true);
+    try {
+      await updateUserAccountPhoto(user, '');
+      onUserRefreshed();
+      onToast(t.account.photoRemovedToast);
+    } catch {
+      onToast(t.auth.genericError);
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const handleUpdateAccountName = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -144,7 +219,10 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({
       setConfirmPass('');
     } catch (err) {
       const code = (err as { code?: string })?.code || '';
-      if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+      if (
+        code === 'auth/wrong-password' ||
+        code === 'auth/invalid-credential'
+      ) {
         setPassError(t.account.reauthFailed);
       } else if (code === 'auth/requires-recent-login') {
         setPassError(t.account.requiresRecentLogin);
@@ -153,7 +231,9 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({
       } else if (code === 'auth/weak-password') {
         setPassError(t.auth.passwordTooShort);
       } else {
-        setPassError(code ? `${t.auth.genericError} (${code})` : t.auth.genericError);
+        setPassError(
+          code ? `${t.auth.genericError} (${code})` : t.auth.genericError
+        );
       }
     } finally {
       setSavingPass(false);
@@ -181,6 +261,21 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({
   const inputCls =
     'w-full px-3.5 py-2.5 text-sm bg-white border border-[#DCCEC0] rounded-lg text-[#231914] placeholder:text-[#A48E7B] focus:outline-none focus:border-[#5C3A28] focus:ring-2 focus:ring-[#5C3A28]/14';
 
+  const planInfo = t.pricing.plans[activePlan];
+  const isPaidPlan = activePlan === 'pro' || activePlan === 'agency';
+  const PlanIcon =
+    activePlan === 'agency'
+      ? Building2
+      : activePlan === 'pro'
+        ? Crown
+        : Sparkles;
+  const pageQuotaText =
+    activePlan === 'agency'
+      ? `${publishedPagesCount} / ∞`
+      : activePlan === 'pro'
+        ? `${publishedPagesCount} / 10`
+        : `${publishedPagesCount} / 1`;
+
   if (!user) {
     return (
       <section className="max-w-2xl space-y-6">
@@ -193,7 +288,7 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({
           </p>
         </div>
 
-        <div className="p-6 bg-[#FFFDF9] border border-[#E5D8CA] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="p-6 bg-[#FFFDF9] border border-[#E5D8CA] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-[#7C4D32]" />
@@ -221,7 +316,7 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({
   }
 
   return (
-    <section className="max-w-3xl space-y-7">
+    <section className="max-w-4xl space-y-7">
       <div className="pb-5 border-b border-[#E5D8CA]">
         <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#231914] tracking-tight">
           {t.account.sectionTitle}
@@ -231,29 +326,262 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({
         </p>
       </div>
 
-      {/* Identity Summary + Verification Status */}
-      <div className="p-5 sm:p-6 bg-[#FFFDF9] border border-[#E5D8CA] rounded-xl space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-full overflow-hidden bg-[#F4EBE0] border border-[#DCCEC0] shrink-0">
-              {user.photoURL ? (
-                <img
-                  src={user.photoURL}
-                  alt={user.displayName || 'Account'}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-sm font-bold text-[#6E5849]">
-                  {(user.displayName || user.email || 'K').slice(0, 1).toUpperCase()}
-                </div>
-              )}
+      {/* 1. Visual Membership & Active Plan Showcase Card */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className={`rounded-2xl border p-6 sm:p-7 space-y-5 ${
+          isPaidPlan
+            ? 'bg-[#1E1510] text-[#F6EFE6] border-[#4D372B] shadow-[0_12px_36px_rgba(24,15,10,0.22)]'
+            : 'bg-[#FFFDF9] text-[#231914] border-[#E5D8CA] shadow-[0_6px_24px_rgba(59,35,22,0.05)]'
+        }`}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <span
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border ${
+                isPaidPlan
+                  ? 'bg-[#34241B] text-[#D4A373] border-[#5C4130]'
+                  : 'bg-[#F5ECE2] text-[#7C4D32] border-[#E2D0BC]'
+              }`}
+            >
+              <PlanIcon className="w-6 h-6" />
+            </span>
+
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span
+                  className={`text-[11px] font-bold uppercase tracking-wider ${
+                    isPaidPlan ? 'text-[#D4A373]' : 'text-[#7C4D32]'
+                  }`}
+                >
+                  {t.account.planCardKicker}
+                </span>
+                <span
+                  className={`px-2 py-0.5 text-[11px] font-semibold rounded-md ${
+                    isPaidPlan
+                      ? 'bg-[#D4A373] text-[#1E1510]'
+                      : 'bg-[#EFE6DC] text-[#4A2E20]'
+                  }`}
+                >
+                  {t.pricing.activePlanLabel}
+                </span>
+              </div>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-bold mt-1">
+                {planInfo.name}
+              </h2>
+              <p
+                className={`text-xs mt-1 leading-relaxed max-w-xl ${
+                  isPaidPlan ? 'text-[#C6B19E]' : 'text-[#6E5849]'
+                }`}
+              >
+                {planInfo.tagline}
+              </p>
             </div>
-            <div className="min-w-0">
-              <div className="text-base font-bold text-[#231914] truncate">
+          </div>
+
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            type="button"
+            onClick={onOpenPricing}
+            className={`inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-bold rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              isPaidPlan
+                ? 'bg-[#D4A373] hover:bg-[#E1B487] text-[#1E1510]'
+                : 'bg-[#4A2E20] hover:bg-[#382217] text-[#FFFDF9]'
+            }`}
+          >
+            <span>
+              {isPaidPlan ? t.account.managePlanBtn : t.account.upgradePlanBtn}
+            </span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </motion.button>
+        </div>
+
+        {/* Plan Stats Strip */}
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t ${
+            isPaidPlan ? 'border-[#35261E]' : 'border-[#EDE2D6]'
+          }`}
+        >
+          <div
+            className={`p-3.5 rounded-xl border ${
+              isPaidPlan
+                ? 'bg-[#261B15] border-[#3C2B22]'
+                : 'bg-[#FAF5EE] border-[#EAE0D4]'
+            }`}
+          >
+            <span
+              className={`text-[11px] block ${
+                isPaidPlan ? 'text-[#A8927E]' : 'text-[#7E6757]'
+              }`}
+            >
+              {t.account.pagesUsedLabel}
+            </span>
+            <span
+              dir="ltr"
+              className="font-mono-num text-base font-bold mt-0.5 block"
+            >
+              {pageQuotaText}
+            </span>
+          </div>
+
+          <div
+            className={`p-3.5 rounded-xl border ${
+              isPaidPlan
+                ? 'bg-[#261B15] border-[#3C2B22]'
+                : 'bg-[#FAF5EE] border-[#EAE0D4]'
+            }`}
+          >
+            <span
+              className={`text-[11px] block ${
+                isPaidPlan ? 'text-[#A8927E]' : 'text-[#7E6757]'
+              }`}
+            >
+              {t.account.billingCycleLabel}
+            </span>
+            <span className="text-sm font-bold mt-0.5 block">
+              {isPaidPlan
+                ? subscription?.billing === 'yearly'
+                  ? t.pricing.yearly
+                  : t.pricing.monthly
+                : t.pricing.freeForever}
+            </span>
+          </div>
+
+          <div
+            className={`p-3.5 rounded-xl border ${
+              isPaidPlan
+                ? 'bg-[#261B15] border-[#3C2B22]'
+                : 'bg-[#FAF5EE] border-[#EAE0D4]'
+            }`}
+          >
+            <span
+              className={`text-[11px] block ${
+                isPaidPlan ? 'text-[#A8927E]' : 'text-[#7E6757]'
+              }`}
+            >
+              {t.account.orderRefLabel}
+            </span>
+            <span
+              dir="ltr"
+              className="font-mono-num text-sm font-bold mt-0.5 block"
+            >
+              {subscription?.orderId || '—'}
+            </span>
+          </div>
+        </div>
+
+        {/* Included Plan Features Preview */}
+        <div className="space-y-2">
+          <p
+            className={`text-[11px] font-semibold ${
+              isPaidPlan ? 'text-[#BFA995]' : 'text-[#7E6757]'
+            }`}
+          >
+            {t.account.includedPerksLabel}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {planInfo.features.slice(0, 4).map((feat) => (
+              <div
+                key={feat}
+                className="flex items-start gap-2 text-xs leading-relaxed"
+              >
+                <Check
+                  className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
+                    isPaidPlan ? 'text-[#D4A373]' : 'text-[#7C4D32]'
+                  }`}
+                />
+                <span
+                  className={isPaidPlan ? 'text-[#EFE4D8]' : 'text-[#4A382E]'}
+                >
+                  {feat}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Live Pending Payment Upgrade Notice */}
+        {pendingOrder && (
+          <div
+            className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
+              isPaidPlan
+                ? 'bg-[#2C1F17] border-[#6E4F37] text-[#F2D5B3]'
+                : 'bg-[#FFF8EC] border-[#DFB985] text-[#6B4416]'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 text-xs font-medium">
+              <Clock className="w-4 h-4 shrink-0" />
+              <span>
+                {t.account.pendingOrderNotice(
+                  pendingOrder.planName,
+                  pendingOrder.id
+                )}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenPricing}
+              className="text-xs font-bold underline underline-offset-4 cursor-pointer whitespace-nowrap"
+            >
+              {t.account.managePlanBtn}
+            </button>
+          </div>
+        )}
+      </motion.div>
+
+      {/* 2. Account Profile Photo, Identity & Display Name Card */}
+      <div className="p-6 bg-[#FFFDF9] border border-[#E5D8CA] rounded-2xl space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          {/* Interactive Avatar Upload + Account Identity */}
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="relative shrink-0">
+              <div className="w-20 h-20 rounded-full overflow-hidden bg-[#F4EBE0] border-2 border-[#D4B89B] shadow-xs">
+                {effectivePhoto ? (
+                  <img
+                    src={effectivePhoto}
+                    alt={user.displayName || 'Account'}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-xl font-bold text-[#5C3A28]">
+                    {(user.displayName || user.email || 'C')
+                      .slice(0, 1)
+                      .toUpperCase()}
+                  </div>
+                )}
+              </div>
+
+              <label
+                title={
+                  effectivePhoto
+                    ? t.account.changePhotoBtn
+                    : t.account.uploadPhotoBtn
+                }
+                className="absolute -bottom-1 -end-1 w-8 h-8 rounded-full bg-[#4A2E20] hover:bg-[#382217] text-[#FFFDF9] border-2 border-[#FFFDF9] flex items-center justify-center shadow-sm cursor-pointer transition-colors"
+              >
+                {uploadingPhoto ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Camera className="w-3.5 h-3.5" />
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingPhoto}
+                  onChange={(e) => void handlePhotoUpload(e)}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            <div className="min-w-0 space-y-1">
+              <div className="text-lg font-bold text-[#231914] truncate">
                 {user.displayName || user.email}
               </div>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#8C7362] mt-0.5">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#8C7362]">
                 <span dir="ltr" className="font-latin">
                   {user.email}
                 </span>
@@ -268,18 +596,53 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({
                     .join(' / ')}
                 </span>
               </div>
+
+              {/* Explicit Upload / Remove Photo Buttons */}
+              <div className="pt-1.5 flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#4A2E20] bg-[#F5ECE2] hover:bg-[#EADBC9] border border-[#DFCBB6] rounded-lg transition-colors cursor-pointer whitespace-nowrap">
+                  <Camera className="w-3.5 h-3.5 text-[#7C4D32]" />
+                  <span>
+                    {effectivePhoto
+                      ? t.account.changePhotoBtn
+                      : t.account.uploadPhotoBtn}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={uploadingPhoto}
+                    onChange={(e) => void handlePhotoUpload(e)}
+                    className="hidden"
+                  />
+                </label>
+
+                {accountPhotoUrl && (
+                  <button
+                    type="button"
+                    disabled={uploadingPhoto}
+                    onClick={() => void handleRemovePhoto()}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#991B1B] hover:bg-red-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{t.account.removePhotoBtn}</span>
+                  </button>
+                )}
+
+                <span className="text-[11px] text-[#9A8472]">
+                  {t.account.photoHint}
+                </span>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs font-medium shrink-0">
+          <div className="flex items-center gap-1.5 text-xs font-medium shrink-0 self-start sm:self-center">
             {user.emailVerified ? (
-              <span className="inline-flex items-center gap-1.5 text-[#166534]">
-                <CheckCircle2 className="w-4 h-4" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EBF6EF] text-[#166534] border border-[#C6E6D1]">
+                <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>{t.account.emailVerified}</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-[#9A5B13]">
-                <MailCheck className="w-4 h-4" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFF6E6] text-[#9A5B13] border border-[#EAD0A4]">
+                <MailCheck className="w-3.5 h-3.5" />
                 <span>{t.account.emailUnverified}</span>
               </span>
             )}
@@ -312,7 +675,7 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({
         {/* Account Display Name Form */}
         <form
           onSubmit={(e) => void handleUpdateAccountName(e)}
-          className="pt-4 border-t border-[#EFE5D8] flex flex-col sm:flex-row items-stretch sm:items-end gap-3"
+          className="pt-5 border-t border-[#EFE5D8] flex flex-col sm:flex-row items-stretch sm:items-end gap-3"
         >
           <div className="flex-1">
             <label
@@ -340,10 +703,10 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({
         </form>
       </div>
 
-      {/* Password Management Form */}
+      {/* 3. Password Management Form */}
       <form
         onSubmit={(e) => void handlePasswordSubmit(e)}
-        className="p-6 bg-[#FFFDF9] border border-[#E5D8CA] rounded-xl space-y-5"
+        className="p-6 bg-[#FFFDF9] border border-[#E5D8CA] rounded-2xl space-y-5"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -368,7 +731,11 @@ export const AccountSecurityPanel: React.FC<AccountSecurityPanelProps> = ({
             className="p-1.5 text-[#8C7362] hover:text-[#231914] rounded-md hover:bg-[#F4EBE0] cursor-pointer shrink-0"
             aria-label="Toggle password visibility"
           >
-            {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {showPass ? (
+              <EyeOff className="w-4 h-4" />
+            ) : (
+              <Eye className="w-4 h-4" />
+            )}
           </button>
         </div>
 

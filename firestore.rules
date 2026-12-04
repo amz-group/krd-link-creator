@@ -56,7 +56,7 @@ service cloud.firestore {
         && data.uid == request.auth.uid
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
         && data.displayName is string && data.displayName.size() <= 100
-        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2048))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 100000))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }

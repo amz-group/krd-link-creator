@@ -22,7 +22,7 @@
         },
         "photoURL": {
           "type": "string",
-          "maxLength": 2048
+          "maxLength": 100000
         },
         "createdAt": {
           "type": "string",

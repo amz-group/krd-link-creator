@@ -139,6 +139,21 @@ export interface Translations {
     passwordLinked: string;
     reauthFailed: string;
     requiresRecentLogin: string;
+    uploadPhotoBtn: string;
+    changePhotoBtn: string;
+    removePhotoBtn: string;
+    photoUpdatedToast: string;
+    photoRemovedToast: string;
+    photoHint: string;
+    verifyEmailForPhoto: string;
+    planCardKicker: string;
+    upgradePlanBtn: string;
+    managePlanBtn: string;
+    pagesUsedLabel: string;
+    billingCycleLabel: string;
+    orderRefLabel: string;
+    includedPerksLabel: string;
+    pendingOrderNotice: (planName: string, code: string) => string;
   };
   profile: {
     sectionTitle: string;
@@ -623,6 +638,21 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       passwordLinked: 'Password login has been added to your account.',
       reauthFailed: 'Current password is incorrect.',
       requiresRecentLogin: 'For security, please sign out and sign in again before changing your password.',
+      uploadPhotoBtn: 'Upload Photo',
+      changePhotoBtn: 'Change Photo',
+      removePhotoBtn: 'Remove',
+      photoUpdatedToast: 'Account profile photo updated.',
+      photoRemovedToast: 'Account profile photo removed.',
+      photoHint: 'JPG or PNG · Saved securely to your account',
+      verifyEmailForPhoto: 'Please verify your email first to save a custom account photo.',
+      planCardKicker: 'Current Membership Plan',
+      upgradePlanBtn: 'Upgrade Plan',
+      managePlanBtn: 'View Packages',
+      pagesUsedLabel: 'Published Pages',
+      billingCycleLabel: 'Billing',
+      orderRefLabel: 'Order Ref',
+      includedPerksLabel: 'Included in your plan',
+      pendingOrderNotice: (planName, code) => `Upgrade to ${planName} (${code}) is awaiting payment verification.`,
     },
     profile: {
       sectionTitle: 'Public Page Profile',
@@ -1171,6 +1201,21 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       passwordLinked: 'وشەی نهێنی بە سەرکەوتوویی بۆ هەژمارەکەت زیاد کرا.',
       reauthFailed: 'وشەی نهێنی ئێستا هەڵەیە.',
       requiresRecentLogin: 'بۆ سەلامەتی هەژمارەکەت، تکایە جارێکی تر دەربچۆ و بچۆوە ژوورەوە پێش گۆڕینی پاسۆرد.',
+      uploadPhotoBtn: 'دانانی وێنە',
+      changePhotoBtn: 'گۆڕینی وێنە',
+      removePhotoBtn: 'لابردن',
+      photoUpdatedToast: 'وێنەی هەژمارەکەت بە سەرکەوتوویی دانرا.',
+      photoRemovedToast: 'وێنەی هەژمارەکەت لابرا.',
+      photoHint: 'JPG یان PNG · بە پارێزراوی لەسەر هەژمارەکەت پاشەکەوت دەبێت',
+      verifyEmailForPhoto: 'تکایە سەرەتا ئیمەیڵەکەت پشتڕاست بکەرەوە بۆ دانانی وێنە لەسەر هەژمار.',
+      planCardKicker: 'پاکێج و پلانی ئێستای هەژمار',
+      upgradePlanBtn: 'بەرزکردنەوەی پلان',
+      managePlanBtn: 'بینینی پاکێجەکان',
+      pagesUsedLabel: 'پەڕە بڵاوکراوەکان',
+      billingCycleLabel: 'ماوەی پلان',
+      orderRefLabel: 'کۆدی داواکاری',
+      includedPerksLabel: 'تایبەتمەندییەکانی پلانەکەت',
+      pendingOrderNotice: (planName, code) => `داواکاری پاکێجی ${planName} (${code}) لە چاوەڕوانی پشتڕاستکردنەوەدایە.`,
     },
     profile: {
       sectionTitle: 'زانیاری پەڕەی گشتی (پرۆفایل)',
@@ -1719,6 +1764,21 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       passwordLinked: 'تمت إضافة كلمة المرور إلى حسابك بنجاح.',
       reauthFailed: 'كلمة المرور الحالية غير صحيحة.',
       requiresRecentLogin: 'لأمان حسابك، يرجى تسجيل الخروج والدخول مجدداً قبل تغيير كلمة المرور.',
+      uploadPhotoBtn: 'إضافة صورة',
+      changePhotoBtn: 'تغيير الصورة',
+      removePhotoBtn: 'إزالة',
+      photoUpdatedToast: 'تم تحديث صورة حسابك بنجاح.',
+      photoRemovedToast: 'تمت إزالة صورة الحساب.',
+      photoHint: 'JPG أو PNG · تُحفظ بأمان على حسابك',
+      verifyEmailForPhoto: 'يرجى تفعيل بريدك الإلكتروني أولاً لحفظ صورة الحساب.',
+      planCardKicker: 'الباقة النشطة لحسابك',
+      upgradePlanBtn: 'ترقية الباقة',
+      managePlanBtn: 'عرض الباقات',
+      pagesUsedLabel: 'الصفحات المنشورة',
+      billingCycleLabel: 'دورة الاشتراك',
+      orderRefLabel: 'رقم الطلب',
+      includedPerksLabel: 'مزايا باقتك الحالية',
+      pendingOrderNotice: (planName, code) => `طلب الترقية إلى ${planName} (${code}) قيد المراجعة والتحقق.`,
     },
     profile: {
       sectionTitle: 'بيانات الصفحة العامة',

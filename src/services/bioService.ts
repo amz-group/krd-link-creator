@@ -116,7 +116,7 @@ export async function syncUserAccount(user: User): Promise<void> {
     const snap = await getDoc(ref);
     const email = clampStr(user.email || 'user@example.com', 254);
     const displayName = clampStr(user.displayName || 'Central Link User', 100);
-    const photoURL = clampStr(user.photoURL || '', 2048);
+    const authPhotoURL = clampStr(user.photoURL || '', 100000);
 
     if (!snap.exists()) {
       const payload: Record<string, unknown> = {
@@ -126,20 +126,80 @@ export async function syncUserAccount(user: User): Promise<void> {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       };
-      if (photoURL) payload.photoURL = photoURL;
+      if (authPhotoURL) payload.photoURL = authPhotoURL;
       await setDoc(ref, payload);
     } else {
+      const existingData = snap.data() as Record<string, unknown>;
+      const hasExistingPhoto =
+        typeof existingData.photoURL === 'string' && existingData.photoURL.length > 0;
       const patch: Record<string, unknown> = {
         email,
         displayName,
         updatedAt: serverTimestamp(),
       };
-      if (photoURL) patch.photoURL = photoURL;
+      if (!hasExistingPhoto && authPhotoURL) {
+        patch.photoURL = authPhotoURL;
+      }
       await updateDoc(ref, patch);
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+}
+
+export async function updateUserAccountPhoto(
+  user: User,
+  photoDataUrl: string
+): Promise<void> {
+  const path = `users/${user.uid}`;
+  const ref = doc(db, 'users', user.uid);
+  const safePhoto = photoDataUrl.length <= 100000 ? photoDataUrl : '';
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      const email = clampStr(user.email || 'user@example.com', 254);
+      const displayName = clampStr(user.displayName || 'Central Link User', 100);
+      await setDoc(ref, {
+        uid: user.uid,
+        email,
+        displayName,
+        photoURL: safePhoto,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, {
+        photoURL: safePhoto,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export function subscribeUserAccountProfile(
+  uid: string,
+  onData: (profile: { photoURL?: string; displayName?: string } | null) => void
+): () => void {
+  return onSnapshot(
+    doc(db, 'users', uid),
+    (snap) => {
+      if (!snap.exists()) {
+        onData(null);
+        return;
+      }
+      const d = snap.data() as Record<string, unknown>;
+      onData({
+        photoURL: typeof d.photoURL === 'string' ? d.photoURL : undefined,
+        displayName:
+          typeof d.displayName === 'string' ? d.displayName : undefined,
+      });
+    },
+    (error) => {
+      console.error('subscribeUserAccountProfile failed:', error);
+    }
+  );
 }
 
 export async function checkHandleAvailability(
