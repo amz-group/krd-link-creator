@@ -25,11 +25,16 @@ export interface Translations {
   nav: {
     builder: string;
     createGroup: string;
+    pageGroup: string;
     manageGroup: string;
+    media: string;
+    business: string;
+    menu: string;
     links: string;
     profile: string;
     design: string;
     pages: string;
+    pricing: string;
     account: string;
     templates: string;
     directory: string;
@@ -347,6 +352,91 @@ export interface Translations {
     close: string;
     offlineMode: string;
   };
+  quickBuilder: {
+    mediaTitle: string;
+    mediaSubtitle: string;
+    businessTitle: string;
+    businessSubtitle: string;
+    quickAddHeading: string;
+    titlePlaceholder: string;
+    urlPlaceholder: string;
+    addNow: string;
+    oneClickPlatforms: string;
+    loadStarterPack: string;
+    quickContactTitle: string;
+    whatsappPlaceholder: string;
+    phonePlaceholder: string;
+    mapPlaceholder: string;
+    extraBlocksLabel: string;
+  };
+  menuBuilder: {
+    title: string;
+    subtitle: string;
+    addFormTitle: string;
+    itemName: string;
+    itemNamePlaceholder: string;
+    price: string;
+    pricePlaceholder: string;
+    category: string;
+    categoryPlaceholder: string;
+    description: string;
+    descriptionPlaceholder: string;
+    orderUrl: string;
+    orderUrlPlaceholder: string;
+    photo: string;
+    uploadPhoto: string;
+    removePhoto: string;
+    addItem: string;
+    loadSampleMenu: string;
+    allCategories: string;
+    popularLabel: string;
+    emptyTitle: string;
+    emptySubtitle: string;
+    itemsCount: (n: number) => string;
+    defaultCategories: string[];
+  };
+  pricing: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    monthly: string;
+    yearly: string;
+    saveBadge: string;
+    perMonth: string;
+    billedYearly: string;
+    freeForever: string;
+    recommended: string;
+    activePlanLabel: string;
+    choosePlan: string;
+    currentPlanBtn: string;
+    modalTitle: string;
+    modalSubtitle: string;
+    paymentMethodLabel: string;
+    contactPhoneLabel: string;
+    contactPhonePlaceholder: string;
+    noteLabel: string;
+    notePlaceholder: string;
+    confirmPlanBtn: string;
+    cancelBtn: string;
+    activatedToast: (planName: string) => string;
+    plans: {
+      starter: {
+        name: string;
+        tagline: string;
+        features: string[];
+      };
+      pro: {
+        name: string;
+        tagline: string;
+        features: string[];
+      };
+      agency: {
+        name: string;
+        tagline: string;
+        features: string[];
+      };
+    };
+  };
 }
 
 export const TRANSLATIONS: Record<AppLang, Translations> = {
@@ -356,12 +446,17 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
     footerTagline: 'Central Link (cLink) — Public Link, Digital Card & QR Studio',
     nav: {
       builder: 'Studio',
-      createGroup: 'Page Studio',
-      manageGroup: 'Publish & Account',
+      createGroup: 'Link & Menu Builders',
+      pageGroup: 'Page Studio',
+      manageGroup: 'Publish & Plans',
+      media: 'Media Creators',
+      business: 'Business Owners',
+      menu: 'Digital Menu',
       links: 'Links',
       profile: 'Profile',
       design: 'Design',
       pages: 'My Pages',
+      pricing: 'Plans & Pricing',
       account: 'Account & Password',
       templates: 'Templates',
       directory: 'Directory',
@@ -722,6 +817,110 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       close: 'Close',
       offlineMode: 'Offline mode — showing cached cLink data.',
     },
+    quickBuilder: {
+      mediaTitle: 'Media Creators Link Studio',
+      mediaSubtitle: 'Pick a social or broadcast platform, paste your link, and add it in one click.',
+      businessTitle: 'Business Owners Link Studio',
+      businessSubtitle: 'Connect WhatsApp orders, calls, Google Maps, website, and working hours in seconds.',
+      quickAddHeading: 'Fast Link Add',
+      titlePlaceholder: 'Button title (e.g. Official YouTube Channel)',
+      urlPlaceholder: 'Paste URL (e.g. https://youtube.com/@name)',
+      addNow: 'Add Link',
+      oneClickPlatforms: 'Choose platform',
+      loadStarterPack: 'Load Starter Links',
+      quickContactTitle: 'Direct Contact Strip (Top of Page)',
+      whatsappPlaceholder: '+964 750 ...',
+      phonePlaceholder: '+964 750 ...',
+      mapPlaceholder: 'Google Maps link',
+      extraBlocksLabel: 'Special Cards',
+    },
+    menuBuilder: {
+      title: 'Digital Menu Builder',
+      subtitle: 'Build a clean restaurant or café menu with categories, prices, photos, and optional order links.',
+      addFormTitle: 'Add New Menu Item',
+      itemName: 'Item Name',
+      itemNamePlaceholder: 'e.g. Iced Caramel Espresso',
+      price: 'Price',
+      pricePlaceholder: 'e.g. 5,500',
+      category: 'Category',
+      categoryPlaceholder: 'e.g. Hot Coffee',
+      description: 'Ingredients / Note (optional)',
+      descriptionPlaceholder: 'Double shot espresso, oat milk, toasted caramel',
+      orderUrl: 'WhatsApp / Order Link (optional)',
+      orderUrlPlaceholder: 'https://wa.me/964750...',
+      photo: 'Dish Photo (optional)',
+      uploadPhoto: 'Upload Photo',
+      removePhoto: 'Remove',
+      addItem: 'Add to Menu',
+      loadSampleMenu: 'Load Sample Café Menu',
+      allCategories: 'All Items',
+      popularLabel: 'Popular',
+      emptyTitle: 'Your digital menu is empty',
+      emptySubtitle: 'Add your first drink or dish above, or load a ready-made café sample in one click.',
+      itemsCount: (n) => `${n} menu ${n === 1 ? 'item' : 'items'}`,
+      defaultCategories: ['Hot Coffee', 'Cold Drinks', 'Main Dishes', 'Desserts', 'Specials'],
+    },
+    pricing: {
+      kicker: 'Central Link Packages',
+      title: 'Simple, Transparent Pricing',
+      subtitle: 'Start free and upgrade whenever you need multiple pages, digital menus, or team management.',
+      monthly: 'Monthly',
+      yearly: 'Yearly',
+      saveBadge: 'Save 20%',
+      perMonth: '/ month',
+      billedYearly: 'billed annually',
+      freeForever: 'Free forever',
+      recommended: 'Most Popular',
+      activePlanLabel: 'Active Plan',
+      choosePlan: 'Select Package',
+      currentPlanBtn: 'Current Plan',
+      modalTitle: 'Activate Package',
+      modalSubtitle: 'Choose your preferred payment method to activate your Central Link (cLink) package.',
+      paymentMethodLabel: 'Payment Method',
+      contactPhoneLabel: 'WhatsApp or Phone Number',
+      contactPhonePlaceholder: '+964 750 000 0000',
+      noteLabel: 'Business / Account Note (optional)',
+      notePlaceholder: 'Your @handle or company name',
+      confirmPlanBtn: 'Confirm & Activate',
+      cancelBtn: 'Cancel',
+      activatedToast: (name) => `${name} package selected and saved to your workspace.`,
+      plans: {
+        starter: {
+          name: 'Starter',
+          tagline: 'Everything you need to launch your first personal link page.',
+          features: [
+            '1 public @handle link page',
+            'Media & Business fast link studio',
+            'Instant QR code & mobile preview',
+            'vCard contact download button',
+            'Basic page view counter',
+          ],
+        },
+        pro: {
+          name: 'Pro Studio',
+          tagline: 'Built for active media creators, cafés, clinics, and business owners.',
+          features: [
+            'Up to 10 public pages & @handles',
+            'Full Digital Menu Builder with photos & prices',
+            'All Espresso, Dark & Editorial themes',
+            'Print-ready branded QR cards & JSON backups',
+            'Detailed click-by-link analytics & CTR',
+            'Verified badge eligibility & priority support',
+          ],
+        },
+        agency: {
+          name: 'Business & Agency',
+          tagline: 'For media networks, agencies, and multi-branch restaurants.',
+          features: [
+            'Unlimited public pages & digital menus',
+            'Multi-branch restaurant & café menu control',
+            'Custom domain & white-label footer',
+            'Team onboarding & KRD Group support',
+            'Invoice & corporate payment options',
+          ],
+        },
+      },
+    },
   },
 
   ku: {
@@ -730,12 +929,17 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
     footerTagline: 'Central Link (cLink) — سەکۆی گشتی بۆ دروستکردنی پەڕەی لینک، کارتی دیجیتاڵی و QR',
     nav: {
       builder: 'دروستکەر',
-      createGroup: 'دروستکردنی پەڕە',
-      manageGroup: 'بڵاوکردنەوە و هەژمار',
+      createGroup: 'دروستکردنی لینک و مینیو',
+      pageGroup: 'ڕێکخستنی پەڕە',
+      manageGroup: 'بڵاوکردنەوە و پاکێجەکان',
+      media: 'میدیاکاران',
+      business: 'خاوەن کارەکان',
+      menu: 'دروستکردنی مینیو',
       links: 'لینکەکان',
       profile: 'پرۆفایل',
       design: 'ڕووکار و ڕەنگ',
       pages: 'پەڕەکانم',
+      pricing: 'پاکێج و نرخەکان',
       account: 'هەژمار و پاسۆرد',
       templates: 'قاڵبەکان',
       directory: 'پەڕە گشتییەکان',
@@ -1096,6 +1300,110 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       close: 'داخستن',
       offlineMode: 'بێ ئینتەرنێت — داتای پاشەکەوتکراوی cLink پیشان دەدرێت.',
     },
+    quickBuilder: {
+      mediaTitle: 'دروستکەری لینکی میدیاکاران',
+      mediaSubtitle: 'تۆڕی کۆمەڵایەتی یان کەناڵەکەت هەڵبژێرە، لینکەکە دابنێ و بە یەک کرتە زیادی بکە.',
+      businessTitle: 'دروستکەری لینکی خاوەن کارەکان',
+      businessSubtitle: 'واتسئاپ، پەیوەندی، ناونیشانی سەر نەخشە، وێبسایت و کاتەکانی کارکردن بە چەند چرکەیەک زیاد بکە.',
+      quickAddHeading: 'زیادکردنی خێرای لینک',
+      titlePlaceholder: 'ناوی دوگمە (بۆ نموونە: کەناڵی یوتیوبی فەرمی)',
+      urlPlaceholder: 'لینکەکە لێرە دابنێ (https://...)',
+      addNow: 'زیادکردن',
+      oneClickPlatforms: 'هەڵبژاردنی پلاتفۆرم',
+      loadStarterPack: 'زیادکردنی لینکی ئامادە',
+      quickContactTitle: 'پەیوەندی ڕاستەوخۆ (سەرەوەی پەڕە)',
+      whatsappPlaceholder: 'ژمارەی واتسئاپ (+964...)',
+      phonePlaceholder: 'ژمارەی مۆبایل (+964...)',
+      mapPlaceholder: 'لینکی Google Maps',
+      extraBlocksLabel: 'کارتی تایبەت',
+    },
+    menuBuilder: {
+      title: 'بەشی دروستکردنی مینیوی دیجیتاڵی',
+      subtitle: 'مینیوی خواردنگە، کافێ و شیرینی بە هاوپۆل، نرخ، وێنە و لینکی داواکردن دروست بکە.',
+      addFormTitle: 'زیادکردنی بەرهەمی نوێ بۆ مینیو',
+      itemName: 'ناوی خواردن یان خواردنەوە',
+      itemNamePlaceholder: 'بۆ نموونە: ئیسپریسۆ لاتێی کارامێڵ',
+      price: 'نرخ',
+      pricePlaceholder: 'بۆ نموونە: 5,500',
+      category: 'بەش / هاوپۆل',
+      categoryPlaceholder: 'بۆ نموونە: قاوەی گەرم',
+      description: 'پێکهاتە یان تێبینی (دڵخواز)',
+      descriptionPlaceholder: 'ئیسپریسۆی دوو شۆت، شیری گەرم و کارامێڵ',
+      orderUrl: 'لینکی داواکردن یان واتسئاپ (دڵخواز)',
+      orderUrlPlaceholder: 'https://wa.me/964750...',
+      photo: 'وێنەی بەرهەم (دڵخواز)',
+      uploadPhoto: 'هەڵبژاردنی وێنە',
+      removePhoto: 'لابردن',
+      addItem: 'زیادکردن بۆ مینیو',
+      loadSampleMenu: 'مینیوی ئامادەی کافێ زیاد بکە',
+      allCategories: 'هەموو بەشەکان',
+      popularLabel: 'پەسەندکراو',
+      emptyTitle: 'مینیوەکەت هێشتا بەتاڵە',
+      emptySubtitle: 'یەکەم خواردن یان خواردنەوەکەت لە سەرەوە زیاد بکە، یان بە یەک کرتە نموونەی کافێ بهێنە.',
+      itemsCount: (n) => `${n} بەرهەم لە مینیودا`,
+      defaultCategories: ['قاوەی گەرم', 'خواردنەوەی سارد', 'خواردنی سەرەکی', 'شیرینی', 'ئۆفەرەکان'],
+    },
+    pricing: {
+      kicker: 'پاکێجەکانی Central Link',
+      title: 'پاکێج و نرخەکان',
+      subtitle: 'بە خۆڕایی دەست پێبکە و هەرکات بتەوێت هەژمارەکەت بەرز بکەرەوە بۆ پەڕەی زیاتر و مینیوی تەواو.',
+      monthly: 'مانگانە',
+      yearly: 'ساڵانە',
+      saveBadge: '٢٠٪ داشکاندن',
+      perMonth: '/ مانگێک',
+      billedYearly: 'بە شێوەی ساڵانە',
+      freeForever: 'بە خۆڕایی بۆ هەمیشە',
+      recommended: 'باشترین هەڵبژاردە',
+      activePlanLabel: 'پاکێجی چالاک',
+      choosePlan: 'هەڵبژاردنی پاکێج',
+      currentPlanBtn: 'پاکێجی ئێستات',
+      modalTitle: 'چالاککردنی پاکێج',
+      modalSubtitle: 'شێوازی پارەدانی گونجاو هەڵبژێرە بۆ چالاککردنی پاکێجی Central Link (cLink).',
+      paymentMethodLabel: 'شێوازی پارەدان',
+      contactPhoneLabel: 'ژمارەی واتسئاپ یان پەیوەندی',
+      contactPhonePlaceholder: '+964 750 000 0000',
+      noteLabel: 'تێبینی یان ناوی @handle (دڵخواز)',
+      notePlaceholder: 'ناوی براند یان ناونیشانەکەت',
+      confirmPlanBtn: 'پشتڕاستکردنەوە و چالاککردن',
+      cancelBtn: 'پاشگەزبوونەوە',
+      activatedToast: (name) => `پاکێجی ${name} بە سەرکەوتوویی هەڵبژێردرا و تۆمارکرا.`,
+      plans: {
+        starter: {
+          name: 'سەرەتایی (خۆڕایی)',
+          tagline: 'گونجاوە بۆ تاکە کەس و دروستکردنی یەکەم پەڕەی لینک.',
+          features: [
+            '١ پەڕەی فەرمی بە ناونیشانی @handle',
+            'دروستکەری خێرای لینکی میدیا و کار',
+            'کۆدی QR و پێشبینینی مۆبایل',
+            'دوگمەی پاشەکەوتکردنی ژمارە (vCard)',
+            'ئاماری سەرەتایی بینینی پەڕە',
+          ],
+        },
+        pro: {
+          name: 'پرۆ (Pro Studio)',
+          tagline: 'تایبەت بە میدیاکاران، کافێکان، کلینیک و خاوەن کارەکان.',
+          features: [
+            'تا ١٠ پەڕەی جیاواز و ناونیشانی @handle',
+            'بەشی تەواوی دروستکردنی مینیو بە وێنە و نرخ',
+            'هەموو ڕووکارە تایبەتەکانی ئیسپریسۆ و تاریک',
+            'کۆدی QRی ئامادە بۆ چاپ و باکئەپی JSON',
+            'ئاماری وردی کلیک لەسەر هەر لینکێک',
+            'داواکردنی نیشانەی پشتڕاستکراو و پشتگیری خێرا',
+          ],
+        },
+        agency: {
+          name: 'کۆمپانیا و ئەجێنسی',
+          tagline: 'بۆ تۆڕە میدیاییەکان، کۆمپانیاکان و زنجیرە خواردنگەکان.',
+          features: [
+            'ژمارەی بێسنوور لە پەڕە و مینیوی دیجیتاڵی',
+            'بەڕێوەبردنی چەند لقێکی کافێ و خواردنگە',
+            'دۆمەینی تایبەت و لابردنی ناوی خوارەوە',
+            'پشتگیری تایبەتی تیمی KRD Group',
+            'وەسڵی فەرمی و پارەدانی کۆمپانیاکان',
+          ],
+        },
+      },
+    },
   },
 
   ar: {
@@ -1104,12 +1412,17 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
     footerTagline: 'Central Link (cLink) — منصة عامة لإنشاء صفحات الروابط والبطاقات الرقمية ورموز QR',
     nav: {
       builder: 'الاستوديو',
-      createGroup: 'إنشاء الصفحة',
-      manageGroup: 'النشر والحساب',
+      createGroup: 'صنّاع الروابط والمنيو',
+      pageGroup: 'إعداد الصفحة',
+      manageGroup: 'النشر والباقات',
+      media: 'الإعلاميون والمحتوى',
+      business: 'أصحاب الأعمال',
+      menu: 'صانع المنيو الرقمي',
       links: 'الروابط',
       profile: 'الملف الشخصي',
       design: 'المظهر والألوان',
       pages: 'صفحاتي',
+      pricing: 'الباقات والأسعار',
       account: 'الحساب وكلمة المرور',
       templates: 'القوالب',
       directory: 'الدليل العام',
@@ -1469,6 +1782,110 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       manualHint: 'افتح قائمة المتصفح واختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".',
       close: 'إغلاق',
       offlineMode: 'وضع عدم الاتصال — يتم عرض بيانات cLink المحفوظة.',
+    },
+    quickBuilder: {
+      mediaTitle: 'استوديو روابط الإعلاميين وصناع المحتوى',
+      mediaSubtitle: 'اختر المنصة الاجتماعية أو الإعلامية، ألصق رابطك وأضفه بنقرة واحدة.',
+      businessTitle: 'استوديو روابط أصحاب الأعمال',
+      businessSubtitle: 'اربط واتساب والاتصال وخرائط Google والموقع وساعات العمل خلال ثوانٍ.',
+      quickAddHeading: 'إضافة رابط سريعة',
+      titlePlaceholder: 'عنوان الزر (مثال: قناة يوتيوب الرسمية)',
+      urlPlaceholder: 'ألصق الرابط هنا (https://...)',
+      addNow: 'إضافة الرابط',
+      oneClickPlatforms: 'اختر المنصة',
+      loadStarterPack: 'إضافة روابط جاهزة',
+      quickContactTitle: 'شريط التواصل السريع (أعلى الصفحة)',
+      whatsappPlaceholder: 'رقم واتساب (+964...)',
+      phonePlaceholder: 'رقم الهاتف (+964...)',
+      mapPlaceholder: 'رابط خرائط Google',
+      extraBlocksLabel: 'بطاقات خاصة',
+    },
+    menuBuilder: {
+      title: 'صانع المنيو الرقمي',
+      subtitle: 'أنشئ قائمة مطعم أو مقهى احترافية بالتصنيفات والأسعار والصور ورابط الطلب المباشر.',
+      addFormTitle: 'إضافة صنف جديد للمنيو',
+      itemName: 'اسم الصنف أو المشروب',
+      itemNamePlaceholder: 'مثال: إسبريسو لاتيه بالكراميل',
+      price: 'السعر',
+      pricePlaceholder: 'مثال: 5,500',
+      category: 'التصنيف',
+      categoryPlaceholder: 'مثال: قهوة ساخنة',
+      description: 'المكونات أو الوصف (اختياري)',
+      descriptionPlaceholder: 'دبل شوت إسبريسو مع حليب مبخر وكراميل',
+      orderUrl: 'رابط الطلب أو واتساب (اختياري)',
+      orderUrlPlaceholder: 'https://wa.me/964750...',
+      photo: 'صورة الصنف (اختياري)',
+      uploadPhoto: 'رفع صورة',
+      removePhoto: 'إزالة',
+      addItem: 'إضافة إلى المنيو',
+      loadSampleMenu: 'تحميل منيو مقهى جاهز',
+      allCategories: 'كل الأصناف',
+      popularLabel: 'مميز',
+      emptyTitle: 'قائمة المنيو فارغة حالياً',
+      emptySubtitle: 'أضف أول صنف أو مشروب من الأعلى، أو حمّل نموذج مقهى جاهز بنقرة واحدة.',
+      itemsCount: (n) => `${n} صنف في المنيو`,
+      defaultCategories: ['قهوة ساخنة', 'مشروبات باردة', 'أطباق رئيسية', 'حلويات', 'عروض خاصة'],
+    },
+    pricing: {
+      kicker: 'باقات Central Link',
+      title: 'باقات واضحة وأسعار مرنة',
+      subtitle: 'ابدأ مجاناً وقم بالترقية متى احتجت لصفحات متعددة أو منيو رقمي متكامل أو إدارة فرق.',
+      monthly: 'شهري',
+      yearly: 'سنوي',
+      saveBadge: 'وفّر 20%',
+      perMonth: '/ شهرياً',
+      billedYearly: 'يُدفع سنوياً',
+      freeForever: 'مجاني للأبد',
+      recommended: 'الأكثر اختياراً',
+      activePlanLabel: 'الباقة النشطة',
+      choosePlan: 'اختيار الباقة',
+      currentPlanBtn: 'باقتك الحالية',
+      modalTitle: 'تفعيل الباقة',
+      modalSubtitle: 'اختر وسيلة الدفع المفضلة لتفعيل باقة Central Link (cLink) الخاصة بك.',
+      paymentMethodLabel: 'وسيلة الدفع',
+      contactPhoneLabel: 'رقم واتساب أو الهاتف',
+      contactPhonePlaceholder: '+964 750 000 0000',
+      noteLabel: 'ملاحظة أو اسم @handle (اختياري)',
+      notePlaceholder: 'اسم المشروع أو المعرّف الخاص بك',
+      confirmPlanBtn: 'تأكيد وتفعيل الباقة',
+      cancelBtn: 'إلغاء',
+      activatedToast: (name) => `تم اختيار باقة ${name} وحفظها بنجاح.`,
+      plans: {
+        starter: {
+          name: 'المجانية (Starter)',
+          tagline: 'كل ما تحتاجه لإطلاق أول صفحة روابط شخصية.',
+          features: [
+            'صفحة روابط عامة واحدة بمعرّف @handle',
+            'استوديو الروابط السريع للإعلام والأعمال',
+            'رمز QR فوري ومعاينة مباشرة للهاتف',
+            'زر حفظ جهة الاتصال الرقمية (vCard)',
+            'عداد مشاهدات أساسي للصفحة',
+          ],
+        },
+        pro: {
+          name: 'الاحترافية (Pro Studio)',
+          tagline: 'مصممة للإعلاميين والمقاهي والعيادات وأصحاب المشاريع.',
+          features: [
+            'حتى 10 صفحات عامة ومعرّفات @handle',
+            'صانع المنيو الرقمي الكامل بالصور والأسعار',
+            'جميع ثيمات الإسبريسو والداكن والأكاديمي',
+            'بطاقات QR جاهزة للطباعة ونسخ JSON احتياطي',
+            'إحصاءات دقيقة للنقرات على كل رابط',
+            'أولوية التوثيق والدعم الفني السريع',
+          ],
+        },
+        agency: {
+          name: 'الأعمال والوكالات',
+          tagline: 'للشبكات الإعلامية والوكالات وسلاسل المطاعم.',
+          features: [
+            'عدد غير محدود من الصفحات والمنيو الرقمي',
+            'إدارة فروع متعددة للمطاعم والمقاهي',
+            'نطاق مخصص وإزالة شعار التذييل',
+            'دعم مخصص من فريق KRD Group',
+            'فواتير رسمية وخيارات دفع للشركات',
+          ],
+        },
+      },
     },
   },
 };

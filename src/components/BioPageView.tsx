@@ -417,6 +417,100 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
                   );
                 }
 
+                // Digital Menu Item Card (type: 'link', platform: 'menu', with price/category)
+                if (
+                  block.type === 'link' &&
+                  block.platform === 'menu' &&
+                  (block.metaLeft || block.metaRight)
+                ) {
+                  const thumbBroken = brokenThumbs[block.id];
+                  const hasOrderUrl = Boolean(block.url && block.url.trim() && block.url.trim() !== 'https://');
+                  const menuContent = (
+                    <div className="flex items-start gap-3">
+                      {block.thumbnailUrl && !thumbBroken && (
+                        <div className="w-16 h-16 rounded-lg overflow-hidden shrink-0 border border-black/10 bg-black/5">
+                          <img
+                            src={block.thumbnailUrl}
+                            alt={block.title}
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setBrokenThumbs((prev) => ({
+                                ...prev,
+                                [block.id]: true,
+                              }))
+                            }
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1 text-start">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            {block.metaRight && (
+                              <p className={`text-[11px] font-medium ${theme.textMuted}`}>
+                                {block.metaRight}
+                                {block.highlight && (
+                                  <>
+                                    <span className="mx-1" aria-hidden="true">·</span>
+                                    <span className={`font-semibold ${theme.accentText}`}>
+                                      {t.menuBuilder.popularLabel}
+                                    </span>
+                                  </>
+                                )}
+                              </p>
+                            )}
+                            <h3 className="text-sm font-bold leading-snug">
+                              {block.title || t.blocks.untitled}
+                            </h3>
+                          </div>
+                          {block.metaLeft && (
+                            <span
+                              dir="ltr"
+                              className={`text-xs font-bold font-mono-num whitespace-nowrap shrink-0 ${theme.accentText}`}
+                            >
+                              {block.metaLeft}
+                            </span>
+                          )}
+                        </div>
+                        {block.subtitle && (
+                          <p className={`mt-1 text-xs leading-relaxed ${theme.textSecondary}`}>
+                            {block.subtitle}
+                          </p>
+                        )}
+                      </div>
+                      {hasOrderUrl && (
+                        <ArrowIcon
+                          className={`w-4 h-4 shrink-0 mt-1 opacity-70 ${theme.textMuted}`}
+                        />
+                      )}
+                    </div>
+                  );
+
+                  if (hasOrderUrl) {
+                    return (
+                      <a
+                        key={block.id}
+                        href={normalizeUrl(block.url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => handleLinkInteraction(e, block)}
+                        className={`block p-3.5 border transition-opacity hover:opacity-90 ${cardRadiusClass} ${theme.cardBg} ${theme.cardBorder}`}
+                      >
+                        {menuContent}
+                      </a>
+                    );
+                  }
+
+                  return (
+                    <div
+                      key={block.id}
+                      className={`p-3.5 border ${cardRadiusClass} ${theme.cardBg} ${theme.cardBorder}`}
+                    >
+                      {menuContent}
+                    </div>
+                  );
+                }
+
                 // Standard Link Button
                 return (
                   <a

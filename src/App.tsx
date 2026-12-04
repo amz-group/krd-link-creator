@@ -10,15 +10,16 @@ import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
+  Briefcase,
   Check,
   Cloud,
   CloudUpload,
   Copy,
+  CreditCard,
   Eye,
   Globe,
   Layers,
   LayoutTemplate,
-  Link2,
   LogIn,
   LogOut,
   Menu,
@@ -26,7 +27,9 @@ import {
   QrCode,
   Shield,
   Smartphone,
+  Tv,
   User,
+  UtensilsCrossed,
   X,
 } from 'lucide-react';
 import { auth } from './firebase';
@@ -64,8 +67,10 @@ import {
 import { BioPageView } from './components/BioPageView';
 import { ProfileEditor } from './components/ProfileEditor';
 import { BlocksEditor } from './components/BlocksEditor';
+import { MenuBuilder } from './components/MenuBuilder';
 import { DesignEditor } from './components/DesignEditor';
 import { PagesManager } from './components/PagesManager';
+import { PricingView, PlanTierId } from './components/PricingView';
 import { TemplatesGallery } from './components/TemplatesGallery';
 import { PublicDirectoryView } from './components/PublicDirectoryView';
 import { ShareQrStudio } from './components/ShareQrStudio';
@@ -81,11 +86,14 @@ import {
 const STORAGE_LANG_KEY = 'kurdlink_lang_v1';
 const STORAGE_DRAFTS_KEY = 'kurdlink_local_drafts_v3';
 const STORAGE_ANALYTICS_KEY = 'kurdlink_analytics_v1';
+const STORAGE_PLAN_KEY = 'clink_active_plan_v1';
 
 const LANG_ORDER: AppLang[] = ['en', 'ku', 'ar'];
 
 const BUILDER_SECTIONS: ReadonlySet<WorkspaceSection> = new Set([
-  'links',
+  'media',
+  'business',
+  'menu',
   'profile',
   'design',
   'pages',
@@ -204,7 +212,18 @@ export default function App() {
 
   const [analyticsMap, setAnalyticsMap] =
     useState<Record<string, ProfileAnalytics>>(loadAnalyticsMap);
-  const [section, setSection] = useState<WorkspaceSection>('links');
+  const [section, setSection] = useState<WorkspaceSection>('media');
+  const [activePlan, setActivePlan] = useState<PlanTierId>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_PLAN_KEY);
+      if (saved === 'starter' || saved === 'pro' || saved === 'agency') {
+        return saved;
+      }
+    } catch {
+      // Ignore
+    }
+    return 'starter';
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [standalonePreview, setStandalonePreview] = useState(false);
   const [mobileShowPreview, setMobileShowPreview] = useState(false);
@@ -572,7 +591,11 @@ export default function App() {
         updatedAt: new Date().toISOString(),
       });
     }
-    navigateSection('links');
+    navigateSection(
+      template.profile.category === 'business' || template.profile.category === 'agency'
+        ? 'business'
+        : 'media'
+    );
     showToast(t.toasts.templateApplied(template.templateTitle));
   };
 
@@ -680,7 +703,7 @@ export default function App() {
   const handleImportProfile = (imported: BioProfile) => {
     setLocalDrafts((prev) => [imported, ...prev]);
     setActivePageId(imported.id);
-    navigateSection('links');
+    navigateSection(imported.category === 'business' ? 'business' : 'media');
   };
 
   const handleCopyQuickLink = () => {
@@ -694,14 +717,20 @@ export default function App() {
 
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
 
-  const createGroupItems: SidebarNavItem[] = [
-    { id: 'links', label: t.nav.links, icon: Link2 },
+  const builderGroupItems: SidebarNavItem[] = [
+    { id: 'media', label: t.nav.media, icon: Tv },
+    { id: 'business', label: t.nav.business, icon: Briefcase },
+    { id: 'menu', label: t.nav.menu, icon: UtensilsCrossed },
+  ];
+
+  const pageGroupItems: SidebarNavItem[] = [
     { id: 'profile', label: t.nav.profile, icon: User },
     { id: 'design', label: t.nav.design, icon: Palette },
     { id: 'pages', label: t.nav.pages, icon: Layers, count: allPages.length },
   ];
 
   const manageGroupItems: SidebarNavItem[] = [
+    { id: 'pricing', label: t.nav.pricing, icon: CreditCard },
     { id: 'templates', label: t.nav.templates, icon: LayoutTemplate },
     { id: 'share', label: t.nav.share, icon: QrCode },
     { id: 'directory', label: t.nav.directory, icon: Globe },
@@ -710,10 +739,13 @@ export default function App() {
   ];
 
   const sectionLabelMap: Record<WorkspaceSection, string> = {
-    links: t.nav.links,
+    media: t.nav.media,
+    business: t.nav.business,
+    menu: t.nav.menu,
     profile: t.nav.profile,
     design: t.nav.design,
     pages: t.nav.pages,
+    pricing: t.nav.pricing,
     templates: t.nav.templates,
     share: t.nav.share,
     directory: t.nav.directory,
@@ -721,13 +753,80 @@ export default function App() {
     account: t.nav.account,
   };
 
+  const handleSelectPlan = (planId: PlanTierId, planName: string) => {
+    setActivePlan(planId);
+    try {
+      localStorage.setItem(STORAGE_PLAN_KEY, planId);
+    } catch {
+      // Ignore
+    }
+    showToast(t.pricing.activatedToast(planName));
+  };
+
+  const renderSidebarGroup = (
+    groupTitle: string,
+    items: SidebarNavItem[],
+    layoutPrefix: string
+  ) => (
+    <div>
+      <p className="px-3 mb-2 text-[11px] font-semibold tracking-wide text-[#9A826E]">
+        {groupTitle}
+      </p>
+      <div className="space-y-1">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = section === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => navigateSection(item.id)}
+              className={`relative w-full flex items-center justify-between gap-2.5 px-3 py-2 text-[13px] rounded-xl transition-colors cursor-pointer ${
+                active
+                  ? 'text-[#F6EFE6] font-semibold'
+                  : 'text-[#C6B19E] hover:text-[#F6EFE6] hover:bg-[#2A1D16]'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId={`${layoutPrefix}-active-bg`}
+                  transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                  className="absolute inset-0 rounded-xl bg-[#34241B] border border-[#4D372B]"
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-2.5 min-w-0">
+                <Icon
+                  className={`w-4 h-4 shrink-0 transition-colors ${
+                    active ? 'text-[#D4A373]' : 'text-[#9A826E]'
+                  }`}
+                />
+                <span className="truncate whitespace-nowrap">{item.label}</span>
+              </span>
+              {typeof item.count === 'number' && (
+                <span
+                  className={`relative z-10 text-[11px] font-mono-num px-1.5 py-0.5 rounded-md ${
+                    active
+                      ? 'bg-[#4A3427] text-[#F6EFE6]'
+                      : 'bg-[#281C15] text-[#A9927E]'
+                  }`}
+                >
+                  {item.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   const renderSidebarBody = (layoutPrefix: string, isMobileDrawer: boolean) => (
     <div dir={dir} className="flex flex-col h-full">
       {/* Brand Header with Official Central Link (cLink) Logo */}
       <div className="h-[72px] px-4 border-b border-[#33241C] flex items-center justify-between gap-2 shrink-0">
         <button
           type="button"
-          onClick={() => navigateSection('links')}
+          onClick={() => navigateSection('media')}
           className="flex items-center gap-3 min-w-0 text-start cursor-pointer group"
         >
           <img
@@ -763,100 +862,11 @@ export default function App() {
       {/* Navigation Groups */}
       <nav
         aria-label="Workspace sections"
-        className="flex-1 overflow-y-auto espresso-scroll px-3 py-5 space-y-6"
+        className="flex-1 overflow-y-auto espresso-scroll px-3 py-4 space-y-5"
       >
-        {/* Group 1: Page Studio */}
-        <div>
-          <p className="px-3 mb-2 text-[11px] font-semibold tracking-wide text-[#9A826E]">
-            {t.nav.createGroup}
-          </p>
-          <div className="space-y-1">
-            {createGroupItems.map((item) => {
-              const Icon = item.icon;
-              const active = section === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => navigateSection(item.id)}
-                  className={`relative w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-[13px] rounded-xl transition-colors cursor-pointer ${
-                    active
-                      ? 'text-[#F6EFE6] font-semibold'
-                      : 'text-[#C6B19E] hover:text-[#F6EFE6] hover:bg-[#2A1D16]'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId={`${layoutPrefix}-active-bg`}
-                      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                      className="absolute inset-0 rounded-xl bg-[#34241B] border border-[#4D372B]"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-2.5 min-w-0">
-                    <Icon
-                      className={`w-4 h-4 shrink-0 transition-colors ${
-                        active ? 'text-[#D4A373]' : 'text-[#9A826E]'
-                      }`}
-                    />
-                    <span className="truncate whitespace-nowrap">{item.label}</span>
-                  </span>
-                  {typeof item.count === 'number' && (
-                    <span
-                      className={`relative z-10 text-[11px] font-mono-num px-1.5 py-0.5 rounded-md ${
-                        active
-                          ? 'bg-[#4A3427] text-[#F6EFE6]'
-                          : 'bg-[#281C15] text-[#A9927E]'
-                      }`}
-                    >
-                      {item.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Group 2: Publish & Account */}
-        <div>
-          <p className="px-3 mb-2 text-[11px] font-semibold tracking-wide text-[#9A826E]">
-            {t.nav.manageGroup}
-          </p>
-          <div className="space-y-1">
-            {manageGroupItems.map((item) => {
-              const Icon = item.icon;
-              const active = section === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => navigateSection(item.id)}
-                  className={`relative w-full flex items-center justify-between gap-2.5 px-3 py-2.5 text-[13px] rounded-xl transition-colors cursor-pointer ${
-                    active
-                      ? 'text-[#F6EFE6] font-semibold'
-                      : 'text-[#C6B19E] hover:text-[#F6EFE6] hover:bg-[#2A1D16]'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId={`${layoutPrefix}-active-bg`}
-                      transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                      className="absolute inset-0 rounded-xl bg-[#34241B] border border-[#4D372B]"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-2.5 min-w-0">
-                    <Icon
-                      className={`w-4 h-4 shrink-0 transition-colors ${
-                        active ? 'text-[#D4A373]' : 'text-[#9A826E]'
-                      }`}
-                    />
-                    <span className="truncate whitespace-nowrap">{item.label}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        {renderSidebarGroup(t.nav.createGroup, builderGroupItems, layoutPrefix)}
+        {renderSidebarGroup(t.nav.pageGroup, pageGroupItems, layoutPrefix)}
+        {renderSidebarGroup(t.nav.manageGroup, manageGroupItems, layoutPrefix)}
       </nav>
 
       {/* Bottom Pinned Footer: PWA Install, Trilingual Switcher & Account */}
@@ -1304,8 +1314,17 @@ export default function App() {
                         mobileShowPreview ? 'hidden xl:block' : 'block'
                       }`}
                     >
-                      {section === 'links' && (
+                      {(section === 'media' || section === 'business') && (
                         <BlocksEditor
+                          profile={activeProfile}
+                          studioMode={section}
+                          lang={lang}
+                          t={t}
+                          onChange={updateActiveProfile}
+                        />
+                      )}
+                      {section === 'menu' && (
+                        <MenuBuilder
                           profile={activeProfile}
                           lang={lang}
                           t={t}
@@ -1425,6 +1444,17 @@ export default function App() {
                   transition={{ duration: 0.18, ease: EASE_SMOOTH }}
                   className="max-w-[1120px]"
                 >
+                  {section === 'pricing' && (
+                    <PricingView
+                      activePlan={activePlan}
+                      activeHandle={activeProfile.handle}
+                      userEmail={currentUser?.email}
+                      dir={dir}
+                      t={t}
+                      onSelectPlan={handleSelectPlan}
+                    />
+                  )}
+
                   {section === 'templates' && (
                     <TemplatesGallery
                       lang={lang}
@@ -1438,7 +1468,7 @@ export default function App() {
                       lang={lang}
                       t={t}
                       onOpenPublicHandle={openPublicHandleView}
-                      onStartCreating={() => navigateSection('links')}
+                      onStartCreating={() => navigateSection('media')}
                     />
                   )}
 

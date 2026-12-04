@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
@@ -12,7 +12,11 @@ import {
   Heading,
   Image as ImageIcon,
   Link2,
+  MapPin,
+  MessageCircle,
+  Phone,
   Plus,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { BioBlock, BioProfile, BlockType, PlatformId } from '../types/bio';
@@ -22,14 +26,17 @@ import { compressImageFile } from '../services/bioService';
 import { PlatformIcon } from './PlatformIcon';
 import { AppLang, Translations } from '../i18n/translations';
 
+export type LinkStudioMode = 'media' | 'business';
+
 interface BlocksEditorProps {
   profile: BioProfile;
+  studioMode: LinkStudioMode;
   lang: AppLang;
   t: Translations;
   onChange: (updated: BioProfile) => void;
 }
 
-const PLATFORM_IDS: PlatformId[] = [
+const ALL_PLATFORMS: PlatformId[] = [
   'website',
   'instagram',
   'facebook',
@@ -48,25 +55,123 @@ const PLATFORM_IDS: PlatformId[] = [
   'email',
 ];
 
+const MEDIA_PLATFORMS: PlatformId[] = [
+  'youtube',
+  'instagram',
+  'tiktok',
+  'snapchat',
+  'x',
+  'telegram',
+  'podcast',
+  'press',
+];
+
+const BUSINESS_PLATFORMS: PlatformId[] = [
+  'whatsapp',
+  'phone',
+  'maps',
+  'website',
+  'instagram',
+  'facebook',
+  'email',
+  'linkedin',
+];
+
+function isMenuItemBlock(block: BioBlock): boolean {
+  return (
+    block.type === 'link' &&
+    block.platform === 'menu' &&
+    Boolean(block.metaLeft || block.metaRight)
+  );
+}
+
+function buildSmartUrl(platform: PlatformId, raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    if (platform === 'whatsapp') return 'https://wa.me/9647500000000';
+    if (platform === 'phone') return 'tel:+9647500000000';
+    if (platform === 'email') return 'mailto:hello@example.com';
+    return 'https://';
+  }
+  if (platform === 'phone' && !trimmed.startsWith('tel:')) {
+    return `tel:${trimmed.replace(/\s+/g, '')}`;
+  }
+  if (platform === 'email' && !trimmed.startsWith('mailto:') && trimmed.includes('@')) {
+    return `mailto:${trimmed}`;
+  }
+  if (platform === 'whatsapp' && !trimmed.startsWith('http')) {
+    const digits = trimmed.replace(/[^0-9]/g, '');
+    if (digits) return `https://wa.me/${digits}`;
+  }
+  return trimmed;
+}
+
 export const BlocksEditor: React.FC<BlocksEditorProps> = ({
   profile,
+  studioMode,
   lang,
   t,
   onChange,
 }) => {
-  const [expandedId, setExpandedId] = useState<string | null>(
-    profile.blocks[0]?.id || null
-  );
+  const platformChips =
+    studioMode === 'media' ? MEDIA_PLATFORMS : BUSINESS_PLATFORMS;
 
-  const commitBlocks = (blocks: BioBlock[]) => {
+  const [quickPlatform, setQuickPlatform] = useState<PlatformId>(
+    platformChips[0]
+  );
+  const [quickTitle, setQuickTitle] = useState('');
+  const [quickUrl, setQuickUrl] = useState('');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setQuickPlatform(studioMode === 'media' ? 'youtube' : 'whatsapp');
+    setQuickTitle('');
+    setQuickUrl('');
+  }, [studioMode]);
+
+  const linkBlocks = profile.blocks.filter((b) => !isMenuItemBlock(b));
+  const menuBlocks = profile.blocks.filter((b) => isMenuItemBlock(b));
+
+  const commitLinks = (nextLinks: BioBlock[], extraProfilePatch?: Partial<BioProfile>) => {
     onChange({
       ...profile,
-      blocks,
+      ...(extraProfilePatch || {}),
+      blocks: [...nextLinks, ...menuBlocks],
       updatedAt: new Date().toISOString(),
     });
   };
 
-  const addBlock = (type: BlockType) => {
+  const handleQuickAddSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const detected = detectPlatformFromUrl(quickUrl);
+    const chosenPlatform = detected || quickPlatform;
+    const title = quickTitle.trim() || t.platforms[chosenPlatform];
+    const url = buildSmartUrl(chosenPlatform, quickUrl);
+
+    const id = `blk-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+    const newBlock: BioBlock = {
+      id,
+      type: 'link',
+      title,
+      subtitle: '',
+      url,
+      platform: chosenPlatform,
+      active: true,
+    };
+
+    const nextCategory =
+      studioMode === 'media' && profile.category === 'business'
+        ? 'media'
+        : studioMode === 'business' && profile.category === 'media'
+          ? 'business'
+          : profile.category;
+
+    commitLinks([newBlock, ...linkBlocks], { category: nextCategory });
+    setQuickTitle('');
+    setQuickUrl('');
+  };
+
+  const addSpecialBlock = (type: BlockType) => {
     const id = `blk-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
     let newBlock: BioBlock;
 
@@ -75,25 +180,37 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
         id,
         type: 'featured',
         kicker:
-          lang === 'ku'
-            ? 'تازەترین بڵاوکراوە'
-            : lang === 'ar'
-              ? 'أحدث منشور'
-              : 'Featured Publication',
+          studioMode === 'media'
+            ? lang === 'ku'
+              ? 'نوێترین بڵاوکراوە / بەرنامە'
+              : lang === 'ar'
+                ? 'أحدث حلقة / تقرير'
+                : 'Latest Episode / Report'
+            : lang === 'ku'
+              ? 'ئۆفەری تایبەت'
+              : lang === 'ar'
+                ? 'عرض خاص'
+                : 'Featured Offer',
         title:
-          lang === 'ku'
-            ? 'ناونیشانی ڕاپۆرت، توێژینەوە یان ڤیدیۆی تایبەت'
-            : lang === 'ar'
-              ? 'عنوان التقرير أو الدراسة أو الفيديو المميز'
-              : 'Featured Paper, Report, or Video Title',
+          studioMode === 'media'
+            ? lang === 'ku'
+              ? 'ناونیشانی ڤیدیۆ، ڕاپۆرت یان پۆدکاست'
+              : lang === 'ar'
+                ? 'عنوان الفيديو أو التقرير أو البودكاست'
+                : 'Featured Video, Report, or Podcast'
+            : lang === 'ku'
+              ? 'خزمەتگوزاری سەرەکی یان کەتەلۆگ'
+              : lang === 'ar'
+                ? 'الخدمة الرئيسية أو الكتالوج'
+                : 'Featured Service or Product Catalog',
         subtitle:
           lang === 'ku'
-            ? 'کلیک بکە بۆ بینینی دەق یان ڤیدیۆی تەواو'
+            ? 'کلیک بکە بۆ بینینی وردەکاری زیاتر'
             : lang === 'ar'
-              ? 'اضغط للمشاهدة أو القراءة الكاملة'
-              : 'Click to view full manuscript or video',
-        url: 'https://youtube.com',
-        platform: 'youtube',
+              ? 'اضغط لعرض التفاصيل الكاملة'
+              : 'Tap to view full details',
+        url: studioMode === 'media' ? 'https://youtube.com' : 'https://',
+        platform: studioMode === 'media' ? 'youtube' : 'website',
         thumbnailUrl: ASSET_PATHS.thumbFeaturedReport,
         active: true,
         highlight: true,
@@ -108,19 +225,19 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
             ? 'شەقامی سەرەکی، نهۆمی دووەم'
             : lang === 'ar'
               ? 'الشارع الرئيسي، الطابق الثاني'
-              : 'Main Campus or Office Building, Floor 2',
+              : 'Main Street, Floor 2',
         metaLeft:
           lang === 'ku'
-            ? 'شەممە – پێنجشەممە ٠٩:٠٠ – ١٨:٠٠'
+            ? 'شەممە – پێنجشەممە ٠٩:٠٠ – ٢١:٠٠'
             : lang === 'ar'
-              ? 'السبت – الخميس ٠٩:٠٠ – ١٨:٠٠'
-              : 'Mon – Thu · 09:00 – 17:00',
+              ? 'السبت – الخميس ٠٩:٠٠ – ٢١:٠٠'
+              : 'Sat – Thu · 09:00 – 21:00',
         metaRight: profile.location || 'Erbil',
         url: 'https://maps.google.com',
         platform: 'maps',
         active: true,
       };
-    } else if (type === 'heading') {
+    } else {
       newBlock = {
         id,
         type: 'heading',
@@ -129,25 +246,160 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
         platform: 'website',
         active: true,
       };
-    } else {
-      newBlock = {
-        id,
-        type: 'link',
-        title: t.blocks.defaultNewLink,
-        subtitle: '',
-        url: 'https://',
-        platform: 'website',
-        active: true,
-      };
     }
 
-    commitBlocks([newBlock, ...profile.blocks]);
+    commitLinks([newBlock, ...linkBlocks]);
     setExpandedId(id);
   };
 
+  const loadStarterPack = () => {
+    const now = Date.now();
+    const starters: BioBlock[] =
+      studioMode === 'media'
+        ? [
+            {
+              id: `blk-${now}-1`,
+              type: 'link',
+              title:
+                lang === 'ku'
+                  ? 'کەناڵی یوتیوبی فەرمی'
+                  : lang === 'ar'
+                    ? 'قناة يوتيوب الرسمية'
+                    : 'Official YouTube Channel',
+              subtitle:
+                lang === 'ku'
+                  ? 'بەرنامە و ڕاپۆرتە نوێیەکان'
+                  : lang === 'ar'
+                    ? 'أحدث الحلقات والتقارير'
+                    : 'Latest episodes & reports',
+              url: 'https://youtube.com',
+              platform: 'youtube',
+              active: true,
+              highlight: true,
+            },
+            {
+              id: `blk-${now}-2`,
+              type: 'link',
+              title: 'Instagram',
+              subtitle:
+                lang === 'ku'
+                  ? 'ستۆری و چالاکی ڕۆژانە'
+                  : lang === 'ar'
+                    ? 'اليوميات والتغطيات المباشرة'
+                    : 'Daily stories & behind the scenes',
+              url: 'https://instagram.com',
+              platform: 'instagram',
+              active: true,
+            },
+            {
+              id: `blk-${now}-3`,
+              type: 'link',
+              title: 'TikTok',
+              subtitle:
+                lang === 'ku'
+                  ? 'ڤیدیۆ کورتەکان'
+                  : lang === 'ar'
+                    ? 'مقاطع قصيرة'
+                    : 'Short-form videos',
+              url: 'https://tiktok.com',
+              platform: 'tiktok',
+              active: true,
+            },
+            {
+              id: `blk-${now}-4`,
+              type: 'link',
+              title:
+                lang === 'ku'
+                  ? 'کەناڵی تێلیگرام'
+                  : lang === 'ar'
+                    ? 'قناة تيليجرام'
+                    : 'Telegram Channel',
+              subtitle:
+                lang === 'ku'
+                  ? 'هەواڵ و بڵاوکراوەی خێرا'
+                  : lang === 'ar'
+                    ? 'تحديثات فورية'
+                    : 'Instant updates',
+              url: 'https://t.me',
+              platform: 'telegram',
+              active: true,
+            },
+          ]
+        : [
+            {
+              id: `blk-${now}-1`,
+              type: 'link',
+              title:
+                lang === 'ku'
+                  ? 'داواکردن و حجزکردن لە واتسئاپ'
+                  : lang === 'ar'
+                    ? 'الحجز والطلب عبر واتساب'
+                    : 'Order & Book on WhatsApp',
+              subtitle:
+                lang === 'ku'
+                  ? 'وەڵامدانەوەی خێرا'
+                  : lang === 'ar'
+                    ? 'رد مباشر وسريع'
+                    : 'Fast direct response',
+              url: 'https://wa.me/9647500000000',
+              platform: 'whatsapp',
+              active: true,
+              highlight: true,
+            },
+            {
+              id: `blk-${now}-2`,
+              type: 'link',
+              title:
+                lang === 'ku'
+                  ? 'ناونیشان لەسەر Google Maps'
+                  : lang === 'ar'
+                    ? 'الموقع على خرائط Google'
+                    : 'Find Us on Google Maps',
+              subtitle: profile.location || 'Erbil',
+              url: 'https://maps.google.com',
+              platform: 'maps',
+              active: true,
+            },
+            {
+              id: `blk-${now}-3`,
+              type: 'link',
+              title:
+                lang === 'ku'
+                  ? 'پەڕەی ئینستاگرامی فەرمی'
+                  : lang === 'ar'
+                    ? 'حساب إنستغرام الرسمي'
+                    : 'Official Instagram',
+              subtitle: '',
+              url: 'https://instagram.com',
+              platform: 'instagram',
+              active: true,
+            },
+            {
+              id: `blk-${now}-4`,
+              type: 'business_info',
+              title: t.blocks.addHours,
+              subtitle:
+                lang === 'ku'
+                  ? 'هەموو ڕۆژێک کراوەیە'
+                  : lang === 'ar'
+                    ? 'مفتوح يومياً'
+                    : 'Open daily',
+              metaLeft: '09:00 – 22:00',
+              metaRight: profile.location || 'Erbil',
+              url: 'https://maps.google.com',
+              platform: 'maps',
+              active: true,
+            },
+          ];
+
+    commitLinks([...starters, ...linkBlocks], {
+      category: studioMode === 'media' ? 'media' : 'business',
+    });
+  };
+
   const updateBlock = (id: string, patch: Partial<BioBlock>) => {
-    commitBlocks(
-      profile.blocks.map((b) => (b.id === id ? { ...b, ...patch } : b))
+    commitLinks(
+      linkBlocks.map((b) => (b.id === id ? { ...b, ...patch } : b))
     );
   };
 
@@ -161,11 +413,11 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
 
   const moveBlock = (index: number, direction: -1 | 1) => {
     const target = index + direction;
-    if (target < 0 || target >= profile.blocks.length) return;
-    const next = [...profile.blocks];
+    if (target < 0 || target >= linkBlocks.length) return;
+    const next = [...linkBlocks];
     const [item] = next.splice(index, 1);
     next.splice(target, 0, item);
-    commitBlocks(next);
+    commitLinks(next);
   };
 
   const duplicateBlock = (block: BioBlock, index: number) => {
@@ -174,14 +426,14 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
       id: `blk-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       title: `${block.title} (${t.studio.copy})`,
     };
-    const next = [...profile.blocks];
+    const next = [...linkBlocks];
     next.splice(index + 1, 0, copy);
-    commitBlocks(next);
+    commitLinks(next);
     setExpandedId(copy.id);
   };
 
   const deleteBlock = (id: string) => {
-    commitBlocks(profile.blocks.filter((b) => b.id !== id));
+    commitLinks(linkBlocks.filter((b) => b.id !== id));
     if (expandedId === id) setExpandedId(null);
   };
 
@@ -200,73 +452,209 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
     e.target.value = '';
   };
 
+  const updateQuickContact = (
+    key: 'phone' | 'whatsapp' | 'mapUrl',
+    value: string
+  ) => {
+    onChange({
+      ...profile,
+      quickContact: {
+        ...profile.quickContact,
+        [key]: value,
+      },
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
   const fieldInput =
     'w-full px-3.5 py-2.5 text-sm bg-white border border-[#DCCEC0] rounded-lg text-[#231914] placeholder:text-[#A48E7B] focus:outline-none focus:border-[#5C3A28] focus:ring-2 focus:ring-[#5C3A28]/14 transition-colors';
 
   return (
     <div className="space-y-6">
-      {/* Header & Quick Add Row */}
-      <div className="pb-5 border-b border-[#E5D8CA]">
-        <h2 className="font-editorial text-2xl font-bold text-[#231914]">
-          {t.blocks.title}
-        </h2>
-        <p className="text-xs text-[#6E5849] mt-1 mb-5 leading-relaxed">
-          {t.blocks.subtitle}
-        </p>
+      {/* Studio Header */}
+      <div className="pb-5 border-b border-[#E5D8CA] flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="font-editorial text-2xl font-bold text-[#231914]">
+            {studioMode === 'media'
+              ? t.quickBuilder.mediaTitle
+              : t.quickBuilder.businessTitle}
+          </h2>
+          <p className="text-xs text-[#6E5849] mt-1 leading-relaxed">
+            {studioMode === 'media'
+              ? t.quickBuilder.mediaSubtitle
+              : t.quickBuilder.businessSubtitle}
+          </p>
+        </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <motion.button
+          whileTap={{ scale: 0.98 }}
+          type="button"
+          onClick={loadStarterPack}
+          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#4A2E20] bg-[#F5ECE2] hover:bg-[#EBDDCE] border border-[#DFCBB6] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <Sparkles className="w-3.5 h-3.5 text-[#8A5630]" />
+          <span>{t.quickBuilder.loadStarterPack}</span>
+        </motion.button>
+      </div>
+
+      {/* Super-Fast 1-Step Quick Add Panel */}
+      <form
+        onSubmit={handleQuickAddSubmit}
+        className="p-4 sm:p-5 rounded-xl bg-[#FAF4EC] border border-[#E5D8CA] space-y-3.5"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[#4A2E20]">
+            {t.quickBuilder.oneClickPlatforms}
+          </span>
+          <span className="text-[11px] text-[#8C7362]">
+            {t.platforms[quickPlatform]}
+          </span>
+        </div>
+
+        {/* 1-Click Platform Picker Chips */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {platformChips.map((pid) => {
+            const selected = quickPlatform === pid;
+            return (
+              <button
+                key={pid}
+                type="button"
+                onClick={() => {
+                  setQuickPlatform(pid);
+                  if (!quickTitle.trim()) {
+                    setQuickTitle(t.platforms[pid]);
+                  }
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
+                  selected
+                    ? 'bg-[#4A2E20] text-[#FFFDF9] border-[#4A2E20]'
+                    : 'bg-white text-[#4A382E] border-[#DFD1C3] hover:bg-[#F3E8DC]'
+                }`}
+              >
+                <PlatformIcon platform={pid} className="w-3.5 h-3.5" />
+                <span>{t.platforms[pid]}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 1-Row Fast Input + Submit */}
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.2fr_auto] gap-2.5 pt-1">
+          <input
+            type="text"
+            value={quickTitle}
+            onChange={(e) => setQuickTitle(e.target.value)}
+            placeholder={t.quickBuilder.titlePlaceholder}
+            className={fieldInput}
+          />
+          <input
+            type="text"
+            dir="ltr"
+            value={quickUrl}
+            onChange={(e) => {
+              const val = e.target.value;
+              setQuickUrl(val);
+              const detected = detectPlatformFromUrl(val);
+              if (detected) setQuickPlatform(detected);
+            }}
+            placeholder={t.quickBuilder.urlPlaceholder}
+            className={`${fieldInput} font-latin text-left`}
+          />
           <motion.button
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.98 }}
-            type="button"
-            onClick={() => addBlock('link')}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] rounded-lg hover:bg-[#382217] transition-colors cursor-pointer whitespace-nowrap"
+            type="submit"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] hover:bg-[#382217] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>{t.blocks.addLink}</span>
+            <Plus className="w-4 h-4" />
+            <span>{t.quickBuilder.addNow}</span>
           </motion.button>
+        </div>
 
-          <motion.button
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.98 }}
+        {/* Compact Special Cards Bar */}
+        <div className="pt-2 border-t border-[#E8DBCD] flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-medium text-[#8C7362]">
+            {t.quickBuilder.extraBlocksLabel}:
+          </span>
+          <button
             type="button"
-            onClick={() => addBlock('featured')}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-[#231914] bg-[#FFFDF9] border border-[#DCCEC0] rounded-lg hover:bg-[#F5ECE2] transition-colors cursor-pointer whitespace-nowrap"
+            onClick={() => addSpecialBlock('featured')}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#3E2A20] bg-white border border-[#DCCEC0] rounded-md hover:bg-[#F3E8DC] transition-colors cursor-pointer whitespace-nowrap"
           >
             <ImageIcon className="w-3.5 h-3.5 text-[#7C4D32]" />
             <span>{t.blocks.addFeatured}</span>
-          </motion.button>
-
-          <motion.button
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.98 }}
+          </button>
+          {studioMode === 'business' && (
+            <button
+              type="button"
+              onClick={() => addSpecialBlock('business_info')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#3E2A20] bg-white border border-[#DCCEC0] rounded-md hover:bg-[#F3E8DC] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Clock className="w-3.5 h-3.5 text-[#7C4D32]" />
+              <span>{t.blocks.addHours}</span>
+            </button>
+          )}
+          <button
             type="button"
-            onClick={() => addBlock('business_info')}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-[#231914] bg-[#FFFDF9] border border-[#DCCEC0] rounded-lg hover:bg-[#F5ECE2] transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <Clock className="w-3.5 h-3.5 text-[#7C4D32]" />
-            <span>{t.blocks.addHours}</span>
-          </motion.button>
-
-          <motion.button
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.98 }}
-            type="button"
-            onClick={() => addBlock('heading')}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs font-medium text-[#231914] bg-[#FFFDF9] border border-[#DCCEC0] rounded-lg hover:bg-[#F5ECE2] transition-colors cursor-pointer whitespace-nowrap"
+            onClick={() => addSpecialBlock('heading')}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#3E2A20] bg-white border border-[#DCCEC0] rounded-md hover:bg-[#F3E8DC] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Heading className="w-3.5 h-3.5 text-[#8C7362]" />
             <span>{t.blocks.addHeading}</span>
-          </motion.button>
+          </button>
         </div>
-      </div>
+      </form>
 
-      {/* Blocks Stack */}
-      {profile.blocks.length === 0 ? (
+      {/* Business-Only Quick Direct Contact Bar */}
+      {studioMode === 'business' && (
+        <div className="p-4 rounded-xl bg-white border border-[#E5D8CA] space-y-3">
+          <p className="text-xs font-semibold text-[#4A2E20]">
+            {t.quickBuilder.quickContactTitle}
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="relative">
+              <MessageCircle className="w-3.5 h-3.5 text-[#7C4D32] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+              <input
+                type="tel"
+                dir="ltr"
+                value={profile.quickContact.whatsapp || ''}
+                onChange={(e) => updateQuickContact('whatsapp', e.target.value)}
+                placeholder={t.quickBuilder.whatsappPlaceholder}
+                className={`${fieldInput} ps-9 font-latin text-left`}
+              />
+            </div>
+            <div className="relative">
+              <Phone className="w-3.5 h-3.5 text-[#7C4D32] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+              <input
+                type="tel"
+                dir="ltr"
+                value={profile.quickContact.phone || ''}
+                onChange={(e) => updateQuickContact('phone', e.target.value)}
+                placeholder={t.quickBuilder.phonePlaceholder}
+                className={`${fieldInput} ps-9 font-latin text-left`}
+              />
+            </div>
+            <div className="relative">
+              <MapPin className="w-3.5 h-3.5 text-[#7C4D32] absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" />
+              <input
+                type="url"
+                dir="ltr"
+                value={profile.quickContact.mapUrl || ''}
+                onChange={(e) => updateQuickContact('mapUrl', e.target.value)}
+                placeholder={t.quickBuilder.mapPlaceholder}
+                className={`${fieldInput} ps-9 font-latin text-left`}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Existing Links List */}
+      {linkBlocks.length === 0 ? (
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="py-12 px-6 text-center border border-dashed border-[#D5C4B2] rounded-xl bg-[#FAF5EE]"
+          className="py-10 px-6 text-center border border-dashed border-[#D5C4B2] rounded-xl bg-[#FAF5EE]"
         >
           <Link2 className="w-7 h-7 text-[#8C7362] mx-auto mb-3" />
           <p className="text-sm font-semibold text-[#231914]">
@@ -278,17 +666,17 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
           <motion.button
             whileTap={{ scale: 0.98 }}
             type="button"
-            onClick={() => addBlock('link')}
+            onClick={loadStarterPack}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] rounded-lg hover:bg-[#382217] transition-colors cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>{t.blocks.addFirstLink}</span>
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{t.quickBuilder.loadStarterPack}</span>
           </motion.button>
         </motion.div>
       ) : (
         <div className="divide-y divide-[#EDE2D6] border border-[#E5D8CA] rounded-xl bg-white overflow-hidden">
           <AnimatePresence initial={false}>
-            {profile.blocks.map((block, index) => {
+            {linkBlocks.map((block, index) => {
               const isExpanded = expandedId === block.id;
               return (
                 <motion.div
@@ -357,7 +745,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                       <button
                         type="button"
                         onClick={() => moveBlock(index, 1)}
-                        disabled={index === profile.blocks.length - 1}
+                        disabled={index === linkBlocks.length - 1}
                         aria-label="Move down"
                         className="p-1.5 text-[#8C7362] hover:text-[#231914] disabled:opacity-30 rounded-md hover:bg-[#F4EBE0] cursor-pointer disabled:cursor-not-allowed"
                       >
@@ -431,7 +819,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                 }
                                 className={fieldInput}
                               >
-                                {PLATFORM_IDS.map((p) => (
+                                {ALL_PLATFORMS.map((p) => (
                                   <option key={p} value={p}>
                                     {t.platforms[p]}
                                   </option>
@@ -533,7 +921,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                 onChange={(e) =>
                                   updateBlock(block.id, { metaLeft: e.target.value })
                                 }
-                                placeholder="09:00 – 17:00"
+                                placeholder="09:00 – 21:00"
                                 className={fieldInput}
                               />
                             </div>

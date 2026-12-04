@@ -93,10 +93,13 @@ export interface ProfileAnalytics {
 }
 
 export type WorkspaceSection =
-  | 'links'
+  | 'media'
+  | 'business'
+  | 'menu'
   | 'profile'
   | 'design'
   | 'pages'
+  | 'pricing'
   | 'templates'
   | 'share'
   | 'directory'
