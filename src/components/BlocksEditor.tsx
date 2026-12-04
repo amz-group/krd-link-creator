@@ -99,7 +99,11 @@ function buildSmartUrl(platform: PlatformId, raw: string): string {
   if (platform === 'phone' && !trimmed.startsWith('tel:')) {
     return `tel:${trimmed.replace(/\s+/g, '')}`;
   }
-  if (platform === 'email' && !trimmed.startsWith('mailto:') && trimmed.includes('@')) {
+  if (
+    platform === 'email' &&
+    !trimmed.startsWith('mailto:') &&
+    trimmed.includes('@')
+  ) {
     return `mailto:${trimmed}`;
   }
   if (platform === 'whatsapp' && !trimmed.startsWith('http')) {
@@ -108,6 +112,9 @@ function buildSmartUrl(platform: PlatformId, raw: string): string {
   }
   return trimmed;
 }
+
+const INPUT_CLASS =
+  'w-full px-3.5 py-2.5 text-sm bg-white border border-[#DFD7CC] rounded-xl text-[#1A1410] placeholder:text-[#9C8E82] focus:outline-none focus:border-[#1E1612] focus:ring-2 focus:ring-[#1E1612]/10 transition-colors';
 
 export const BlocksEditor: React.FC<BlocksEditorProps> = ({
   profile,
@@ -470,509 +477,39 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
     });
   };
 
-  /* =====================================================================
-     DESIGN 1: MEDIA CREATORS — ESPRESSO NOIR BROADCAST STUDIO CONSOLE
-     ===================================================================== */
-  if (isMedia) {
-    const darkInput =
-      'w-full px-3.5 py-2.5 text-sm bg-[#140E0B] border border-[#443126] rounded-lg text-[#F6EFE6] placeholder:text-[#8E7766] focus:outline-none focus:border-[#D4A373] focus:ring-2 focus:ring-[#D4A373]/20 transition-colors';
-
-    return (
-      <div className="space-y-6 text-[#F6EFE6]">
-        {/* Noir Broadcast Header */}
-        <div className="pb-5 border-b border-[#3A2920] flex flex-wrap items-start justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <span className="w-11 h-11 rounded-xl bg-[#2C1F18] border border-[#5B4131] text-[#D4A373] flex items-center justify-center shrink-0">
-              <Radio className="w-5 h-5" />
-            </span>
-            <div>
-              <h2 className="font-editorial text-2xl sm:text-[26px] font-bold text-[#FAF3EA] tracking-tight">
-                {t.quickBuilder.mediaTitle}
-              </h2>
-              <p className="text-xs text-[#C2AC97] mt-1 leading-relaxed max-w-xl">
-                {t.quickBuilder.mediaSubtitle}
-              </p>
-            </div>
-          </div>
-
-          <motion.button
-            whileTap={{ scale: 0.98 }}
-            type="button"
-            onClick={loadStarterPack}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#E8BC8C] bg-[#2B1E17] hover:bg-[#3A291F] border border-[#5C4232] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#D4A373]" />
-            <span>{t.quickBuilder.loadStarterPack}</span>
-          </motion.button>
-        </div>
-
-        {/* Dark Broadcast Quick-Add Console with 4-Column Visual Channel Tiles */}
-        <form
-          onSubmit={handleQuickAddSubmit}
-          className="p-4 sm:p-5 rounded-2xl bg-[#241A14] border border-[#3E2C22] space-y-4"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#E6BC8E]">
-              {t.quickBuilder.oneClickPlatforms}
-            </span>
-            <span className="text-[11px] font-mono-num text-[#B59E8A]">
-              {t.platforms[quickPlatform]}
-            </span>
-          </div>
-
-          {/* 2x4 Visual Broadcast Channel Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {platformChips.map((pid) => {
-              const selected = quickPlatform === pid;
-              return (
-                <button
-                  key={pid}
-                  type="button"
-                  onClick={() => {
-                    setQuickPlatform(pid);
-                    if (!quickTitle.trim()) {
-                      setQuickTitle(t.platforms[pid]);
-                    }
-                  }}
-                  className={`flex items-center gap-2.5 px-3 py-2.5 text-xs rounded-xl border transition-all cursor-pointer text-start ${
-                    selected
-                      ? 'bg-[#D4A373] text-[#1A120D] border-[#E8C299] font-bold shadow-sm'
-                      : 'bg-[#19120E] text-[#DFCEBD] border-[#392920] hover:bg-[#2F221A] hover:border-[#594030] font-medium'
-                  }`}
-                >
-                  <PlatformIcon
-                    platform={pid}
-                    className={`w-4 h-4 shrink-0 ${
-                      selected ? 'text-[#1A120D]' : 'text-[#D4A373]'
-                    }`}
-                  />
-                  <span className="truncate">{t.platforms[pid]}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Dark Console Fast Input Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.25fr_auto] gap-2.5 pt-1">
-            <input
-              type="text"
-              value={quickTitle}
-              onChange={(e) => setQuickTitle(e.target.value)}
-              placeholder={t.quickBuilder.titlePlaceholder}
-              className={darkInput}
-            />
-            <input
-              type="text"
-              dir="ltr"
-              value={quickUrl}
-              onChange={(e) => {
-                const val = e.target.value;
-                setQuickUrl(val);
-                const detected = detectPlatformFromUrl(val);
-                if (detected) setQuickPlatform(detected);
-              }}
-              placeholder={t.quickBuilder.urlPlaceholder}
-              className={`${darkInput} font-latin text-left`}
-            />
-            <motion.button
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.98 }}
-              type="submit"
-              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-xs font-bold text-[#1A120D] bg-[#D4A373] hover:bg-[#E1B487] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{t.quickBuilder.addNow}</span>
-            </motion.button>
-          </div>
-
-          {/* Extra Media Cards Bar */}
-          <div className="pt-3 border-t border-[#3A2920] flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-medium text-[#A68E7A]">
-              {t.quickBuilder.extraBlocksLabel}:
-            </span>
-            <button
-              type="button"
-              onClick={() => addSpecialBlock('featured')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#F1E4D5] bg-[#19120E] border border-[#443126] rounded-lg hover:border-[#D4A373]/70 hover:bg-[#2C2019] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <ImageIcon className="w-3.5 h-3.5 text-[#D4A373]" />
-              <span>{t.blocks.addFeatured}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => addSpecialBlock('heading')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#F1E4D5] bg-[#19120E] border border-[#443126] rounded-lg hover:border-[#D4A373]/70 hover:bg-[#2C2019] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Heading className="w-3.5 h-3.5 text-[#B59E8A]" />
-              <span>{t.blocks.addHeading}</span>
-            </button>
-          </div>
-        </form>
-
-        {/* Creator Channel Cards Deck */}
-        {linkBlocks.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="py-11 px-6 text-center border border-dashed border-[#4D372A] rounded-2xl bg-[#221813]"
-          >
-            <Radio className="w-7 h-7 text-[#D4A373] mx-auto mb-3" />
-            <p className="text-sm font-semibold text-[#FAF3EA]">
-              {t.blocks.emptyTitle}
-            </p>
-            <p className="text-xs text-[#B59E8A] mt-1 mb-5">
-              {t.blocks.emptySubtitle}
-            </p>
-            <motion.button
-              whileTap={{ scale: 0.98 }}
-              type="button"
-              onClick={loadStarterPack}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-[#1A120D] bg-[#D4A373] rounded-lg hover:bg-[#E1B487] transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{t.quickBuilder.loadStarterPack}</span>
-            </motion.button>
-          </motion.div>
-        ) : (
-          <div className="space-y-2.5">
-            <AnimatePresence initial={false}>
-              {linkBlocks.map((block, index) => {
-                const isExpanded = expandedId === block.id;
-                return (
-                  <motion.div
-                    key={block.id}
-                    layout="position"
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                    className={`rounded-xl border overflow-hidden transition-colors ${
-                      !block.active
-                        ? 'bg-[#1D1511] border-[#33241C] opacity-65'
-                        : block.highlight
-                          ? 'bg-[#281D16] border-[#8D6542]'
-                          : 'bg-[#241A14] border-[#3C2B21]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#2C2019] transition-colors">
-                      <button
-                        type="button"
-                        onClick={() => setExpandedId(isExpanded ? null : block.id)}
-                        className="flex items-center gap-3 min-w-0 flex-1 text-start cursor-pointer"
-                      >
-                        <span
-                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
-                            block.highlight
-                              ? 'bg-[#D4A373] text-[#1A120D] border-[#E6BE94]'
-                              : 'bg-[#17100C] text-[#D4A373] border-[#423025]'
-                          }`}
-                        >
-                          {block.type === 'heading' ? (
-                            <Heading className="w-4 h-4" />
-                          ) : block.type === 'business_info' ? (
-                            <Clock className="w-4 h-4" />
-                          ) : (
-                            <PlatformIcon platform={block.platform} className="w-4 h-4" />
-                          )}
-                        </span>
-
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-[#FAF3EA] truncate">
-                              {block.title || t.blocks.untitled}
-                            </span>
-                            {block.highlight && (
-                              <Star className="w-3.5 h-3.5 text-[#D4A373] fill-[#D4A373] shrink-0" />
-                            )}
-                          </div>
-                          <div className="flex items-center gap-1.5 text-xs text-[#AE9682] truncate mt-0.5">
-                            <span>{t.blockTypes[block.type]}</span>
-                            {block.type !== 'heading' && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span>{t.platforms[block.platform]}</span>
-                              </>
-                            )}
-                            {!block.active && (
-                              <>
-                                <span aria-hidden="true">·</span>
-                                <span className="text-[#E6A969] font-medium">
-                                  {t.blocks.hiddenLabel}
-                                </span>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      </button>
-
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => moveBlock(index, -1)}
-                          disabled={index === 0}
-                          aria-label="Move up"
-                          className="p-1.5 text-[#AE9682] hover:text-[#FAF3EA] disabled:opacity-30 rounded-md hover:bg-[#3A2920] cursor-pointer disabled:cursor-not-allowed"
-                        >
-                          <ArrowUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => moveBlock(index, 1)}
-                          disabled={index === linkBlocks.length - 1}
-                          aria-label="Move down"
-                          className="p-1.5 text-[#AE9682] hover:text-[#FAF3EA] disabled:opacity-30 rounded-md hover:bg-[#3A2920] cursor-pointer disabled:cursor-not-allowed"
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateBlock(block.id, { active: !block.active })
-                          }
-                          aria-label="Toggle visibility"
-                          className="p-1.5 text-[#AE9682] hover:text-[#FAF3EA] rounded-md hover:bg-[#3A2920] cursor-pointer"
-                        >
-                          {block.active ? (
-                            <Eye className="w-3.5 h-3.5 text-[#D4A373]" />
-                          ) : (
-                            <EyeOff className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedId(isExpanded ? null : block.id)
-                          }
-                          aria-label="Expand editor"
-                          className="p-1.5 text-[#AE9682] hover:text-[#FAF3EA] rounded-md hover:bg-[#3A2920] cursor-pointer"
-                        >
-                          {isExpanded ? (
-                            <ChevronUp className="w-4 h-4" />
-                          ) : (
-                            <ChevronDown className="w-4 h-4" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-
-                    <AnimatePresence initial={false}>
-                      {isExpanded && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                          className="px-4 pb-4 pt-3.5 border-t border-[#3A2920] bg-[#1A120E] space-y-3.5"
-                        >
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div
-                              className={
-                                block.type === 'heading' ? 'sm:col-span-2' : ''
-                              }
-                            >
-                              <label className="block text-xs font-semibold text-[#D6C2AE] mb-1">
-                                {block.type === 'heading'
-                                  ? t.blocks.sectionTitleField
-                                  : t.blocks.mainTitleField}
-                              </label>
-                              <input
-                                type="text"
-                                value={block.title}
-                                onChange={(e) =>
-                                  updateBlock(block.id, { title: e.target.value })
-                                }
-                                className={darkInput}
-                              />
-                            </div>
-
-                            {block.type !== 'heading' && (
-                              <div>
-                                <label className="block text-xs font-semibold text-[#D6C2AE] mb-1">
-                                  {t.blocks.platformField}
-                                </label>
-                                <select
-                                  value={block.platform}
-                                  onChange={(e) =>
-                                    updateBlock(block.id, {
-                                      platform: e.target.value as PlatformId,
-                                    })
-                                  }
-                                  className={darkInput}
-                                >
-                                  {ALL_PLATFORMS.map((p) => (
-                                    <option
-                                      key={p}
-                                      value={p}
-                                      className="bg-[#1B130F] text-[#F6EFE6]"
-                                    >
-                                      {t.platforms[p]}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
-                            )}
-                          </div>
-
-                          {block.type !== 'heading' && (
-                            <>
-                              <div>
-                                <label className="block text-xs font-semibold text-[#D6C2AE] mb-1">
-                                  {t.blocks.urlField}
-                                </label>
-                                <input
-                                  type="url"
-                                  dir="ltr"
-                                  value={block.url}
-                                  onChange={(e) =>
-                                    handleUrlChange(block, e.target.value)
-                                  }
-                                  placeholder="https://youtube.com/@channel"
-                                  className={`${darkInput} font-latin text-left`}
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block text-xs font-semibold text-[#D6C2AE] mb-1">
-                                  {t.blocks.subtitleField}
-                                </label>
-                                <input
-                                  type="text"
-                                  value={block.subtitle || ''}
-                                  onChange={(e) =>
-                                    updateBlock(block.id, {
-                                      subtitle: e.target.value,
-                                    })
-                                  }
-                                  placeholder={t.blocks.subtitlePlaceholder}
-                                  className={darkInput}
-                                />
-                              </div>
-                            </>
-                          )}
-
-                          {block.type === 'featured' && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                              <div>
-                                <label className="block text-xs font-semibold text-[#D6C2AE] mb-1">
-                                  {t.blocks.kickerField}
-                                </label>
-                                <input
-                                  type="text"
-                                  value={block.kicker || ''}
-                                  onChange={(e) =>
-                                    updateBlock(block.id, {
-                                      kicker: e.target.value,
-                                    })
-                                  }
-                                  className={darkInput}
-                                />
-                              </div>
-
-                              <div>
-                                <label className="block text-xs font-semibold text-[#D6C2AE] mb-1">
-                                  {t.blocks.cardImageField}
-                                </label>
-                                <div className="flex items-center gap-2">
-                                  <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#FAF3EA] bg-[#281D16] border border-[#4D382B] rounded-lg hover:bg-[#35261D] cursor-pointer whitespace-nowrap">
-                                    <ImageIcon className="w-3.5 h-3.5 text-[#D4A373]" />
-                                    <span>{t.blocks.changeImage}</span>
-                                    <input
-                                      type="file"
-                                      accept="image/*"
-                                      onChange={(e) =>
-                                        void handleThumbnailUpload(e, block.id)
-                                      }
-                                      className="hidden"
-                                    />
-                                  </label>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      updateBlock(block.id, {
-                                        thumbnailUrl:
-                                          ASSET_PATHS.thumbFeaturedReport,
-                                      })
-                                    }
-                                    className="px-2.5 py-2 text-xs text-[#C2AC97] hover:text-[#FAF3EA] cursor-pointer"
-                                  >
-                                    {t.blocks.presetImage}
-                                  </button>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-
-                          <div className="pt-2.5 flex flex-wrap items-center justify-between gap-3 border-t border-[#34241C]">
-                            {block.type === 'link' ? (
-                              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#DFCEBD] cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={Boolean(block.highlight)}
-                                  onChange={(e) =>
-                                    updateBlock(block.id, {
-                                      highlight: e.target.checked,
-                                    })
-                                  }
-                                  className="rounded border-[#5A4232] accent-[#D4A373]"
-                                />
-                                <span>{t.blocks.highlightToggle}</span>
-                              </label>
-                            ) : (
-                              <span />
-                            )}
-
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => duplicateBlock(block, index)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#C8B29D] hover:text-[#FAF3EA] rounded-md hover:bg-[#2F221A] cursor-pointer"
-                              >
-                                <Copy className="w-3.5 h-3.5" />
-                                <span>{t.blocks.duplicate}</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => deleteBlock(block.id)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#F29C9C] hover:text-[#FFD1D1] rounded-md hover:bg-red-950/60 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                <span>{t.blocks.delete}</span>
-                              </button>
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  /* =====================================================================
-     DESIGN 2: BUSINESS OWNERS — EXECUTIVE ARCHITECTURAL IVORY & BRONZE DESK
-     ===================================================================== */
-  const executiveInput =
-    'w-full px-3.5 py-2.5 text-sm bg-white border border-[#D4C7BA] rounded-lg text-[#1F1A17] placeholder:text-[#9A8B7D] focus:outline-none focus:border-[#4A2E20] focus:ring-2 focus:ring-[#4A2E20]/12 transition-colors';
-
   return (
-    <div className="space-y-6 text-[#1F1A17]">
-      {/* Executive Architectural Header */}
-      <div className="pb-5 border-b-2 border-[#EDE5DC] flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <span className="w-11 h-11 rounded-xl bg-[#2E1E15] text-[#F4E6D6] flex items-center justify-center shrink-0 shadow-xs">
-            <Briefcase className="w-5 h-5" />
+    <div className="space-y-6 text-[#1A1410]">
+      {/* Clean Studio Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#EFEAE3]">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <span
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+              isMedia
+                ? 'bg-[#1E1612] text-[#D4A373]'
+                : 'bg-[#F3EAE0] text-[#8A5A32]'
+            }`}
+          >
+            {isMedia ? (
+              <Radio className="w-5 h-5" />
+            ) : (
+              <Briefcase className="w-5 h-5" />
+            )}
           </span>
-          <div>
-            <h2 className="font-editorial text-2xl sm:text-[26px] font-bold text-[#1F1A17] tracking-tight">
-              {t.quickBuilder.businessTitle}
-            </h2>
-            <p className="text-xs text-[#645549] mt-1 leading-relaxed max-w-xl">
-              {t.quickBuilder.businessSubtitle}
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#1A1410] tracking-tight">
+                {isMedia
+                  ? t.quickBuilder.mediaTitle
+                  : t.quickBuilder.businessTitle}
+              </h2>
+              <span className="text-xs font-mono-num text-[#7D6E63]">
+                · {linkBlocks.length}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-[#6B5D54] mt-1 leading-relaxed max-w-xl">
+              {isMedia
+                ? t.quickBuilder.mediaSubtitle
+                : t.quickBuilder.businessSubtitle}
             </p>
           </div>
         </div>
@@ -981,86 +518,89 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
           whileTap={{ scale: 0.98 }}
           type="button"
           onClick={loadStarterPack}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#2E1E15] bg-[#F7F3EE] hover:bg-[#ECE3D8] border border-[#D6C8B8] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A1410] bg-[#F3EFE9] hover:bg-[#E8E1D8] rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#7C4D32]" />
+          <Sparkles className="w-3.5 h-3.5 text-[#8A5A32]" />
           <span>{t.quickBuilder.loadStarterPack}</span>
         </motion.button>
       </div>
 
-      {/* Prominent Top Direct Business Contact Desk (WhatsApp · Call · Maps) */}
-      <div className="p-4 sm:p-5 rounded-xl bg-[#F8F5F1] border border-[#DDD1C4] space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#5C3A28]">
-            {t.quickBuilder.quickContactTitle}
-          </span>
-          <span className="text-[11px] font-mono-num text-[#7E6B5C]">
-            vCard · Direct
-          </span>
+      {/* Business Direct Contact Strip (WhatsApp · Phone · Maps) */}
+      {!isMedia && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#F8F6F2] border border-[#EAE4DC] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#1A1410]">
+              {t.quickBuilder.quickContactTitle}
+            </span>
+            <span className="text-[11px] font-mono-num text-[#7D6E63]">
+              vCard · Direct
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-medium text-[#5C4E44] mb-1.5">
+                <MessageCircle className="w-3.5 h-3.5 text-[#8A5A32]" />
+                <span>WhatsApp</span>
+              </label>
+              <input
+                type="tel"
+                dir="ltr"
+                value={profile.quickContact.whatsapp || ''}
+                onChange={(e) => updateQuickContact('whatsapp', e.target.value)}
+                placeholder={t.quickBuilder.whatsappPlaceholder}
+                className={`${INPUT_CLASS} text-xs py-2 font-latin text-left`}
+              />
+            </div>
+
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-medium text-[#5C4E44] mb-1.5">
+                <Phone className="w-3.5 h-3.5 text-[#8A5A32]" />
+                <span>{t.platforms.phone}</span>
+              </label>
+              <input
+                type="tel"
+                dir="ltr"
+                value={profile.quickContact.phone || ''}
+                onChange={(e) => updateQuickContact('phone', e.target.value)}
+                placeholder={t.quickBuilder.phonePlaceholder}
+                className={`${INPUT_CLASS} text-xs py-2 font-latin text-left`}
+              />
+            </div>
+
+            <div>
+              <label className="flex items-center gap-1.5 text-xs font-medium text-[#5C4E44] mb-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#8A5A32]" />
+                <span>{t.platforms.maps}</span>
+              </label>
+              <input
+                type="url"
+                dir="ltr"
+                value={profile.quickContact.mapUrl || ''}
+                onChange={(e) => updateQuickContact('mapUrl', e.target.value)}
+                placeholder={t.quickBuilder.mapPlaceholder}
+                className={`${INPUT_CLASS} text-xs py-2 font-latin text-left`}
+              />
+            </div>
+          </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-white p-2.5 rounded-lg border border-[#E3D8CC]">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#5C3A28] mb-1.5">
-              <MessageCircle className="w-3.5 h-3.5 text-[#7C4D32]" />
-              <span>WhatsApp</span>
-            </div>
-            <input
-              type="tel"
-              dir="ltr"
-              value={profile.quickContact.whatsapp || ''}
-              onChange={(e) => updateQuickContact('whatsapp', e.target.value)}
-              placeholder={t.quickBuilder.whatsappPlaceholder}
-              className="w-full px-2.5 py-1.5 text-xs bg-[#FAF8F5] border border-[#E4D9CD] rounded-md text-[#1F1A17] placeholder:text-[#A49384] font-latin text-left focus:outline-none focus:border-[#4A2E20]"
-            />
-          </div>
+      )}
 
-          <div className="bg-white p-2.5 rounded-lg border border-[#E3D8CC]">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#5C3A28] mb-1.5">
-              <Phone className="w-3.5 h-3.5 text-[#7C4D32]" />
-              <span>{t.platforms.phone}</span>
-            </div>
-            <input
-              type="tel"
-              dir="ltr"
-              value={profile.quickContact.phone || ''}
-              onChange={(e) => updateQuickContact('phone', e.target.value)}
-              placeholder={t.quickBuilder.phonePlaceholder}
-              className="w-full px-2.5 py-1.5 text-xs bg-[#FAF8F5] border border-[#E4D9CD] rounded-md text-[#1F1A17] placeholder:text-[#A49384] font-latin text-left focus:outline-none focus:border-[#4A2E20]"
-            />
-          </div>
-
-          <div className="bg-white p-2.5 rounded-lg border border-[#E3D8CC]">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#5C3A28] mb-1.5">
-              <MapPin className="w-3.5 h-3.5 text-[#7C4D32]" />
-              <span>{t.platforms.maps}</span>
-            </div>
-            <input
-              type="url"
-              dir="ltr"
-              value={profile.quickContact.mapUrl || ''}
-              onChange={(e) => updateQuickContact('mapUrl', e.target.value)}
-              placeholder={t.quickBuilder.mapPlaceholder}
-              className="w-full px-2.5 py-1.5 text-xs bg-[#FAF8F5] border border-[#E4D9CD] rounded-md text-[#1F1A17] placeholder:text-[#A49384] font-latin text-left focus:outline-none focus:border-[#4A2E20]"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Structured Client Link Composer */}
+      {/* Effortless 1-Line Quick Link Composer */}
       <form
         onSubmit={handleQuickAddSubmit}
-        className="p-4 sm:p-5 rounded-xl bg-white border border-[#D8CBBF] shadow-[0_2px_10px_rgba(46,30,21,0.04)] space-y-3.5"
+        className="p-4 sm:p-5 rounded-2xl bg-[#F8F6F2] border border-[#EAE4DC] space-y-4"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-bold text-[#2E1E15]">
+          <span className="text-xs font-semibold text-[#1A1410]">
             {t.quickBuilder.oneClickPlatforms}
           </span>
-          <span className="text-[11px] font-medium text-[#7C4D32]">
+          <span className="text-xs font-medium text-[#8A5A32]">
             {t.platforms[quickPlatform]}
           </span>
         </div>
 
-        {/* Crisp Architectural Platform Selector */}
+        {/* Clean Platform Picker */}
         <div className="flex flex-wrap items-center gap-1.5">
           {platformChips.map((pid) => {
             const selected = quickPlatform === pid;
@@ -1074,10 +614,10 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                     setQuickTitle(t.platforms[pid]);
                   }
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
                   selected
-                    ? 'bg-[#2E1E15] text-[#FFFDF9] border-[#2E1E15]'
-                    : 'bg-[#FAF8F5] text-[#43342B] border-[#DDD1C4] hover:bg-[#EFE7DD]'
+                    ? 'bg-[#1E1612] text-white border-[#1E1612]'
+                    : 'bg-white text-[#4A3E36] border-[#E3DBD1] hover:border-[#C7B9A8] hover:text-[#1A1410]'
                 }`}
               >
                 <PlatformIcon platform={pid} className="w-3.5 h-3.5" />
@@ -1087,13 +627,14 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
           })}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.2fr_auto] gap-2.5 pt-1">
+        {/* Fast Title + URL + Add Button */}
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.25fr_auto] gap-2.5">
           <input
             type="text"
             value={quickTitle}
             onChange={(e) => setQuickTitle(e.target.value)}
             placeholder={t.quickBuilder.titlePlaceholder}
-            className={executiveInput}
+            className={INPUT_CLASS}
           />
           <input
             type="text"
@@ -1106,77 +647,80 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
               if (detected) setQuickPlatform(detected);
             }}
             placeholder={t.quickBuilder.urlPlaceholder}
-            className={`${executiveInput} font-latin text-left`}
+            className={`${INPUT_CLASS} font-latin text-left`}
           />
           <motion.button
-            whileHover={{ y: -1 }}
             whileTap={{ scale: 0.98 }}
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#FFFDF9] bg-[#2E1E15] hover:bg-[#4A2E20] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#1E1612] hover:bg-[#32241D] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>{t.quickBuilder.addNow}</span>
           </motion.button>
         </div>
 
-        {/* Business Special Blocks Bar */}
-        <div className="pt-2.5 border-t border-[#EDE5DC] flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-medium text-[#7E6B5C]">
+        {/* Quiet Special Blocks Strip */}
+        <div className="pt-3 border-t border-[#E8E1D7] flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-medium text-[#7D6E63]">
             {t.quickBuilder.extraBlocksLabel}:
           </span>
           <button
             type="button"
-            onClick={() => addSpecialBlock('business_info')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#2E1E15] bg-[#F8F5F1] border border-[#DDD1C4] rounded-md hover:bg-[#EFE7DD] transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <Clock className="w-3.5 h-3.5 text-[#7C4D32]" />
-            <span>{t.blocks.addHours}</span>
-          </button>
-          <button
-            type="button"
             onClick={() => addSpecialBlock('featured')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#2E1E15] bg-[#F8F5F1] border border-[#DDD1C4] rounded-md hover:bg-[#EFE7DD] transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#3D312A] bg-white hover:bg-[#EFEAE3] border border-[#E3DBD1] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
-            <ImageIcon className="w-3.5 h-3.5 text-[#7C4D32]" />
+            <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
             <span>{t.blocks.addFeatured}</span>
           </button>
+          {!isMedia && (
+            <button
+              type="button"
+              onClick={() => addSpecialBlock('business_info')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#3D312A] bg-white hover:bg-[#EFEAE3] border border-[#E3DBD1] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Clock className="w-3.5 h-3.5 text-[#8A5A32]" />
+              <span>{t.blocks.addHours}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => addSpecialBlock('heading')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#2E1E15] bg-[#F8F5F1] border border-[#DDD1C4] rounded-md hover:bg-[#EFE7DD] transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#3D312A] bg-white hover:bg-[#EFEAE3] border border-[#E3DBD1] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Heading className="w-3.5 h-3.5 text-[#7E6B5C]" />
+            <Heading className="w-3.5 h-3.5 text-[#7D6E63]" />
             <span>{t.blocks.addHeading}</span>
           </button>
         </div>
       </form>
 
-      {/* Executive Client Action Ledger */}
+      {/* Clean Spacious Link List */}
       {linkBlocks.length === 0 ? (
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="py-10 px-6 text-center border border-dashed border-[#D1C3B4] rounded-xl bg-[#FAF8F5]"
+          className="py-12 px-6 text-center border border-dashed border-[#DDD3C7] rounded-2xl bg-[#FAF8F5]"
         >
-          <Link2 className="w-7 h-7 text-[#7C4D32] mx-auto mb-3" />
-          <p className="text-sm font-semibold text-[#1F1A17]">
+          <div className="w-11 h-11 rounded-xl bg-[#F3EFE9] text-[#8A5A32] flex items-center justify-center mx-auto mb-3">
+            <Link2 className="w-5 h-5" />
+          </div>
+          <p className="text-sm font-semibold text-[#1A1410]">
             {t.blocks.emptyTitle}
           </p>
-          <p className="text-xs text-[#645549] mt-1 mb-4">
+          <p className="text-xs text-[#6B5D54] mt-1 mb-5 max-w-sm mx-auto">
             {t.blocks.emptySubtitle}
           </p>
           <motion.button
             whileTap={{ scale: 0.98 }}
             type="button"
             onClick={loadStarterPack}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#FFFDF9] bg-[#2E1E15] rounded-lg hover:bg-[#4A2E20] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#1E1612] hover:bg-[#32241D] rounded-xl transition-colors cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5 text-[#D4A373]" />
             <span>{t.quickBuilder.loadStarterPack}</span>
           </motion.button>
         </motion.div>
       ) : (
-        <div className="divide-y divide-[#ECE4DC] border border-[#D8CBBF] rounded-xl bg-white overflow-hidden">
+        <div className="space-y-2.5">
           <AnimatePresence initial={false}>
             {linkBlocks.map((block, index) => {
               const isExpanded = expandedId === block.id;
@@ -1184,42 +728,58 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                 <motion.div
                   key={block.id}
                   layout="position"
-                  initial={{ opacity: 0, y: -6 }}
+                  initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                  className={`transition-colors ${
-                    !block.active ? 'bg-[#F8F5F1] opacity-70' : 'bg-white'
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  className={`rounded-xl border overflow-hidden transition-colors ${
+                    !block.active
+                      ? 'bg-[#FAF8F5] border-[#EAE4DC] opacity-65'
+                      : isExpanded
+                        ? 'bg-white border-[#C8B8A6] shadow-[0_4px_16px_rgba(24,16,12,0.05)]'
+                        : 'bg-white border-[#EAE4DC] hover:border-[#D5C9BC]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#FAF7F3] transition-colors">
+                  {/* Summary Row */}
+                  <div className="flex items-center justify-between gap-3 px-3.5 py-3">
                     <button
                       type="button"
-                      onClick={() => setExpandedId(isExpanded ? null : block.id)}
+                      onClick={() =>
+                        setExpandedId(isExpanded ? null : block.id)
+                      }
                       className="flex items-center gap-3 min-w-0 flex-1 text-start cursor-pointer"
                     >
                       <span
-                        dir="ltr"
-                        className="text-[11px] font-mono-num font-bold text-[#9C8674] w-5 text-center shrink-0"
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                          block.highlight
+                            ? 'bg-[#1E1612] text-[#D4A373]'
+                            : 'bg-[#F6F3EE] text-[#4A3B31]'
+                        }`}
                       >
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-
-                      <span className="w-9 h-9 rounded-lg bg-[#F5EFE8] border border-[#E5DACD] text-[#4A2E20] flex items-center justify-center shrink-0">
                         {block.type === 'heading' ? (
                           <Heading className="w-4 h-4" />
                         ) : block.type === 'business_info' ? (
                           <Clock className="w-4 h-4" />
                         ) : (
-                          <PlatformIcon platform={block.platform} className="w-4 h-4" />
+                          <PlatformIcon
+                            platform={block.platform}
+                            className="w-4 h-4"
+                          />
                         )}
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm font-semibold text-[#1F1A17] truncate">
-                          {block.title || t.blocks.untitled}
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-[#1A1410] truncate">
+                            {block.title || t.blocks.untitled}
+                          </span>
+                          {!block.active && (
+                            <span className="text-[11px] font-medium text-[#8A5A32] shrink-0">
+                              · {t.blocks.hiddenLabel}
+                            </span>
+                          )}
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs text-[#7E6B5C] truncate mt-0.5">
+                        <div className="flex items-center gap-1.5 text-xs text-[#7D6E63] truncate mt-0.5">
                           <span>{t.blockTypes[block.type]}</span>
                           {block.type !== 'heading' && (
                             <>
@@ -1227,11 +787,14 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                               <span>{t.platforms[block.platform]}</span>
                             </>
                           )}
-                          {!block.active && (
+                          {block.url && block.type !== 'heading' && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="text-[#9A5B13] font-medium">
-                                {t.blocks.hiddenLabel}
+                              <span
+                                dir="ltr"
+                                className="font-mono-num text-[11px] truncate text-[#96867A]"
+                              >
+                                {block.url.replace(/^https?:\/\//, '')}
                               </span>
                             </>
                           )}
@@ -1239,13 +802,35 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                       </div>
                     </button>
 
-                    <div className="flex items-center gap-1 shrink-0">
+                    {/* Clean Action Icons */}
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      {block.type === 'link' && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateBlock(block.id, {
+                              highlight: !block.highlight,
+                            })
+                          }
+                          title={t.blocks.highlightToggle}
+                          aria-label={t.blocks.highlightToggle}
+                          className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] rounded-lg hover:bg-[#F3EFE9] transition-colors cursor-pointer"
+                        >
+                          <Star
+                            className={`w-3.5 h-3.5 ${
+                              block.highlight
+                                ? 'fill-[#C08954] text-[#C08954]'
+                                : ''
+                            }`}
+                          />
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => moveBlock(index, -1)}
                         disabled={index === 0}
                         aria-label="Move up"
-                        className="p-1.5 text-[#7E6B5C] hover:text-[#1F1A17] disabled:opacity-30 rounded-md hover:bg-[#EFE7DD] cursor-pointer disabled:cursor-not-allowed"
+                        className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] disabled:opacity-25 rounded-lg hover:bg-[#F3EFE9] transition-colors cursor-pointer disabled:cursor-not-allowed"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -1254,7 +839,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                         onClick={() => moveBlock(index, 1)}
                         disabled={index === linkBlocks.length - 1}
                         aria-label="Move down"
-                        className="p-1.5 text-[#7E6B5C] hover:text-[#1F1A17] disabled:opacity-30 rounded-md hover:bg-[#EFE7DD] cursor-pointer disabled:cursor-not-allowed"
+                        className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] disabled:opacity-25 rounded-lg hover:bg-[#F3EFE9] transition-colors cursor-pointer disabled:cursor-not-allowed"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -1264,19 +849,21 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                           updateBlock(block.id, { active: !block.active })
                         }
                         aria-label="Toggle visibility"
-                        className="p-1.5 text-[#7E6B5C] hover:text-[#1F1A17] rounded-md hover:bg-[#EFE7DD] cursor-pointer"
+                        className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] rounded-lg hover:bg-[#F3EFE9] transition-colors cursor-pointer"
                       >
                         {block.active ? (
-                          <Eye className="w-3.5 h-3.5 text-[#4A2E20]" />
+                          <Eye className="w-3.5 h-3.5 text-[#5C4E44]" />
                         ) : (
                           <EyeOff className="w-3.5 h-3.5" />
                         )}
                       </button>
                       <button
                         type="button"
-                        onClick={() => setExpandedId(isExpanded ? null : block.id)}
+                        onClick={() =>
+                          setExpandedId(isExpanded ? null : block.id)
+                        }
                         aria-label="Expand editor"
-                        className="p-1.5 text-[#7E6B5C] hover:text-[#1F1A17] rounded-md hover:bg-[#EFE7DD] cursor-pointer"
+                        className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] rounded-lg hover:bg-[#F3EFE9] transition-colors cursor-pointer"
                       >
                         {isExpanded ? (
                           <ChevronUp className="w-4 h-4" />
@@ -1287,14 +874,15 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                     </div>
                   </div>
 
+                  {/* Smooth Inline Editor */}
                   <AnimatePresence initial={false}>
                     {isExpanded && (
                       <motion.div
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                        className="px-4 pb-4 pt-3.5 border-t border-[#ECE4DC] bg-[#F8F5F1] space-y-3.5"
+                        transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                        className="px-4 pb-4 pt-3.5 border-t border-[#EFEAE3] bg-[#FAF8F5] space-y-3.5"
                       >
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div
@@ -1302,7 +890,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                               block.type === 'heading' ? 'sm:col-span-2' : ''
                             }
                           >
-                            <label className="block text-xs font-semibold text-[#43342B] mb-1">
+                            <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
                               {block.type === 'heading'
                                 ? t.blocks.sectionTitleField
                                 : t.blocks.mainTitleField}
@@ -1313,13 +901,13 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                               onChange={(e) =>
                                 updateBlock(block.id, { title: e.target.value })
                               }
-                              className={executiveInput}
+                              className={INPUT_CLASS}
                             />
                           </div>
 
                           {block.type !== 'heading' && (
                             <div>
-                              <label className="block text-xs font-semibold text-[#43342B] mb-1">
+                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
                                 {t.blocks.platformField}
                               </label>
                               <select
@@ -1329,7 +917,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                     platform: e.target.value as PlatformId,
                                   })
                                 }
-                                className={executiveInput}
+                                className={INPUT_CLASS}
                               >
                                 {ALL_PLATFORMS.map((p) => (
                                   <option key={p} value={p}>
@@ -1342,9 +930,9 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                         </div>
 
                         {block.type !== 'heading' && (
-                          <>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-xs font-semibold text-[#43342B] mb-1">
+                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
                                 {t.blocks.urlField}
                               </label>
                               <input
@@ -1354,13 +942,13 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                 onChange={(e) =>
                                   handleUrlChange(block, e.target.value)
                                 }
-                                placeholder="https://wa.me/9647500000000"
-                                className={`${executiveInput} font-latin text-left`}
+                                placeholder="https://"
+                                className={`${INPUT_CLASS} font-latin text-left`}
                               />
                             </div>
 
                             <div>
-                              <label className="block text-xs font-semibold text-[#43342B] mb-1">
+                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
                                 {t.blocks.subtitleField}
                               </label>
                               <input
@@ -1372,16 +960,16 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                   })
                                 }
                                 placeholder={t.blocks.subtitlePlaceholder}
-                                className={executiveInput}
+                                className={INPUT_CLASS}
                               />
                             </div>
-                          </>
+                          </div>
                         )}
 
                         {block.type === 'featured' && (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-xs font-semibold text-[#43342B] mb-1">
+                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
                                 {t.blocks.kickerField}
                               </label>
                               <input
@@ -1392,17 +980,17 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                     kicker: e.target.value,
                                   })
                                 }
-                                className={executiveInput}
+                                className={INPUT_CLASS}
                               />
                             </div>
 
                             <div>
-                              <label className="block text-xs font-semibold text-[#43342B] mb-1">
+                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
                                 {t.blocks.cardImageField}
                               </label>
                               <div className="flex items-center gap-2">
-                                <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#1F1A17] bg-white border border-[#D4C7BA] rounded-lg hover:bg-[#F5EFE8] cursor-pointer whitespace-nowrap">
-                                  <ImageIcon className="w-3.5 h-3.5 text-[#7C4D32]" />
+                                <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1A1410] bg-white border border-[#DFD7CC] rounded-xl hover:bg-[#F3EFE9] cursor-pointer whitespace-nowrap">
+                                  <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
                                   <span>{t.blocks.changeImage}</span>
                                   <input
                                     type="file"
@@ -1421,7 +1009,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                         ASSET_PATHS.thumbFeaturedReport,
                                     })
                                   }
-                                  className="px-2.5 py-2 text-xs text-[#645549] hover:text-[#1F1A17] cursor-pointer"
+                                  className="px-2.5 py-2 text-xs font-medium text-[#6B5D54] hover:text-[#1A1410] cursor-pointer"
                                 >
                                   {t.blocks.presetImage}
                                 </button>
@@ -1433,7 +1021,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                         {block.type === 'business_info' && (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="block text-xs font-semibold text-[#43342B] mb-1">
+                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
                                 {t.blocks.hoursField}
                               </label>
                               <input
@@ -1445,11 +1033,11 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                   })
                                 }
                                 placeholder="09:00 – 21:00"
-                                className={executiveInput}
+                                className={INPUT_CLASS}
                               />
                             </div>
                             <div>
-                              <label className="block text-xs font-semibold text-[#43342B] mb-1">
+                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
                                 {t.blocks.branchField}
                               </label>
                               <input
@@ -1461,15 +1049,15 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                   })
                                 }
                                 placeholder="Erbil"
-                                className={executiveInput}
+                                className={INPUT_CLASS}
                               />
                             </div>
                           </div>
                         )}
 
-                        <div className="pt-2.5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E3D8CC]">
+                        <div className="pt-2.5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE4DC]">
                           {block.type === 'link' ? (
-                            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#43342B] cursor-pointer">
+                            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#4A3E36] cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={Boolean(block.highlight)}
@@ -1478,7 +1066,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                     highlight: e.target.checked,
                                   })
                                 }
-                                className="rounded border-[#D4C7BA] accent-[#2E1E15]"
+                                className="rounded border-[#D4C7BA] accent-[#1E1612]"
                               />
                               <span>{t.blocks.highlightToggle}</span>
                             </label>
@@ -1486,11 +1074,11 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                             <span />
                           )}
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => duplicateBlock(block, index)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#645549] hover:text-[#1F1A17] rounded-md hover:bg-[#ECE3D8] cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#5C4E44] hover:text-[#1A1410] rounded-lg hover:bg-[#EFEAE3] transition-colors cursor-pointer"
                             >
                               <Copy className="w-3.5 h-3.5" />
                               <span>{t.blocks.duplicate}</span>
@@ -1498,7 +1086,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                             <button
                               type="button"
                               onClick={() => deleteBlock(block.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#991B1B] hover:text-[#7F1D1D] rounded-md hover:bg-red-50 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#B42318] hover:text-[#912018] rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                               <span>{t.blocks.delete}</span>

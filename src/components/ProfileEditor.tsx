@@ -97,28 +97,28 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
   };
 
   const inputClass =
-    'w-full px-3.5 py-2.5 text-sm bg-white border border-[#DCCEC0] rounded-lg text-[#231914] placeholder:text-[#A48E7B] focus:outline-none focus:border-[#5C3A28] focus:ring-2 focus:ring-[#5C3A28]/14 transition-colors';
+    'w-full px-3.5 py-2.5 text-sm bg-white border border-[#DFD7CC] rounded-xl text-[#1A1410] placeholder:text-[#9C8E82] focus:outline-none focus:border-[#1E1612] focus:ring-2 focus:ring-[#1E1612]/10 transition-colors';
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-8 text-[#1A1410]">
       {/* Section 1: Public Page Profile Identity */}
       <section>
-        <div className="pb-4 mb-6 border-b border-[#E5D8CA]">
-          <h2 className="font-editorial text-2xl font-bold text-[#231914]">
+        <div className="pb-4 mb-6 border-b border-[#EFEAE3]">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#1A1410] tracking-tight">
             {t.profile.sectionTitle}
           </h2>
-          <p className="text-xs text-[#6E5849] mt-1">
+          <p className="text-xs sm:text-sm text-[#6B5D54] mt-1">
             {t.profile.sectionSubtitle}
           </p>
         </div>
 
         {/* Avatar Row */}
         <div className="mb-6">
-          <label className="block text-xs font-semibold text-[#4A382E] mb-2.5">
+          <label className="block text-xs font-semibold text-[#4A3E36] mb-2.5">
             {t.profile.avatarLabel}
           </label>
           <div className="flex flex-wrap items-center gap-3.5">
-            <div className="w-16 h-16 rounded-xl overflow-hidden border border-[#DCCEC0] bg-[#F4EBE0] shrink-0">
+            <div className="w-16 h-16 rounded-xl overflow-hidden border border-[#EAE4DC] bg-[#F6F3EE] shrink-0">
               {profile.avatarUrl ? (
                 <img
                   src={profile.avatarUrl}
@@ -137,9 +137,9 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#231914] bg-white border border-[#DCCEC0] rounded-lg hover:bg-[#F5ECE2] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#1A1410] bg-white border border-[#DFD7CC] rounded-xl hover:bg-[#F3EFE9] transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Upload className="w-3.5 h-3.5 text-[#7C4D32]" />
+                <Upload className="w-3.5 h-3.5 text-[#8A5A32]" />
                 <span>{t.profile.uploadImage}</span>
               </button>
               <input
@@ -161,8 +161,8 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                       title={preset.label}
                       className={`relative w-9 h-9 rounded-lg overflow-hidden border transition-all cursor-pointer ${
                         selected
-                          ? 'border-[#4A2E20] ring-2 ring-[#4A2E20]/25'
-                          : 'border-[#DCCEC0] hover:border-[#A48E7B]'
+                          ? 'border-[#1E1612] ring-2 ring-[#1E1612]/20'
+                          : 'border-[#EAE4DC] hover:border-[#C7B9A8]'
                       }`}
                     >
                       <img
@@ -232,13 +232,13 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
             </div>
             <div
               dir="ltr"
-              className={`flex items-center border rounded-lg overflow-hidden transition-colors ${
+              className={`flex items-center border rounded-xl overflow-hidden transition-colors ${
                 profile.isCloud
-                  ? 'bg-[#F5ECE2] border-[#E5D8CA] text-[#8C7362]'
-                  : 'bg-white border-[#DCCEC0] focus-within:border-[#5C3A28] focus-within:ring-2 focus-within:ring-[#5C3A28]/14'
+                  ? 'bg-[#F6F3EE] border-[#EAE4DC] text-[#7D6E63]'
+                  : 'bg-white border-[#DFD7CC] focus-within:border-[#1E1612] focus-within:ring-2 focus-within:ring-[#1E1612]/10'
               }`}
             >
-              <span className="px-3 py-2.5 text-xs font-mono-num text-[#8C7362] bg-[#FAF5EE] border-r border-[#E5D8CA] select-none">
+              <span className="px-3 py-2.5 text-xs font-mono-num text-[#7D6E63] bg-[#F8F6F2] border-r border-[#EAE4DC] select-none">
                 ?u=
               </span>
               <input
@@ -308,10 +308,10 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   key={cat}
                   type="button"
                   onClick={() => updateField('category', cat)}
-                  className={`px-3 py-2 text-xs font-medium rounded-lg border text-center transition-colors cursor-pointer whitespace-nowrap truncate ${
+                  className={`px-3 py-2.5 text-xs font-semibold rounded-xl border text-center transition-colors cursor-pointer whitespace-nowrap truncate ${
                     active
-                      ? 'bg-[#4A2E20] text-[#FFFDF9] border-[#4A2E20]'
-                      : 'bg-white text-[#4A382E] border-[#DCCEC0] hover:border-[#A48E7B]'
+                      ? 'bg-[#1E1612] text-white border-[#1E1612]'
+                      : 'bg-white text-[#4A3E36] border-[#DFD7CC] hover:border-[#BFB0A0]'
                   }`}
                 >
                   {t.categories[cat]}
@@ -347,7 +347,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
 
         {/* Visibility & vCard Switches */}
         <div className="mt-5 flex flex-wrap items-center gap-6 pt-2">
-          <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#4A382E] cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#4A3E36] cursor-pointer select-none">
             <button
               type="button"
               role="switch"
@@ -356,7 +356,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                 updateField('isPublished', profile.isPublished === false)
               }
               className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer ${
-                profile.isPublished !== false ? 'bg-[#4A2E20]' : 'bg-[#D6C5B4]'
+                profile.isPublished !== false ? 'bg-[#1E1612]' : 'bg-[#D6CEC5]'
               }`}
             >
               <span
@@ -372,14 +372,14 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
             </span>
           </label>
 
-          <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#4A382E] cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[#4A3E36] cursor-pointer select-none">
             <button
               type="button"
               role="switch"
               aria-checked={profile.showVCard}
               onClick={() => updateField('showVCard', !profile.showVCard)}
               className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer ${
-                profile.showVCard ? 'bg-[#4A2E20]' : 'bg-[#D6C5B4]'
+                profile.showVCard ? 'bg-[#1E1612]' : 'bg-[#D6CEC5]'
               }`}
             >
               <span
@@ -393,16 +393,16 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
         </div>
       </section>
 
-      <hr className="border-[#E5D8CA]" />
+      <hr className="border-[#EFEAE3]" />
 
       {/* Section 2: Cover Banner */}
       <section>
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h3 className="font-editorial text-lg font-bold text-[#231914]">
+            <h3 className="text-base sm:text-lg font-bold text-[#1A1410] tracking-tight">
               {t.profile.coverTitle}
             </h3>
-            <p className="text-xs text-[#6E5849] mt-0.5">
+            <p className="text-xs text-[#6B5D54] mt-0.5">
               {t.profile.coverSubtitle}
             </p>
           </div>
@@ -412,7 +412,7 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
             aria-checked={profile.showCover}
             onClick={() => updateField('showCover', !profile.showCover)}
             className={`w-9 h-5 rounded-full transition-colors relative shrink-0 cursor-pointer ${
-              profile.showCover ? 'bg-[#4A2E20]' : 'bg-[#D6C5B4]'
+              profile.showCover ? 'bg-[#1E1612]' : 'bg-[#D6CEC5]'
             }`}
           >
             <span
@@ -428,9 +428,9 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
             <button
               type="button"
               onClick={() => coverInputRef.current?.click()}
-              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-[#231914] bg-white border border-[#DCCEC0] rounded-lg hover:bg-[#F5ECE2] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#1A1410] bg-white border border-[#DFD7CC] rounded-xl hover:bg-[#F3EFE9] transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Upload className="w-3.5 h-3.5 text-[#7C4D32]" />
+              <Upload className="w-3.5 h-3.5 text-[#8A5A32]" />
               <span>{t.profile.uploadCover}</span>
             </button>
             <input
@@ -450,8 +450,8 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
                   onClick={() => updateField('coverUrl', c.url)}
                   className={`relative h-10 w-16 rounded-lg overflow-hidden border transition-all cursor-pointer ${
                     selected
-                      ? 'border-[#4A2E20] ring-2 ring-[#4A2E20]/25'
-                      : 'border-[#DCCEC0] hover:border-[#A48E7B]'
+                      ? 'border-[#1E1612] ring-2 ring-[#1E1612]/20'
+                      : 'border-[#EAE4DC] hover:border-[#C7B9A8]'
                   }`}
                   title={c.label}
                 >
@@ -473,14 +473,14 @@ export const ProfileEditor: React.FC<ProfileEditorProps> = ({
         )}
       </section>
 
-      <hr className="border-[#E5D8CA]" />
+      <hr className="border-[#EFEAE3]" />
 
       {/* Section 3: Quick Contact */}
       <section>
-        <h3 className="font-editorial text-lg font-bold text-[#231914] mb-1">
+        <h3 className="text-base sm:text-lg font-bold text-[#1A1410] tracking-tight mb-1">
           {t.profile.quickContactTitle}
         </h3>
-        <p className="text-xs text-[#6E5849] mb-4">
+        <p className="text-xs text-[#6B5D54] mb-4">
           {t.profile.quickContactSubtitle}
         </p>
 

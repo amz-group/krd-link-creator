@@ -3,21 +3,21 @@
 @layer base {
   :root {
     --font-sans: "Plus Jakarta Sans", "Vazirmatn", system-ui, -apple-system, sans-serif;
-    --font-editorial: "Cormorant Garamond", "Amiri", Georgia, "Times New Roman", serif;
+    --font-editorial: "Plus Jakarta Sans", "Vazirmatn", system-ui, -apple-system, sans-serif;
     --font-latin: "Plus Jakarta Sans", "Vazirmatn", system-ui, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-    --canvas-latte: #F7F2EC;
-    --surface-crema: #FFFDF9;
-    --ink-espresso: #231914;
-    --ink-mocha: #6E5849;
-    --accent-roast: #4A2E20;
-    --accent-caramel: #A66E3E;
-    --sidebar-espresso: #1E1510;
+    --canvas-latte: #F6F4F0;
+    --surface-crema: #FFFFFF;
+    --ink-espresso: #1A1410;
+    --ink-mocha: #6B5D54;
+    --accent-roast: #241914;
+    --accent-caramel: #C08954;
+    --sidebar-espresso: #16110E;
   }
 
   html[dir="rtl"] {
     --font-sans: "Vazirmatn", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-    --font-editorial: "Amiri", "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --font-editorial: "Vazirmatn", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   }
 
   html {
@@ -25,15 +25,28 @@
     background-color: var(--canvas-latte);
     color: var(--ink-espresso);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3 {
     text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #C08954;
+    outline-offset: 2px;
   }
 }
 
 .font-editorial {
   font-family: var(--font-editorial);
+  letter-spacing: -0.02em;
 }
 
 .font-latin {
@@ -49,7 +62,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle warm scrollbars for preview and espresso sidebar */
+/* Clean, ultra-thin scrollbars */
 .preview-scroll::-webkit-scrollbar {
   width: 4px;
 }
@@ -57,7 +70,7 @@
   background: transparent;
 }
 .preview-scroll::-webkit-scrollbar-thumb {
-  background: rgba(110, 88, 73, 0.28);
+  background: rgba(107, 93, 84, 0.22);
   border-radius: 9999px;
 }
 
@@ -68,28 +81,28 @@
   background: transparent;
 }
 .espresso-scroll::-webkit-scrollbar-thumb {
-  background: rgba(212, 180, 148, 0.22);
+  background: rgba(212, 163, 115, 0.2);
   border-radius: 9999px;
 }
 
-/* Ambient espresso glow & falling link/web icon rain (compositor-only) */
+/* Calm ambient link/web drift (compositor-only, non-distracting) */
 @keyframes coffee-icon-rain {
   0% {
-    transform: translate3d(0, -12vh, 0) rotate(var(--rot-start, -10deg));
+    transform: translate3d(0, -10vh, 0) rotate(var(--rot-start, -8deg));
     opacity: 0;
   }
-  7% {
-    opacity: var(--icon-opacity, 0.58);
+  10% {
+    opacity: var(--icon-opacity, 0.12);
   }
   50% {
-    transform: translate3d(var(--sway-x, 14px), 50vh, 0) rotate(var(--rot-mid, 8deg));
-    opacity: var(--icon-opacity, 0.58);
+    transform: translate3d(var(--sway-x, 12px), 50vh, 0) rotate(var(--rot-mid, 6deg));
+    opacity: var(--icon-opacity, 0.12);
   }
-  92% {
-    opacity: var(--icon-opacity, 0.52);
+  90% {
+    opacity: var(--icon-opacity, 0.1);
   }
   100% {
-    transform: translate3d(calc(var(--sway-x, 14px) * -0.5), 112vh, 0) rotate(var(--rot-end, 20deg));
+    transform: translate3d(calc(var(--sway-x, 12px) * -0.5), 110vh, 0) rotate(var(--rot-end, 14deg));
     opacity: 0;
   }
 }
@@ -99,7 +112,7 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(24px, 16px, 0) scale(1.06);
+    transform: translate3d(18px, 12px, 0) scale(1.04);
   }
 }
 
@@ -112,7 +125,7 @@
 
 .ambient-coffee-glow {
   will-change: transform;
-  animation: coffee-glow-drift 18s ease-in-out infinite;
+  animation: coffee-glow-drift 24s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -124,7 +137,6 @@
   }
   .ambient-icon-drop {
     animation: none !important;
-    opacity: 0.28 !important;
+    opacity: 0.06 !important;
   }
 }
-

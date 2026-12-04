@@ -220,27 +220,27 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
     'w-full px-3 py-2 text-xs bg-[#2B1E17] border border-[#4D372B] rounded-lg text-[#F6EFE6] placeholder:text-[#8E7462] focus:outline-none focus:border-[#D4A373] transition-colors';
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-7 text-[#1A1410]">
       {/* Admin Header */}
-      <div className="pb-6 border-b border-[#E5D8CA] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="pb-6 border-b border-[#EAE4DC] flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7C4D32]">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8A5A32]">
             <ShieldCheck className="w-4 h-4" />
             <span>{t.adminOrders.kicker}</span>
           </div>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#231914] mt-1 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#1A1410] mt-1 tracking-tight">
             {t.adminOrders.title}
           </h1>
-          <p className="text-sm text-[#6E5849] mt-1.5 leading-relaxed max-w-2xl">
+          <p className="text-sm text-[#6B5D54] mt-1.5 leading-relaxed max-w-2xl">
             {t.adminOrders.subtitle}
           </p>
         </div>
 
         {/* Admin Identity Chip */}
-        <div className="px-4 py-2.5 rounded-xl bg-[#1E1510] text-[#F6EFE6] border border-[#3E2C22] flex items-center gap-2.5 shrink-0">
+        <div className="px-4 py-2.5 rounded-xl bg-[#16110E] text-white border border-[#2E241E] flex items-center gap-2.5 shrink-0">
           <Wallet className="w-4 h-4 text-[#D4A373]" />
           <div className="text-xs">
-            <span className="text-[#B59E8A] block text-[10px]">
+            <span className="text-[#A89688] block text-[10px]">
               {t.adminOrders.adminAccountLabel}
             </span>
             <span dir="ltr" className="font-mono-num font-semibold">
@@ -252,39 +252,39 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
 
       {/* KPI Metrics Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-2xl bg-[#FFF8EC] border border-[#E5C694]">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#7A4B14]">
+        <div className="p-5 rounded-2xl bg-white border border-[#EAE4DC]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#8A5A32]">
             <span>{t.adminOrders.kpiPending}</span>
             <Clock className="w-4 h-4" />
           </div>
-          <p className="font-mono-num text-3xl font-bold text-[#3B2316] mt-2">
+          <p className="font-mono-num text-3xl font-bold text-[#1A1410] mt-2">
             {counts.pending}
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E5D8CA]">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#2E5E42]">
+        <div className="p-5 rounded-2xl bg-white border border-[#EAE4DC]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#1D5E3A]">
             <span>{t.adminOrders.kpiApproved}</span>
             <CheckCircle2 className="w-4 h-4" />
           </div>
-          <p className="font-mono-num text-3xl font-bold text-[#231914] mt-2">
+          <p className="font-mono-num text-3xl font-bold text-[#1A1410] mt-2">
             {counts.approved}
           </p>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E5D8CA]">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#6E5849]">
+        <div className="p-5 rounded-2xl bg-white border border-[#EAE4DC]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#6B5D54]">
             <span>{t.adminOrders.kpiTotal}</span>
-            <Inbox className="w-4 h-4 text-[#7C4D32]" />
+            <Inbox className="w-4 h-4 text-[#8A5A32]" />
           </div>
-          <p className="font-mono-num text-3xl font-bold text-[#231914] mt-2">
+          <p className="font-mono-num text-3xl font-bold text-[#1A1410] mt-2">
             {counts.all}
           </p>
         </div>
       </div>
 
       {/* Live Editable Receiving Accounts Panel */}
-      <div className="p-5 rounded-2xl bg-[#1E1510] text-[#F6EFE6] border border-[#3C2B22] space-y-4">
+      <div className="p-5 rounded-2xl bg-[#16110E] text-white border border-[#2E241E] space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="space-y-1">
             <p className="text-xs font-bold text-[#D4A373]">
@@ -486,18 +486,18 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
       </div>
 
       {/* Admin Live Plan Tester Switcher */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-[#E5D8CA] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#EAE4DC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-0.5">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#231914]">
-            <Crown className="w-4 h-4 text-[#7C4D32]" />
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#1A1410]">
+            <Crown className="w-4 h-4 text-[#8A5A32]" />
             <span>{t.adminOrders.adminPlanSwitcherTitle}</span>
           </div>
-          <p className="text-xs text-[#6E5849]">
+          <p className="text-xs text-[#6B5D54]">
             {t.adminOrders.adminPlanSwitcherDesc}
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 p-1 bg-[#EFE6DC] rounded-xl border border-[#E5D8CA] shrink-0">
+        <div className="inline-flex items-center gap-1 p-1 bg-[#F6F4F0] rounded-xl border border-[#EAE4DC] shrink-0">
           {(['starter', 'pro', 'agency'] as PlanTierId[]).map((pid) => {
             const isActive = activePlan === pid;
             const isBusy = switchingPlan === pid;
@@ -509,8 +509,8 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                 onClick={() => void handleSwitchAdminPlan(pid)}
                 className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap inline-flex items-center gap-1 ${
                   isActive
-                    ? 'bg-[#4A2E20] text-[#FFFDF9] shadow-xs'
-                    : 'text-[#523E32] hover:bg-[#FFFDF9]'
+                    ? 'bg-[#1E1612] text-white'
+                    : 'text-[#5C4E44] hover:bg-white'
                 }`}
               >
                 {isBusy && <Loader2 className="w-3 h-3 animate-spin" />}
@@ -537,8 +537,8 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
             onClick={() => setFilter(tab.id)}
             className={`px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
               filter === tab.id
-                ? 'bg-[#4A2E20] text-[#FFFDF9] border-[#4A2E20]'
-                : 'bg-[#FFFDF9] text-[#523E32] border-[#E5D8CA] hover:bg-[#F5ECE2]'
+                ? 'bg-[#1E1612] text-white border-[#1E1612]'
+                : 'bg-white text-[#5C4E44] border-[#EAE4DC] hover:bg-[#F3EFE9]'
             }`}
           >
             {tab.label}
@@ -548,12 +548,12 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
 
       {/* Orders List */}
       {visibleOrders.length === 0 ? (
-        <div className="py-14 px-6 text-center rounded-2xl bg-[#FFFDF9]/92 border border-dashed border-[#D5C4B2]">
-          <Inbox className="w-8 h-8 text-[#8C7362] mx-auto mb-3" />
-          <p className="text-sm font-bold text-[#231914]">
+        <div className="py-14 px-6 text-center rounded-2xl bg-white border border-dashed border-[#DDD3C7]">
+          <Inbox className="w-8 h-8 text-[#8C7B70] mx-auto mb-3" />
+          <p className="text-sm font-semibold text-[#1A1410]">
             {t.adminOrders.emptyTitle}
           </p>
-          <p className="text-xs text-[#6E5849] mt-1 max-w-md mx-auto">
+          <p className="text-xs text-[#6B5D54] mt-1 max-w-md mx-auto">
             {t.adminOrders.emptyDesc}
           </p>
         </div>
@@ -575,11 +575,11 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18 }}
-                  className="rounded-2xl bg-[#FFFDF9] border border-[#E5D8CA] p-5 sm:p-6 shadow-[0_4px_20px_rgba(59,35,22,0.04)] space-y-4"
+                  transition={{ duration: 0.16 }}
+                  className="rounded-2xl bg-white border border-[#EAE4DC] p-5 sm:p-6 shadow-[0_2px_12px_rgba(24,16,12,0.03)] space-y-4"
                 >
                   {/* Top Row: Order Code, Plan, Price & Status */}
-                  <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#EFE4D7]">
+                  <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#EFEAE3]">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         <button
@@ -603,9 +603,9 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                           {METHOD_LABELS[order.method]}
                         </span>
                       </div>
-                      <h3 className="font-editorial text-xl font-bold text-[#231914]">
+                      <h3 className="text-lg font-bold text-[#1A1410] tracking-tight">
                         {order.planName}{' '}
-                        <span className="text-xs font-sans font-medium text-[#7E6757]">
+                        <span className="text-xs font-medium text-[#7D6E63]">
                           ({order.billing === 'yearly' ? t.pricing.yearly : t.pricing.monthly})
                         </span>
                       </h3>
@@ -614,13 +614,13 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                     <div className="text-end">
                       <span
                         dir="ltr"
-                        className="font-mono-num text-xl font-bold text-[#4A2E20] block"
+                        className="font-mono-num text-lg font-bold text-[#1A1410] block"
                       >
                         {order.amount}
                       </span>
                       <span
                         dir="ltr"
-                        className="text-[11px] font-mono-num text-[#8C7362]"
+                        className="text-[11px] font-mono-num text-[#7D6E63]"
                       >
                         {new Date(order.createdAt).toLocaleString()}
                       </span>
@@ -629,20 +629,20 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
 
                   {/* Customer & Transfer Proof Details Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                    <div className="p-3.5 rounded-xl bg-[#FAF4EC] border border-[#EDE2D4] space-y-1.5">
-                      <p className="text-[11px] font-bold text-[#7C4D32]">
+                    <div className="p-3.5 rounded-xl bg-[#F8F6F2] border border-[#EAE4DC] space-y-1.5">
+                      <p className="text-[11px] font-semibold text-[#8A5A32]">
                         {t.adminOrders.customerCol}
                       </p>
-                      <p dir="ltr" className="font-latin font-semibold text-[#231914] truncate">
+                      <p dir="ltr" className="font-latin font-semibold text-[#1A1410] truncate">
                         {order.userEmail}
                       </p>
                       {order.userHandle && (
-                        <p dir="ltr" className="font-mono-num text-[#6E5849]">
+                        <p dir="ltr" className="font-mono-num text-[#6B5D54]">
                           @{order.userHandle}
                         </p>
                       )}
                       <div className="pt-1 flex items-center gap-2 flex-wrap">
-                        <span dir="ltr" className="font-mono-num font-semibold text-[#231914]">
+                        <span dir="ltr" className="font-mono-num font-semibold text-[#1A1410]">
                           {order.phone}
                         </span>
                         <a
@@ -657,33 +657,33 @@ export const AdminOrdersView: React.FC<AdminOrdersViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-[#FAF4EC] border border-[#EDE2D4] space-y-1.5">
-                      <p className="text-[11px] font-bold text-[#7C4D32]">
+                    <div className="p-3.5 rounded-xl bg-[#F8F6F2] border border-[#EAE4DC] space-y-1.5">
+                      <p className="text-[11px] font-semibold text-[#8A5A32]">
                         {t.adminOrders.proofCol}
                       </p>
                       <div>
-                        <span className="text-[#7E6757] block text-[11px]">
+                        <span className="text-[#7D6E63] block text-[11px]">
                           {t.pricing.transactionRefLabel}:
                         </span>
                         <span
                           dir="ltr"
-                          className="font-mono-num font-bold text-[#231914] break-all"
+                          className="font-mono-num font-bold text-[#1A1410] break-all"
                         >
                           {order.transactionRef || '—'}
                         </span>
                       </div>
                       {order.note && (
                         <div className="pt-1">
-                          <span className="text-[#7E6757] block text-[11px]">
+                          <span className="text-[#7D6E63] block text-[11px]">
                             {t.pricing.noteLabel}:
                           </span>
-                          <span className="text-[#3E2A20]">{order.note}</span>
+                          <span className="text-[#3E322B]">{order.note}</span>
                         </div>
                       )}
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-[#FAF4EC] border border-[#EDE2D4] flex flex-col justify-between gap-2">
-                      <p className="text-[11px] font-bold text-[#7C4D32]">
+                    <div className="p-3.5 rounded-xl bg-[#F8F6F2] border border-[#EAE4DC] flex flex-col justify-between gap-2">
+                      <p className="text-[11px] font-semibold text-[#8A5A32]">
                         {t.adminOrders.receiptCol}
                       </p>
                       {order.receiptUrl ? (

@@ -352,7 +352,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
     paymentMethods.find((m) => m.id === paymentMethod) || paymentMethods[0];
 
   const fieldInput =
-    'w-full px-3.5 py-2.5 text-sm bg-white border border-[#DCCEC0] rounded-lg text-[#231914] placeholder:text-[#A48E7B] focus:outline-none focus:border-[#5C3A28] focus:ring-2 focus:ring-[#5C3A28]/14 transition-colors';
+    'w-full px-3.5 py-2.5 text-sm bg-white border border-[#DFD7CC] rounded-xl text-[#1A1410] placeholder:text-[#9C8E82] focus:outline-none focus:border-[#1E1612] focus:ring-2 focus:ring-[#1E1612]/10 transition-colors';
 
   const orderStatusBadge = (status: PaymentOrderStatus) => {
     if (status === 'approved') {
@@ -386,35 +386,35 @@ export const PricingView: React.FC<PricingViewProps> = ({
   return (
     <div className="space-y-8">
       {/* Header & Controls */}
-      <div className="pb-6 border-b border-[#E5D8CA] flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+      <div className="pb-6 border-b border-[#EAE4DC] flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="max-w-2xl">
           <div className="flex items-center gap-3 flex-wrap">
-            <p className="text-xs font-semibold text-[#7C4D32]">
+            <p className="text-xs font-semibold text-[#8A5A32]">
               {t.pricing.kicker}
             </p>
             {isAdmin && onOpenAdminOrders && (
               <button
                 type="button"
                 onClick={onOpenAdminOrders}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-[#F6EFE6] bg-[#1E1510] hover:bg-[#34241B] rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-white bg-[#1E1612] hover:bg-[#32241D] rounded-lg transition-colors cursor-pointer"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-[#D4A373]" />
                 <span>{t.nav.adminOrders}</span>
               </button>
             )}
           </div>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#231914] mt-1 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#1A1410] mt-1 tracking-tight">
             {t.pricing.title}
           </h1>
-          <p className="text-sm text-[#6E5849] mt-2 leading-relaxed">
+          <p className="text-sm text-[#6B5D54] mt-1.5 leading-relaxed">
             {t.pricing.subtitle}
           </p>
         </div>
 
         {/* Billing Cycle & Currency Segmented Controls */}
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <div
-            className="inline-flex items-center p-1 bg-[#EFE6DC] rounded-xl border border-[#E5D8CA]"
+            className="inline-flex items-center p-1 bg-white rounded-xl border border-[#EAE4DC]"
             role="group"
             aria-label="Billing cycle"
           >
@@ -423,8 +423,8 @@ export const PricingView: React.FC<PricingViewProps> = ({
               onClick={() => setBilling('monthly')}
               className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                 billing === 'monthly'
-                  ? 'bg-[#FFFDF9] text-[#231914] shadow-xs'
-                  : 'text-[#6E5849] hover:text-[#231914]'
+                  ? 'bg-[#1E1612] text-white'
+                  : 'text-[#6B5D54] hover:text-[#1A1410]'
               }`}
             >
               {t.pricing.monthly}
@@ -434,19 +434,23 @@ export const PricingView: React.FC<PricingViewProps> = ({
               onClick={() => setBilling('yearly')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                 billing === 'yearly'
-                  ? 'bg-[#FFFDF9] text-[#231914] shadow-xs'
-                  : 'text-[#6E5849] hover:text-[#231914]'
+                  ? 'bg-[#1E1612] text-white'
+                  : 'text-[#6B5D54] hover:text-[#1A1410]'
               }`}
             >
               <span>{t.pricing.yearly}</span>
-              <span className="text-[11px] font-bold text-[#7C4D32]">
+              <span
+                className={`text-[11px] font-bold ${
+                  billing === 'yearly' ? 'text-[#D4A373]' : 'text-[#8A5A32]'
+                }`}
+              >
                 {t.pricing.saveBadge}
               </span>
             </button>
           </div>
 
           <div
-            className="inline-flex items-center p-1 bg-[#EFE6DC] rounded-xl border border-[#E5D8CA]"
+            className="inline-flex items-center p-1 bg-white rounded-xl border border-[#EAE4DC]"
             role="group"
             aria-label="Currency"
           >
@@ -457,8 +461,8 @@ export const PricingView: React.FC<PricingViewProps> = ({
                 onClick={() => setCurrency(curr)}
                 className={`px-3 py-1.5 text-xs font-mono-num font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                   currency === curr
-                    ? 'bg-[#4A2E20] text-[#FFFDF9]'
-                    : 'text-[#6E5849] hover:text-[#231914]'
+                    ? 'bg-[#1E1612] text-white'
+                    : 'text-[#6B5D54] hover:text-[#1A1410]'
                 }`}
               >
                 {curr}
@@ -607,8 +611,8 @@ export const PricingView: React.FC<PricingViewProps> = ({
               }}
               className={`flex flex-col rounded-2xl border p-6 sm:p-7 transition-shadow ${
                 isFeatured
-                  ? 'bg-[#1E1510] text-[#F6EFE6] border-[#4D372B] shadow-lg'
-                  : 'bg-[#FFFDF9]/95 backdrop-blur-sm text-[#231914] border-[#E5D8CA]'
+                  ? 'bg-[#16110E] text-white border-[#2E241E] shadow-[0_14px_34px_rgba(22,17,14,0.16)]'
+                  : 'bg-white text-[#1A1410] border-[#EAE4DC] shadow-[0_2px_12px_rgba(24,16,12,0.03)]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -616,13 +620,13 @@ export const PricingView: React.FC<PricingViewProps> = ({
                   <span
                     className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                       isFeatured
-                        ? 'bg-[#34241B] text-[#D4A373]'
-                        : 'bg-[#F4EBE0] text-[#4A2E20]'
+                        ? 'bg-[#2A201A] text-[#D4A373]'
+                        : 'bg-[#F3EFE9] text-[#8A5A32]'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
                   </span>
-                  <h2 className="font-editorial text-2xl font-bold">
+                  <h2 className="text-xl font-bold tracking-tight">
                     {plan.data.name}
                   </h2>
                 </div>
@@ -731,8 +735,8 @@ export const PricingView: React.FC<PricingViewProps> = ({
                           ? 'bg-[#3A281E] text-[#E6BA8A] border border-[#6E4F37] cursor-default'
                           : 'bg-[#FFF4E0] text-[#7A4B14] border border-[#E2C290] cursor-default'
                         : isFeatured
-                          ? 'bg-[#D4A373] hover:bg-[#DFB285] text-[#1E1510] cursor-pointer'
-                          : 'bg-[#4A2E20] hover:bg-[#382217] text-[#FFFDF9] cursor-pointer'
+                          ? 'bg-[#D4A373] hover:bg-[#DFB285] text-[#16110E] cursor-pointer'
+                          : 'bg-[#1E1612] hover:bg-[#32241D] text-white cursor-pointer'
                   }`}
                 >
                   {isPending && <Clock className="w-3.5 h-3.5" />}
@@ -753,16 +757,16 @@ export const PricingView: React.FC<PricingViewProps> = ({
       </div>
 
       {/* Supported Local & Global Payment Methods Strip */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E5D8CA] flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5 text-xs text-[#523E32]">
-          <Wallet className="w-4 h-4 text-[#7C4D32] shrink-0" />
+      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#EAE4DC] flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5 text-xs text-[#1A1410]">
+          <Wallet className="w-4 h-4 text-[#8A5A32] shrink-0" />
           <span className="font-semibold">{t.pricing.paymentMethodLabel}:</span>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#6E5849]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#6B5D54]">
           {paymentMethods.map((m, idx) => (
             <React.Fragment key={m.id}>
               {idx > 0 && (
-                <span aria-hidden="true" className="text-[#C8B7A6]">
+                <span aria-hidden="true" className="text-[#C8BEB3]">
                   ·
                 </span>
               )}
@@ -776,11 +780,11 @@ export const PricingView: React.FC<PricingViewProps> = ({
 
       {/* Customer Payment Orders History */}
       {userId && userOrders.length > 0 && (
-        <section className="rounded-2xl bg-[#FFFDF9]/95 border border-[#E5D8CA] p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EFE4D7]">
+        <section className="rounded-2xl bg-white border border-[#EAE4DC] p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EFEAE3]">
             <div className="flex items-center gap-2">
-              <ReceiptText className="w-4 h-4 text-[#7C4D32]" />
-              <h2 className="text-sm font-bold text-[#231914]">
+              <ReceiptText className="w-4 h-4 text-[#8A5A32]" />
+              <h2 className="text-sm font-bold text-[#1A1410]">
                 {t.pricing.orderHistoryTitle}
               </h2>
             </div>
@@ -871,12 +875,12 @@ export const PricingView: React.FC<PricingViewProps> = ({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[#FFFDF9] border border-[#E5D8CA] p-6 shadow-2xl space-y-5"
+              className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-[#EAE4DC] p-6 shadow-2xl space-y-5"
             >
               {/* Modal Top Bar */}
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2 text-[11px] font-bold text-[#7C4D32]">
+                  <div className="flex items-center gap-2 text-[11px] font-semibold text-[#8A5A32]">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>
                       {checkoutStep === 1
@@ -884,10 +888,10 @@ export const PricingView: React.FC<PricingViewProps> = ({
                         : t.pricing.step2Title}
                     </span>
                   </div>
-                  <h3 className="font-editorial text-2xl font-bold text-[#231914] mt-0.5">
+                  <h3 className="text-xl font-bold text-[#1A1410] tracking-tight mt-0.5">
                     {t.pricing.modalTitle}
                   </h3>
-                  <p className="text-xs text-[#6E5849] mt-0.5">
+                  <p className="text-xs text-[#6B5D54] mt-0.5">
                     {t.pricing.modalSubtitle}
                   </p>
                 </div>
@@ -895,7 +899,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
                   type="button"
                   onClick={closeCheckoutModal}
                   aria-label={t.pricing.cancelBtn}
-                  className="p-1.5 rounded-lg text-[#7E6757] hover:text-[#231914] hover:bg-[#EFE6DC] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-[#7D6E63] hover:text-[#1A1410] hover:bg-[#F3EFE9] transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -903,21 +907,21 @@ export const PricingView: React.FC<PricingViewProps> = ({
 
               {/* Progress Bar (Step 1 / Step 2) */}
               <div className="grid grid-cols-2 gap-2">
-                <div className="h-1.5 rounded-full bg-[#4A2E20]" />
+                <div className="h-1.5 rounded-full bg-[#1E1612]" />
                 <div
                   className={`h-1.5 rounded-full transition-colors ${
-                    checkoutStep === 2 ? 'bg-[#4A2E20]' : 'bg-[#E5D8CA]'
+                    checkoutStep === 2 ? 'bg-[#1E1612]' : 'bg-[#EAE4DC]'
                   }`}
                 />
               </div>
 
               {/* Order Summary Box */}
-              <div className="p-4 rounded-xl bg-[#FAF4EC] border border-[#E5D8CA] flex items-center justify-between gap-3">
+              <div className="p-4 rounded-xl bg-[#F8F6F2] border border-[#EAE4DC] flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-bold text-[#231914]">
+                  <p className="text-sm font-bold text-[#1A1410]">
                     {t.pricing.plans[checkoutPlan].name}
                   </p>
-                  <p className="text-xs text-[#7E6757] mt-0.5">
+                  <p className="text-xs text-[#6B5D54] mt-0.5">
                     {billing === 'yearly' ? t.pricing.yearly : t.pricing.monthly}
                     {userEmail ? ` · ${userEmail}` : ''}
                   </p>
@@ -925,11 +929,11 @@ export const PricingView: React.FC<PricingViewProps> = ({
                 <div className="text-end">
                   <span
                     dir="ltr"
-                    className="font-mono-num text-lg font-bold text-[#4A2E20] block"
+                    className="font-mono-num text-lg font-bold text-[#1A1410] block"
                   >
                     {TOTAL_DUE_TABLE[checkoutPlan][currency][billing]}
                   </span>
-                  <span className="text-[11px] text-[#7E6757]">
+                  <span className="text-[11px] text-[#7D6E63]">
                     {t.pricing.transferAmountLabel}
                   </span>
                 </div>

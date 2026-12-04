@@ -12,6 +12,7 @@ import {
   BarChart3,
   Briefcase,
   Check,
+  ChevronDown,
   Cloud,
   CloudUpload,
   Copy,
@@ -24,6 +25,7 @@ import {
   LogOut,
   Menu,
   Palette,
+  Plus,
   QrCode,
   Shield,
   ShieldCheck,
@@ -237,6 +239,7 @@ export default function App() {
     DEFAULT_PAYMENT_CONFIG
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pageSwitcherOpen, setPageSwitcherOpen] = useState(false);
   const [standalonePreview, setStandalonePreview] = useState(false);
   const [mobileShowPreview, setMobileShowPreview] = useState(false);
   const [copiedQuickLink, setCopiedQuickLink] = useState(false);
@@ -855,10 +858,10 @@ export default function App() {
     layoutPrefix: string
   ) => (
     <div>
-      <p className="px-3 mb-2 text-[11px] font-semibold tracking-wide text-[#9A826E]">
+      <p className="px-3 mb-1.5 text-[11px] font-medium text-[#7D6C60]">
         {groupTitle}
       </p>
-      <div className="space-y-1">
+      <div className="space-y-0.5">
         {items.map((item) => {
           const Icon = item.icon;
           const active = section === item.id;
@@ -869,31 +872,31 @@ export default function App() {
               onClick={() => navigateSection(item.id)}
               className={`relative w-full flex items-center justify-between gap-2.5 px-3 py-2 text-[13px] rounded-xl transition-colors cursor-pointer ${
                 active
-                  ? 'text-[#F6EFE6] font-semibold'
-                  : 'text-[#C6B19E] hover:text-[#F6EFE6] hover:bg-[#2A1D16]'
+                  ? 'text-[#FFFFFF] font-semibold'
+                  : 'text-[#B8A89B] hover:text-[#FFFFFF] hover:bg-[#221A15]'
               }`}
             >
               {active && (
                 <motion.span
                   layoutId={`${layoutPrefix}-active-bg`}
-                  transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                  className="absolute inset-0 rounded-xl bg-[#34241B] border border-[#4D372B]"
+                  transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                  className="absolute inset-0 rounded-xl bg-[#271E18] border border-[#3E3027]"
                 />
               )}
               <span className="relative z-10 flex items-center gap-2.5 min-w-0">
                 <Icon
                   className={`w-4 h-4 shrink-0 transition-colors ${
-                    active ? 'text-[#D4A373]' : 'text-[#9A826E]'
+                    active ? 'text-[#D4A373]' : 'text-[#847266]'
                   }`}
                 />
                 <span className="truncate whitespace-nowrap">{item.label}</span>
               </span>
-              {typeof item.count === 'number' && (
+              {typeof item.count === 'number' && item.count > 0 && (
                 <span
                   className={`relative z-10 text-[11px] font-mono-num px-1.5 py-0.5 rounded-md ${
                     active
-                      ? 'bg-[#4A3427] text-[#F6EFE6]'
-                      : 'bg-[#281C15] text-[#A9927E]'
+                      ? 'bg-[#3E2E24] text-[#F4E6D6]'
+                      : 'bg-[#221A15] text-[#9E8B7D]'
                   }`}
                 >
                   {item.count}
@@ -908,25 +911,25 @@ export default function App() {
 
   const renderSidebarBody = (layoutPrefix: string, isMobileDrawer: boolean) => (
     <div dir={dir} className="flex flex-col h-full">
-      {/* Brand Header with Official Central Link (cLink) Logo */}
-      <div className="h-[72px] px-4 border-b border-[#33241C] flex items-center justify-between gap-2 shrink-0">
+      {/* Brand Header */}
+      <div className="h-16 px-4 border-b border-[#261D18] flex items-center justify-between gap-2 shrink-0">
         <button
           type="button"
           onClick={() => navigateSection('media')}
-          className="flex items-center gap-3 min-w-0 text-start cursor-pointer group"
+          className="flex items-center gap-2.5 min-w-0 text-start cursor-pointer group"
         >
           <img
             src="/assets/aistudio/clink_ecba390c.PNG"
             alt="Central Link (cLink)"
-            className="w-10 h-10 rounded-xl object-cover border border-[#5B402D] shadow-sm shrink-0"
+            className="w-9 h-9 rounded-xl object-cover border border-[#3F2F25] shrink-0"
           />
           <span className="min-w-0">
-            <span className="block font-editorial text-xl font-bold tracking-tight text-[#F6EFE6] group-hover:text-[#E5C198] transition-colors truncate leading-tight">
+            <span className="block text-[15px] font-bold tracking-tight text-[#FFFFFF] group-hover:text-[#E5C198] transition-colors truncate leading-tight">
               {t.brand}
             </span>
             <span
               dir="ltr"
-              className="block text-[11px] font-mono-num text-[#D4A373] tracking-wide truncate"
+              className="block text-[11px] font-mono-num text-[#C99B6D] truncate"
             >
               {t.brandShort}
             </span>
@@ -938,17 +941,103 @@ export default function App() {
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             aria-label={t.auth.close}
-            className="p-1.5 rounded-lg text-[#BFA995] hover:text-[#F6EFE6] hover:bg-[#2F2119] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#A89688] hover:text-white hover:bg-[#261D18] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         )}
       </div>
 
+      {/* 1-Click Active Page Switcher */}
+      <div className="px-3 pt-3 pb-1 shrink-0 relative">
+        <button
+          type="button"
+          onClick={() => setPageSwitcherOpen((v) => !v)}
+          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#211914] hover:bg-[#2A201A] border border-[#332720] transition-colors cursor-pointer text-start"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-lg overflow-hidden bg-[#33251D] border border-[#47352A] shrink-0 flex items-center justify-center text-[11px] font-bold text-[#E5C198]">
+              {activeProfile.avatarUrl ? (
+                <img
+                  src={activeProfile.avatarUrl}
+                  alt={activeProfile.displayName}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                (activeProfile.displayName || 'C').slice(0, 1).toUpperCase()
+              )}
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-[#F7F1EB] truncate leading-tight">
+                {activeProfile.displayName}
+              </div>
+              <div
+                dir="ltr"
+                className="text-[10px] font-mono-num text-[#A38F80] truncate"
+              >
+                @{activeProfile.handle}
+              </div>
+            </div>
+          </div>
+          <ChevronDown
+            className={`w-3.5 h-3.5 text-[#9E8B7D] shrink-0 transition-transform ${
+              pageSwitcherOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        <AnimatePresence>
+          {pageSwitcherOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.14 }}
+              className="mt-1.5 p-1.5 rounded-xl bg-[#221A15] border border-[#3A2C24] shadow-xl space-y-0.5 max-h-52 overflow-y-auto espresso-scroll"
+            >
+              {allPages.map((p) => {
+                const selected = p.id === activeProfile.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      setActivePageId(p.id);
+                      setPageSwitcherOpen(false);
+                      showToast(t.toasts.activeSwitched);
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs text-start transition-colors cursor-pointer ${
+                      selected
+                        ? 'bg-[#33261E] text-white font-semibold'
+                        : 'text-[#C6B6A9] hover:bg-[#2B211B] hover:text-white'
+                    }`}
+                  >
+                    <span className="truncate">{p.displayName}</span>
+                    {selected && <Check className="w-3.5 h-3.5 text-[#D4A373] shrink-0" />}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => {
+                  setPageSwitcherOpen(false);
+                  handleCreateBlankPage();
+                }}
+                className="w-full flex items-center gap-1.5 px-2.5 py-1.5 mt-1 border-t border-[#332720] text-xs font-semibold text-[#D4A373] hover:text-[#ECC69D] cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{t.pages.newPage}</span>
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
       {/* Navigation Groups */}
       <nav
         aria-label="Workspace sections"
-        className="flex-1 overflow-y-auto espresso-scroll px-3 py-4 space-y-5"
+        className="flex-1 overflow-y-auto espresso-scroll px-3 py-3 space-y-4"
       >
         {renderSidebarGroup(t.nav.createGroup, builderGroupItems, layoutPrefix)}
         {renderSidebarGroup(t.nav.pageGroup, pageGroupItems, layoutPrefix)}
@@ -956,13 +1045,12 @@ export default function App() {
       </nav>
 
       {/* Bottom Pinned Footer: PWA Install, Trilingual Switcher & Account */}
-      <div className="p-3.5 border-t border-[#33241C] bg-[#18100C] space-y-2.5 shrink-0">
-        {/* In-App PWA Install Button (hidden when already installed) */}
+      <div className="p-3 border-t border-[#261D18] bg-[#120E0B] space-y-2.5 shrink-0">
         <PWAInstallButton t={t} dir={dir} />
 
-        {/* Language Switcher: English (1st) · Kurdish (2nd) · Arabic (3rd) */}
+        {/* Language Switcher */}
         <div
-          className="grid grid-cols-3 gap-1 p-1 bg-[#120C09] rounded-lg border border-[#2D1F17]"
+          className="grid grid-cols-3 gap-1 p-1 bg-[#1A1410] rounded-lg border border-[#2B211B]"
           role="group"
           aria-label="Language"
         >
@@ -975,8 +1063,8 @@ export default function App() {
                 onClick={() => setLang(code)}
                 className={`py-1.5 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#3B2920] text-[#F6EFE6]'
-                    : 'text-[#9E8875] hover:text-[#E5D8CA]'
+                    ? 'bg-[#33261E] text-white'
+                    : 'text-[#968376] hover:text-[#E5D8CA]'
                 }`}
               >
                 {LANG_META[code].label}
@@ -987,13 +1075,17 @@ export default function App() {
 
         {/* Account Strip */}
         {currentUser ? (
-          <div className="flex items-center gap-2 pt-0.5">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => navigateSection('account')}
-              className="flex-1 min-w-0 flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-[#2A1D16] transition-colors text-start cursor-pointer"
+              className={`flex-1 min-w-0 flex items-center gap-2.5 p-1.5 rounded-xl transition-colors text-start cursor-pointer ${
+                section === 'account'
+                  ? 'bg-[#2A201A] border border-[#3F3027]'
+                  : 'hover:bg-[#221A15] border border-transparent'
+              }`}
             >
-              <div className="w-9 h-9 rounded-full overflow-hidden bg-[#34241B] border border-[#5B402D] shrink-0">
+              <div className="w-8 h-8 rounded-full overflow-hidden bg-[#2E221B] border border-[#49362A] shrink-0">
                 {accountPhotoUrl || currentUser.photoURL ? (
                   <img
                     src={accountPhotoUrl || currentUser.photoURL || ''}
@@ -1010,10 +1102,10 @@ export default function App() {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-semibold text-[#F6EFE6] truncate">
+                <div className="text-xs font-semibold text-white truncate leading-tight">
                   {currentUser.displayName || currentUser.email}
                 </div>
-                <div className="text-[11px] text-[#D4A373] font-medium truncate">
+                <div className="text-[10px] text-[#C99B6D] font-medium truncate mt-0.5">
                   {t.pricing.plans[activePlan].name}
                 </div>
               </div>
@@ -1024,7 +1116,7 @@ export default function App() {
               onClick={() => void handleSignOut()}
               title={t.toolbar.signOut}
               aria-label={t.toolbar.signOut}
-              className="p-2 rounded-lg text-[#BFA995] hover:text-[#F6EFE6] hover:bg-[#2F2119] transition-colors cursor-pointer shrink-0"
+              className="p-2 rounded-lg text-[#968376] hover:text-white hover:bg-[#221A15] transition-colors cursor-pointer shrink-0"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -1037,7 +1129,7 @@ export default function App() {
               setMobileMenuOpen(false);
               setAuthModalOpen(true);
             }}
-            className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 text-xs font-semibold text-[#1E1510] bg-[#D4A373] hover:bg-[#DFB285] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 text-xs font-semibold text-[#16110E] bg-[#D4A373] hover:bg-[#DFB285] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
           >
             <LogIn className="w-3.5 h-3.5" />
             <span>{t.toolbar.signIn}</span>
@@ -1223,9 +1315,9 @@ export default function App() {
       <AmbientBackdrop />
 
       {/* Outer physical LTR flex shell keeps the Espresso Sidebar firmly on the LEFT in all languages */}
-      <div dir="ltr" className="relative z-10 min-h-screen flex text-[#231914]">
-        {/* Desktop Physical Left Espresso Sidebar */}
-        <aside className="hidden lg:flex lg:flex-col w-[264px] shrink-0 sticky top-0 h-screen bg-[#1E1510] text-[#F6EFE6] border-r border-[#33241C] z-20">
+      <div dir="ltr" className="relative z-10 min-h-screen flex text-[#1A1410]">
+        {/* Desktop Physical Left Matte-Espresso Sidebar */}
+        <aside className="hidden lg:flex lg:flex-col w-[252px] shrink-0 sticky top-0 h-screen bg-[#16110E] text-[#F6EFE6] border-r border-[#261D18] z-20">
           {renderSidebarBody('desktop-nav', false)}
         </aside>
 
@@ -1237,16 +1329,16 @@ export default function App() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.18 }}
+                transition={{ duration: 0.16 }}
                 onClick={() => setMobileMenuOpen(false)}
-                className="fixed inset-0 bg-[#140D09]/65 backdrop-blur-[2px]"
+                className="fixed inset-0 bg-[#120D0A]/65 backdrop-blur-[2px]"
               />
               <motion.aside
                 initial={{ x: '-100%' }}
                 animate={{ x: 0 }}
                 exit={{ x: '-100%' }}
-                transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-                className="relative z-10 w-[276px] max-w-[85vw] h-full bg-[#1E1510] text-[#F6EFE6] border-r border-[#33241C] shadow-2xl"
+                transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                className="relative z-10 w-[268px] max-w-[85vw] h-full bg-[#16110E] text-[#F6EFE6] border-r border-[#261D18] shadow-2xl"
               >
                 {renderSidebarBody('mobile-nav', true)}
               </motion.aside>
@@ -1256,27 +1348,32 @@ export default function App() {
 
         {/* Main Right-Hand Content Column (follows active language direction RTL/LTR) */}
         <div dir={dir} className="flex-1 min-w-0 flex flex-col">
-          {/* Sleek Workspace Top Bar */}
-          <header className="sticky top-0 z-20 h-16 bg-[#FFFDF9]/85 backdrop-blur-md border-b border-[#E5D8CA]/90 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          {/* Clean Frosted-White Workspace Header */}
+          <header className="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur-md border-b border-[#EAE4DC] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open menu"
-                className="lg:hidden p-2 -ms-1 rounded-lg text-[#523E32] hover:text-[#231914] hover:bg-[#EFE6DC] transition-colors cursor-pointer shrink-0"
+                className="lg:hidden p-2 -ms-1 rounded-lg text-[#5C4E44] hover:text-[#1A1410] hover:bg-[#F3EFE9] transition-colors cursor-pointer shrink-0"
               >
                 <Menu className="w-5 h-5" />
               </button>
 
               <div className="min-w-0 flex items-center gap-2.5">
-                <span className="font-editorial text-lg sm:text-xl font-bold text-[#231914] truncate">
+                <h1 className="text-base sm:text-lg font-bold text-[#1A1410] tracking-tight truncate">
                   {sectionLabelMap[section]}
-                </span>
-                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#7E6757] truncate">
+                </h1>
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#7D6E63] truncate">
                   <span aria-hidden="true">·</span>
-                  <span dir="ltr" className="font-mono-num text-[#6E5849]">
+                  <button
+                    type="button"
+                    onClick={handleCopyQuickLink}
+                    dir="ltr"
+                    className="font-mono-num text-[#5C4E44] hover:text-[#1A1410] transition-colors cursor-pointer"
+                  >
                     @{activeProfile.handle}
-                  </span>
+                  </button>
                   <span aria-hidden="true">·</span>
                   <span>
                     {activeProfile.isCloud
@@ -1287,23 +1384,33 @@ export default function App() {
               </div>
             </div>
 
-            {/* Strictly 2 Concise Primary Actions */}
+            {/* Clean Primary & Secondary Actions */}
             <div className="flex items-center gap-2 shrink-0">
+              <motion.button
+                whileTap={{ scale: 0.98 }}
+                type="button"
+                onClick={openStandaloneMode}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A1410] bg-white hover:bg-[#F6F4F0] border border-[#E2DAD0] rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Eye className="w-3.5 h-3.5 text-[#6B5D54]" />
+                <span className="hidden sm:inline">{t.nav.viewPage}</span>
+              </motion.button>
+
               {currentUser ? (
                 <motion.button
                   whileTap={{ scale: 0.98 }}
                   type="button"
                   disabled={isPublishing || (activeProfile.isCloud && !isDirty)}
                   onClick={() => void handlePublishOrSave()}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 ${
                     activeProfile.isCloud && !isDirty
-                      ? 'bg-[#EFE6DC] text-[#6E5849] cursor-default'
-                      : 'bg-[#4A2E20] text-[#FFFDF9] hover:bg-[#382217] cursor-pointer'
+                      ? 'bg-[#F3EFE9] text-[#7D6E63] cursor-default'
+                      : 'bg-[#1E1612] text-white hover:bg-[#32241D] cursor-pointer shadow-xs'
                   }`}
                 >
                   {activeProfile.isCloud && !isDirty ? (
                     <>
-                      <Cloud className="w-3.5 h-3.5 text-[#7C4D32]" />
+                      <Cloud className="w-3.5 h-3.5 text-[#8A6240]" />
                       <span className="hidden sm:inline">{t.toolbar.saved}</span>
                     </>
                   ) : (
@@ -1324,53 +1431,76 @@ export default function App() {
                   whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={() => setAuthModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] rounded-lg hover:bg-[#382217] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1E1612] rounded-xl hover:bg-[#32241D] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
                 >
                   <CloudUpload className="w-3.5 h-3.5" />
                   <span>{t.toolbar.publishPage}</span>
                 </motion.button>
               )}
-
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                type="button"
-                onClick={openStandaloneMode}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#FFFDF9] bg-[#231914] rounded-lg hover:bg-[#38271E] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <Eye className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{t.nav.viewPage}</span>
-              </motion.button>
             </div>
           </header>
 
           {/* Main Animated Section Viewport */}
-          <main className="flex-1 w-full max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-8">
+          <main className="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7">
             <AnimatePresence mode="wait">
               {isBuilderSection ? (
                 <motion.div
                   key={`builder-${section}`}
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.18, ease: EASE_SMOOTH }}
-                  className="space-y-6"
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+                  className="space-y-5"
                 >
-                  {/* Clean Mobile Edit / Preview Switch (< xl) */}
-                  <div className="flex xl:hidden items-center justify-between gap-3">
-                    <p className="text-xs text-[#6E5849] truncate">
-                      {t.studio.activePage}:{' '}
-                      <span className="font-semibold text-[#231914]">
-                        {activeProfile.displayName}
-                      </span>
-                    </p>
-                    <div className="inline-flex items-center gap-1 p-1 bg-[#EFE6DC] rounded-lg border border-[#E5D8CA] shrink-0">
+                  {/* Instant 1-Click Studio Mode Tabs + Mobile Preview Switch */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-1 p-1 bg-white border border-[#EAE4DC] rounded-xl shadow-[0_1px_4px_rgba(24,16,12,0.03)] overflow-x-auto max-w-full">
+                      {(
+                        [
+                          { id: 'media', label: t.nav.media, icon: Tv },
+                          { id: 'business', label: t.nav.business, icon: Briefcase },
+                          { id: 'menu', label: t.nav.menu, icon: UtensilsCrossed },
+                          { id: 'profile', label: t.nav.profile, icon: User },
+                          { id: 'design', label: t.nav.design, icon: Palette },
+                        ] as Array<{
+                          id: WorkspaceSection;
+                          label: string;
+                          icon: React.FC<{ className?: string }>;
+                        }>
+                      ).map((tab) => {
+                        const TabIcon = tab.icon;
+                        const active = section === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => navigateSection(tab.id)}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                              active
+                                ? 'bg-[#1E1612] text-white'
+                                : 'text-[#6B5D54] hover:text-[#1A1410] hover:bg-[#F6F4F0]'
+                            }`}
+                          >
+                            <TabIcon
+                              className={`w-3.5 h-3.5 ${
+                                active ? 'text-[#D4A373]' : 'text-[#8C7B70]'
+                              }`}
+                            />
+                            <span>{tab.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Clean Mobile Edit / Preview Toggle (< xl) */}
+                    <div className="inline-flex xl:hidden items-center gap-1 p-1 bg-white rounded-xl border border-[#EAE4DC] shrink-0">
                       <button
                         type="button"
                         onClick={() => setMobileShowPreview(false)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
+                        className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer whitespace-nowrap ${
                           !mobileShowPreview
-                            ? 'bg-[#FFFDF9] text-[#231914] shadow-xs'
-                            : 'text-[#6E5849]'
+                            ? 'bg-[#1E1612] text-white'
+                            : 'text-[#6B5D54]'
                         }`}
                       >
                         {t.studio.editMode}
@@ -1378,10 +1508,10 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setMobileShowPreview(true)}
-                        className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
+                        className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer whitespace-nowrap ${
                           mobileShowPreview
-                            ? 'bg-[#FFFDF9] text-[#231914] shadow-xs'
-                            : 'text-[#6E5849]'
+                            ? 'bg-[#1E1612] text-white'
+                            : 'text-[#6B5D54]'
                         }`}
                       >
                         <Smartphone className="w-3.5 h-3.5" />
@@ -1390,19 +1520,13 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Focused 2-Column Studio Grid: Clean Dedicated Editor + Sticky Live Phone Preview */}
-                  <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_372px] gap-8 items-start">
-                    {/* Single Focused Editor Sheet — Distinct Surface Per Studio */}
+                  {/* Focused 2-Column Studio Grid: Crisp Unified White Editor + Sleek iPhone Live Preview */}
+                  <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_364px] gap-7 items-start">
+                    {/* Unified Porcelain-White Studio Sheet */}
                     <section
-                      className={`rounded-2xl p-5 sm:p-7 transition-colors ${
-                        section === 'media'
-                          ? 'bg-[#1B130F] text-[#F6EFE6] border border-[#3C2B22] shadow-[0_14px_40px_rgba(20,12,8,0.28)]'
-                          : section === 'business'
-                            ? 'bg-white/98 backdrop-blur-sm text-[#1F1A17] border border-[#D8CBBF] shadow-[0_6px_28px_rgba(46,30,21,0.06)]'
-                            : section === 'menu'
-                              ? 'bg-[#FCF6EC]/96 backdrop-blur-sm text-[#2A1C14] border-2 border-[#D4BFA8] shadow-[0_8px_32px_rgba(74,46,27,0.08)]'
-                              : 'bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E5D8CA] shadow-[0_6px_28px_rgba(59,35,22,0.05)]'
-                      } ${mobileShowPreview ? 'hidden xl:block' : 'block'}`}
+                      className={`rounded-2xl bg-white border border-[#EAE4DC] p-5 sm:p-7 shadow-[0_2px_16px_rgba(24,16,12,0.04)] ${
+                        mobileShowPreview ? 'hidden xl:block' : 'block'
+                      }`}
                     >
                       {(section === 'media' || section === 'business') && (
                         <BlocksEditor
@@ -1463,36 +1587,35 @@ export default function App() {
                         mobileShowPreview ? 'flex' : 'hidden xl:flex'
                       }`}
                     >
-                      {/* Roasted Espresso Phone Bezel */}
-                      <div className="w-full max-w-[356px] rounded-[36px] p-2.5 bg-[#1E1510] shadow-lg border border-[#38271E]">
-                        <div className="w-24 h-4 bg-[#1E1510] rounded-b-xl mx-auto mb-1 flex items-center justify-center">
-                          <span className="w-10 h-1 rounded-full bg-[#4A3529]" />
-                        </div>
-                        <div className="w-full h-[620px] rounded-[26px] overflow-y-auto preview-scroll bg-white">
-                          <BioPageView
-                            profile={activeProfile}
-                            mode="preview"
-                            lang={lang}
-                            t={t}
-                            hideFooter={PLAN_LIMITS[activePlan].whiteLabel}
-                            onBlockClick={(blk) => {
-                              recordBlockClick(activeProfile.id, blk);
-                              showToast(t.toasts.clickRecorded(blk.title));
-                            }}
-                            onShareClick={handleCopyQuickLink}
-                          />
+                      {/* Sculpted Titanium-Espresso iPhone Frame */}
+                      <div className="w-full max-w-[348px] rounded-[42px] p-2.5 bg-[#16110E] shadow-[0_22px_48px_rgba(22,17,14,0.18)] ring-1 ring-[#3A2E27]">
+                        <div className="relative w-full h-[630px] rounded-[33px] overflow-hidden bg-white">
+                          {/* Subtle Dynamic Island */}
+                          <div className="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-24 h-5 rounded-full bg-[#120D0A]/90 flex items-center justify-end px-2">
+                            <span className="w-2 h-2 rounded-full bg-[#2B221D]" />
+                          </div>
+                          <div className="w-full h-full overflow-y-auto preview-scroll pt-3">
+                            <BioPageView
+                              profile={activeProfile}
+                              mode="preview"
+                              lang={lang}
+                              t={t}
+                              hideFooter={PLAN_LIMITS[activePlan].whiteLabel}
+                              onBlockClick={(blk) => {
+                                recordBlockClick(activeProfile.id, blk);
+                                showToast(t.toasts.clickRecorded(blk.title));
+                              }}
+                              onShareClick={handleCopyQuickLink}
+                            />
+                          </div>
                         </div>
                       </div>
 
-                      <p className="mt-3 text-[11px] text-[#7E6757]">
-                        {t.studio.mobileCaption}
-                      </p>
-
-                      {/* Compact Share Bar Under Phone */}
-                      <div className="mt-2.5 w-full max-w-[356px] flex items-center justify-between gap-2 px-3.5 py-2.5 bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E5D8CA] rounded-xl">
+                      {/* Clean Share & QR Bar Under Phone */}
+                      <div className="mt-3.5 w-full max-w-[348px] flex items-center justify-between gap-2 px-3.5 py-2.5 bg-white border border-[#EAE4DC] rounded-xl shadow-[0_1px_6px_rgba(24,16,12,0.03)]">
                         <span
                           dir="ltr"
-                          className="text-xs font-mono-num text-[#6E5849] truncate"
+                          className="text-xs font-mono-num text-[#6B5D54] truncate"
                         >
                           ?u={activeProfile.handle}
                         </span>
@@ -1501,11 +1624,11 @@ export default function App() {
                           <button
                             type="button"
                             onClick={handleCopyQuickLink}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#231914] bg-[#EFE6DC] hover:bg-[#E5D8CA] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#1A1410] bg-[#F3EFE9] hover:bg-[#E7E0D7] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                           >
                             {copiedQuickLink ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-[#4A2E20]" />
+                                <Check className="w-3.5 h-3.5 text-[#8A5A32]" />
                                 <span>{t.studio.copied}</span>
                               </>
                             ) : (
@@ -1520,7 +1643,7 @@ export default function App() {
                             type="button"
                             onClick={() => navigateSection('share')}
                             title={t.nav.share}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] hover:bg-[#382217] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-white bg-[#1E1612] hover:bg-[#32241D] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                           >
                             <QrCode className="w-3.5 h-3.5" />
                             <span>QR</span>
