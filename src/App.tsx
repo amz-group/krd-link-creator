@@ -1348,8 +1348,8 @@ export default function App() {
 
         {/* Main Right-Hand Content Column (follows active language direction RTL/LTR) */}
         <div dir={dir} className="flex-1 min-w-0 flex flex-col">
-          {/* Clean Frosted-White Workspace Header */}
-          <header className="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur-md border-b border-[#EAE4DC] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          {/* Minimal Classic Workspace Header */}
+          <header className="sticky top-0 z-20 h-14 bg-white/95 backdrop-blur-sm border-b border-[#EAE4DC] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
@@ -1360,41 +1360,34 @@ export default function App() {
                 <Menu className="w-5 h-5" />
               </button>
 
-              <div className="min-w-0 flex items-center gap-2.5">
-                <h1 className="text-base sm:text-lg font-bold text-[#1A1410] tracking-tight truncate">
+              <div className="min-w-0 flex items-center gap-2">
+                <h1 className="text-[15px] font-bold text-[#1A1410] tracking-tight truncate">
                   {sectionLabelMap[section]}
                 </h1>
-                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#7D6E63] truncate">
-                  <span aria-hidden="true">·</span>
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#8A7B70] truncate">
+                  <span aria-hidden="true">/</span>
                   <button
                     type="button"
                     onClick={handleCopyQuickLink}
                     dir="ltr"
-                    className="font-mono-num text-[#5C4E44] hover:text-[#1A1410] transition-colors cursor-pointer"
+                    className="font-mono-num text-[#6B5D54] hover:text-[#1A1410] transition-colors cursor-pointer"
                   >
                     @{activeProfile.handle}
                   </button>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {activeProfile.isCloud
-                      ? t.studio.published
-                      : t.studio.localDraft}
-                  </span>
                 </span>
               </div>
             </div>
 
             {/* Clean Primary & Secondary Actions */}
             <div className="flex items-center gap-2 shrink-0">
-              <motion.button
-                whileTap={{ scale: 0.98 }}
+              <button
                 type="button"
                 onClick={openStandaloneMode}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A1410] bg-white hover:bg-[#F6F4F0] border border-[#E2DAD0] rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1A1410] bg-white hover:bg-[#F5F2EC] border border-[#E2DAD0] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Eye className="w-3.5 h-3.5 text-[#6B5D54]" />
                 <span className="hidden sm:inline">{t.nav.viewPage}</span>
-              </motion.button>
+              </button>
 
               {currentUser ? (
                 <motion.button
@@ -1441,65 +1434,26 @@ export default function App() {
           </header>
 
           {/* Main Animated Section Viewport */}
-          <main className="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7">
+          <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <AnimatePresence mode="wait">
               {isBuilderSection ? (
                 <motion.div
                   key={`builder-${section}`}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16, ease: EASE_SMOOTH }}
-                  className="space-y-5"
+                  transition={{ duration: 0.14, ease: EASE_SMOOTH }}
+                  className="space-y-4"
                 >
-                  {/* Instant 1-Click Studio Mode Tabs + Mobile Preview Switch */}
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-1 p-1 bg-white border border-[#EAE4DC] rounded-xl shadow-[0_1px_4px_rgba(24,16,12,0.03)] overflow-x-auto max-w-full">
-                      {(
-                        [
-                          { id: 'media', label: t.nav.media, icon: Tv },
-                          { id: 'business', label: t.nav.business, icon: Briefcase },
-                          { id: 'menu', label: t.nav.menu, icon: UtensilsCrossed },
-                          { id: 'profile', label: t.nav.profile, icon: User },
-                          { id: 'design', label: t.nav.design, icon: Palette },
-                        ] as Array<{
-                          id: WorkspaceSection;
-                          label: string;
-                          icon: React.FC<{ className?: string }>;
-                        }>
-                      ).map((tab) => {
-                        const TabIcon = tab.icon;
-                        const active = section === tab.id;
-                        return (
-                          <button
-                            key={tab.id}
-                            type="button"
-                            onClick={() => navigateSection(tab.id)}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                              active
-                                ? 'bg-[#1E1612] text-white'
-                                : 'text-[#6B5D54] hover:text-[#1A1410] hover:bg-[#F6F4F0]'
-                            }`}
-                          >
-                            <TabIcon
-                              className={`w-3.5 h-3.5 ${
-                                active ? 'text-[#D4A373]' : 'text-[#8C7B70]'
-                              }`}
-                            />
-                            <span>{tab.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Clean Mobile Edit / Preview Toggle (< xl) */}
-                    <div className="inline-flex xl:hidden items-center gap-1 p-1 bg-white rounded-xl border border-[#EAE4DC] shrink-0">
+                  {/* Mobile-only Edit / Preview Toggle (< xl) */}
+                  <div className="flex xl:hidden items-center justify-end">
+                    <div className="inline-flex items-center gap-1 p-1 bg-white rounded-lg border border-[#EAE4DC]">
                       <button
                         type="button"
                         onClick={() => setMobileShowPreview(false)}
-                        className={`px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer whitespace-nowrap ${
+                        className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
                           !mobileShowPreview
-                            ? 'bg-[#1E1612] text-white'
+                            ? 'bg-[#1C1511] text-white'
                             : 'text-[#6B5D54]'
                         }`}
                       >
@@ -1508,9 +1462,9 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setMobileShowPreview(true)}
-                        className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg cursor-pointer whitespace-nowrap ${
+                        className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
                           mobileShowPreview
-                            ? 'bg-[#1E1612] text-white'
+                            ? 'bg-[#1C1511] text-white'
                             : 'text-[#6B5D54]'
                         }`}
                       >
@@ -1520,11 +1474,11 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Focused 2-Column Studio Grid: Crisp Unified White Editor + Sleek iPhone Live Preview */}
-                  <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_364px] gap-7 items-start">
-                    {/* Unified Porcelain-White Studio Sheet */}
+                  {/* Classic 2-Column Studio Grid: Quiet White Editor + Slim Phone Preview */}
+                  <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_344px] gap-8 items-start">
+                    {/* Classic Uncluttered White Editor Canvas */}
                     <section
-                      className={`rounded-2xl bg-white border border-[#EAE4DC] p-5 sm:p-7 shadow-[0_2px_16px_rgba(24,16,12,0.04)] ${
+                      className={`rounded-xl bg-white border border-[#EAE4DC] p-5 sm:p-7 ${
                         mobileShowPreview ? 'hidden xl:block' : 'block'
                       }`}
                     >
@@ -1581,20 +1535,16 @@ export default function App() {
                       )}
                     </section>
 
-                    {/* Sticky Live Mobile Preview Column */}
+                    {/* Sticky Slim Classic Mobile Preview Column */}
                     <aside
-                      className={`xl:sticky xl:top-22 flex flex-col items-center ${
+                      className={`xl:sticky xl:top-20 flex flex-col items-center ${
                         mobileShowPreview ? 'flex' : 'hidden xl:flex'
                       }`}
                     >
-                      {/* Sculpted Titanium-Espresso iPhone Frame */}
-                      <div className="w-full max-w-[348px] rounded-[42px] p-2.5 bg-[#16110E] shadow-[0_22px_48px_rgba(22,17,14,0.18)] ring-1 ring-[#3A2E27]">
-                        <div className="relative w-full h-[630px] rounded-[33px] overflow-hidden bg-white">
-                          {/* Subtle Dynamic Island */}
-                          <div className="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-24 h-5 rounded-full bg-[#120D0A]/90 flex items-center justify-end px-2">
-                            <span className="w-2 h-2 rounded-full bg-[#2B221D]" />
-                          </div>
-                          <div className="w-full h-full overflow-y-auto preview-scroll pt-3">
+                      <div className="w-full max-w-[332px] rounded-[38px] p-2 bg-[#1A1410] shadow-[0_14px_34px_rgba(24,16,12,0.14)] ring-1 ring-[#332822]">
+                        <div className="relative w-full h-[610px] rounded-[30px] overflow-hidden bg-white">
+                          <div className="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-20 h-4 rounded-full bg-[#140F0C]/90" />
+                          <div className="w-full h-full overflow-y-auto preview-scroll pt-2">
                             <BioPageView
                               profile={activeProfile}
                               mode="preview"
@@ -1611,20 +1561,20 @@ export default function App() {
                         </div>
                       </div>
 
-                      {/* Clean Share & QR Bar Under Phone */}
-                      <div className="mt-3.5 w-full max-w-[348px] flex items-center justify-between gap-2 px-3.5 py-2.5 bg-white border border-[#EAE4DC] rounded-xl shadow-[0_1px_6px_rgba(24,16,12,0.03)]">
+                      {/* Quiet Copy & QR Strip */}
+                      <div className="mt-3 w-full max-w-[332px] flex items-center justify-between gap-2 px-3 py-2 bg-white border border-[#EAE4DC] rounded-lg">
                         <span
                           dir="ltr"
                           className="text-xs font-mono-num text-[#6B5D54] truncate"
                         >
-                          ?u={activeProfile.handle}
+                          @{activeProfile.handle}
                         </span>
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
                             onClick={handleCopyQuickLink}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#1A1410] bg-[#F3EFE9] hover:bg-[#E7E0D7] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#1A1410] bg-[#F5F2EC] hover:bg-[#EAE4DC] rounded-md transition-colors cursor-pointer whitespace-nowrap"
                           >
                             {copiedQuickLink ? (
                               <>
@@ -1643,7 +1593,7 @@ export default function App() {
                             type="button"
                             onClick={() => navigateSection('share')}
                             title={t.nav.share}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-white bg-[#1E1612] hover:bg-[#32241D] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-[#1C1511] hover:bg-[#32241D] rounded-md transition-colors cursor-pointer whitespace-nowrap"
                           >
                             <QrCode className="w-3.5 h-3.5" />
                             <span>QR</span>

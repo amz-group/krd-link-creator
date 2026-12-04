@@ -1,23 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
   ArrowUp,
-  Briefcase,
   ChevronDown,
-  ChevronUp,
   Clock,
   Copy,
-  Eye,
-  EyeOff,
   Heading,
   Image as ImageIcon,
   Link2,
   MapPin,
   MessageCircle,
+  MoreHorizontal,
   Phone,
   Plus,
-  Radio,
   Sparkles,
   Star,
   Trash2,
@@ -114,7 +110,7 @@ function buildSmartUrl(platform: PlatformId, raw: string): string {
 }
 
 const INPUT_CLASS =
-  'w-full px-3.5 py-2.5 text-sm bg-white border border-[#DFD7CC] rounded-xl text-[#1A1410] placeholder:text-[#9C8E82] focus:outline-none focus:border-[#1E1612] focus:ring-2 focus:ring-[#1E1612]/10 transition-colors';
+  'w-full px-3 py-2 text-sm bg-white border border-[#E2DAD0] rounded-lg text-[#1A1410] placeholder:text-[#A3968B] focus:outline-none focus:border-[#1C1511] transition-colors';
 
 export const BlocksEditor: React.FC<BlocksEditorProps> = ({
   profile,
@@ -132,16 +128,41 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
   const [quickTitle, setQuickTitle] = useState('');
   const [quickUrl, setQuickUrl] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setQuickPlatform(studioMode === 'media' ? 'youtube' : 'whatsapp');
     setQuickTitle('');
     setQuickUrl('');
     setExpandedId(null);
+    setMoreMenuOpen(false);
+    setContactOpen(false);
   }, [studioMode]);
+
+  useEffect(() => {
+    if (!moreMenuOpen) return;
+    const onDocClick = (ev: MouseEvent) => {
+      if (
+        moreMenuRef.current &&
+        !moreMenuRef.current.contains(ev.target as Node)
+      ) {
+        setMoreMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [moreMenuOpen]);
 
   const linkBlocks = profile.blocks.filter((b) => !isMenuItemBlock(b));
   const menuBlocks = profile.blocks.filter((b) => isMenuItemBlock(b));
+
+  const filledQuickContacts = [
+    profile.quickContact.whatsapp,
+    profile.quickContact.phone,
+    profile.quickContact.mapUrl,
+  ].filter((v) => Boolean(v?.trim())).length;
 
   const commitLinks = (
     nextLinks: BioBlock[],
@@ -186,6 +207,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
   };
 
   const addSpecialBlock = (type: BlockType) => {
+    setMoreMenuOpen(false);
     const id = `blk-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
     let newBlock: BioBlock;
 
@@ -265,6 +287,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
   };
 
   const loadStarterPack = () => {
+    setMoreMenuOpen(false);
     const now = Date.now();
     const starters: BioBlock[] = isMedia
       ? [
@@ -479,156 +502,81 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
 
   return (
     <div className="space-y-6 text-[#1A1410]">
-      {/* Clean Studio Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#EFEAE3]">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <span
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-              isMedia
-                ? 'bg-[#1E1612] text-[#D4A373]'
-                : 'bg-[#F3EAE0] text-[#8A5A32]'
-            }`}
-          >
-            {isMedia ? (
-              <Radio className="w-5 h-5" />
-            ) : (
-              <Briefcase className="w-5 h-5" />
-            )}
+      {/* Classic Minimal Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2.5 min-w-0">
+          <h2 className="text-lg font-bold text-[#1A1410] tracking-tight truncate">
+            {isMedia ? t.quickBuilder.mediaTitle : t.quickBuilder.businessTitle}
+          </h2>
+          <span className="text-xs font-mono-num text-[#8A7B70] shrink-0">
+            {linkBlocks.length}
           </span>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#1A1410] tracking-tight">
-                {isMedia
-                  ? t.quickBuilder.mediaTitle
-                  : t.quickBuilder.businessTitle}
-              </h2>
-              <span className="text-xs font-mono-num text-[#7D6E63]">
-                · {linkBlocks.length}
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-[#6B5D54] mt-1 leading-relaxed max-w-xl">
-              {isMedia
-                ? t.quickBuilder.mediaSubtitle
-                : t.quickBuilder.businessSubtitle}
-            </p>
-          </div>
         </div>
 
-        <motion.button
-          whileTap={{ scale: 0.98 }}
-          type="button"
-          onClick={loadStarterPack}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A1410] bg-[#F3EFE9] hover:bg-[#E8E1D8] rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-[#8A5A32]" />
-          <span>{t.quickBuilder.loadStarterPack}</span>
-        </motion.button>
+        {/* Single Quiet "More" Popover for Extra Blocks & Starter Pack */}
+        <div className="relative" ref={moreMenuRef}>
+          <button
+            type="button"
+            onClick={() => setMoreMenuOpen((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#5C4E44] hover:text-[#1A1410] bg-[#F7F4EF] hover:bg-[#EFEAE2] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <MoreHorizontal className="w-4 h-4" />
+            <span>{t.quickBuilder.extraBlocksLabel}</span>
+          </button>
+
+          <AnimatePresence>
+            {moreMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.12 }}
+                className="absolute end-0 mt-1.5 w-52 py-1.5 bg-white border border-[#E5DDD3] rounded-xl shadow-[0_10px_28px_rgba(24,16,12,0.1)] z-30"
+              >
+                <button
+                  type="button"
+                  onClick={() => addSpecialBlock('featured')}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-[#1A1410] hover:bg-[#F7F4EF] text-start cursor-pointer"
+                >
+                  <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
+                  <span>{t.blocks.addFeatured}</span>
+                </button>
+                {!isMedia && (
+                  <button
+                    type="button"
+                    onClick={() => addSpecialBlock('business_info')}
+                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-[#1A1410] hover:bg-[#F7F4EF] text-start cursor-pointer"
+                  >
+                    <Clock className="w-3.5 h-3.5 text-[#8A5A32]" />
+                    <span>{t.blocks.addHours}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => addSpecialBlock('heading')}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-[#1A1410] hover:bg-[#F7F4EF] text-start cursor-pointer"
+                >
+                  <Heading className="w-3.5 h-3.5 text-[#7D6E63]" />
+                  <span>{t.blocks.addHeading}</span>
+                </button>
+                <div className="my-1 border-t border-[#EFEAE2]" />
+                <button
+                  type="button"
+                  onClick={loadStarterPack}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#8A5A32] hover:bg-[#F7F4EF] text-start cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{t.quickBuilder.loadStarterPack}</span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
 
-      {/* Business Direct Contact Strip (WhatsApp · Phone · Maps) */}
-      {!isMedia && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#F8F6F2] border border-[#EAE4DC] space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-[#1A1410]">
-              {t.quickBuilder.quickContactTitle}
-            </span>
-            <span className="text-[11px] font-mono-num text-[#7D6E63]">
-              vCard · Direct
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="flex items-center gap-1.5 text-xs font-medium text-[#5C4E44] mb-1.5">
-                <MessageCircle className="w-3.5 h-3.5 text-[#8A5A32]" />
-                <span>WhatsApp</span>
-              </label>
-              <input
-                type="tel"
-                dir="ltr"
-                value={profile.quickContact.whatsapp || ''}
-                onChange={(e) => updateQuickContact('whatsapp', e.target.value)}
-                placeholder={t.quickBuilder.whatsappPlaceholder}
-                className={`${INPUT_CLASS} text-xs py-2 font-latin text-left`}
-              />
-            </div>
-
-            <div>
-              <label className="flex items-center gap-1.5 text-xs font-medium text-[#5C4E44] mb-1.5">
-                <Phone className="w-3.5 h-3.5 text-[#8A5A32]" />
-                <span>{t.platforms.phone}</span>
-              </label>
-              <input
-                type="tel"
-                dir="ltr"
-                value={profile.quickContact.phone || ''}
-                onChange={(e) => updateQuickContact('phone', e.target.value)}
-                placeholder={t.quickBuilder.phonePlaceholder}
-                className={`${INPUT_CLASS} text-xs py-2 font-latin text-left`}
-              />
-            </div>
-
-            <div>
-              <label className="flex items-center gap-1.5 text-xs font-medium text-[#5C4E44] mb-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[#8A5A32]" />
-                <span>{t.platforms.maps}</span>
-              </label>
-              <input
-                type="url"
-                dir="ltr"
-                value={profile.quickContact.mapUrl || ''}
-                onChange={(e) => updateQuickContact('mapUrl', e.target.value)}
-                placeholder={t.quickBuilder.mapPlaceholder}
-                className={`${INPUT_CLASS} text-xs py-2 font-latin text-left`}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Effortless 1-Line Quick Link Composer */}
-      <form
-        onSubmit={handleQuickAddSubmit}
-        className="p-4 sm:p-5 rounded-2xl bg-[#F8F6F2] border border-[#EAE4DC] space-y-4"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-[#1A1410]">
-            {t.quickBuilder.oneClickPlatforms}
-          </span>
-          <span className="text-xs font-medium text-[#8A5A32]">
-            {t.platforms[quickPlatform]}
-          </span>
-        </div>
-
-        {/* Clean Platform Picker */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {platformChips.map((pid) => {
-            const selected = quickPlatform === pid;
-            return (
-              <button
-                key={pid}
-                type="button"
-                onClick={() => {
-                  setQuickPlatform(pid);
-                  if (!quickTitle.trim()) {
-                    setQuickTitle(t.platforms[pid]);
-                  }
-                }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
-                  selected
-                    ? 'bg-[#1E1612] text-white border-[#1E1612]'
-                    : 'bg-white text-[#4A3E36] border-[#E3DBD1] hover:border-[#C7B9A8] hover:text-[#1A1410]'
-                }`}
-              >
-                <PlatformIcon platform={pid} className="w-3.5 h-3.5" />
-                <span>{t.platforms[pid]}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Fast Title + URL + Add Button */}
-        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.25fr_auto] gap-2.5">
+      {/* Fast Classic 1-Line Link Composer */}
+      <form onSubmit={handleQuickAddSubmit} className="space-y-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.3fr_auto] gap-2">
           <input
             type="text"
             value={quickTitle}
@@ -636,91 +584,175 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
             placeholder={t.quickBuilder.titlePlaceholder}
             className={INPUT_CLASS}
           />
-          <input
-            type="text"
-            dir="ltr"
-            value={quickUrl}
-            onChange={(e) => {
-              const val = e.target.value;
-              setQuickUrl(val);
-              const detected = detectPlatformFromUrl(val);
-              if (detected) setQuickPlatform(detected);
-            }}
-            placeholder={t.quickBuilder.urlPlaceholder}
-            className={`${INPUT_CLASS} font-latin text-left`}
-          />
-          <motion.button
-            whileTap={{ scale: 0.98 }}
+          <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-[#8A5A32]">
+              <PlatformIcon platform={quickPlatform} className="w-4 h-4" />
+            </span>
+            <input
+              type="text"
+              dir="ltr"
+              value={quickUrl}
+              onChange={(e) => {
+                const val = e.target.value;
+                setQuickUrl(val);
+                const detected = detectPlatformFromUrl(val);
+                if (detected) setQuickPlatform(detected);
+              }}
+              placeholder={t.quickBuilder.urlPlaceholder}
+              className="w-full ps-9 pe-3 py-2 text-sm bg-white border border-[#E2DAD0] rounded-lg text-[#1A1410] placeholder:text-[#A3968B] focus:outline-none focus:border-[#1C1511] transition-colors font-latin text-left"
+            />
+          </div>
+          <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#1E1612] hover:bg-[#32241D] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1C1511] hover:bg-[#32241D] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>{t.quickBuilder.addNow}</span>
-          </motion.button>
+          </button>
         </div>
 
-        {/* Quiet Special Blocks Strip */}
-        <div className="pt-3 border-t border-[#E8E1D7] flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-medium text-[#7D6E63]">
-            {t.quickBuilder.extraBlocksLabel}:
+        {/* Quiet Icon-Only Quick Platform Strip */}
+        <div className="flex items-center gap-1 flex-wrap">
+          {platformChips.map((pid) => {
+            const selected = quickPlatform === pid;
+            return (
+              <button
+                key={pid}
+                type="button"
+                title={t.platforms[pid]}
+                aria-label={t.platforms[pid]}
+                onClick={() => {
+                  setQuickPlatform(pid);
+                  if (!quickTitle.trim()) {
+                    setQuickTitle(t.platforms[pid]);
+                  }
+                }}
+                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                  selected
+                    ? 'bg-[#1C1511] text-[#E5C198]'
+                    : 'text-[#7D6E63] hover:text-[#1A1410] hover:bg-[#F5F2EC]'
+                }`}
+              >
+                <PlatformIcon platform={pid} className="w-3.5 h-3.5" />
+              </button>
+            );
+          })}
+          <span className="text-[11px] text-[#96877B] ms-1.5">
+            {t.platforms[quickPlatform]}
           </span>
-          <button
-            type="button"
-            onClick={() => addSpecialBlock('featured')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#3D312A] bg-white hover:bg-[#EFEAE3] border border-[#E3DBD1] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
-            <span>{t.blocks.addFeatured}</span>
-          </button>
-          {!isMedia && (
-            <button
-              type="button"
-              onClick={() => addSpecialBlock('business_info')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#3D312A] bg-white hover:bg-[#EFEAE3] border border-[#E3DBD1] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Clock className="w-3.5 h-3.5 text-[#8A5A32]" />
-              <span>{t.blocks.addHours}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => addSpecialBlock('heading')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#3D312A] bg-white hover:bg-[#EFEAE3] border border-[#E3DBD1] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <Heading className="w-3.5 h-3.5 text-[#7D6E63]" />
-            <span>{t.blocks.addHeading}</span>
-          </button>
         </div>
       </form>
 
-      {/* Clean Spacious Link List */}
+      {/* Collapsible Classic Business Quick Contact Row */}
+      {!isMedia && (
+        <div className="border-y border-[#EFEAE2]">
+          <button
+            type="button"
+            onClick={() => setContactOpen((v) => !v)}
+            className="w-full py-2.5 flex items-center justify-between gap-2 text-xs font-medium text-[#4A3E36] hover:text-[#1A1410] cursor-pointer"
+          >
+            <span className="flex items-center gap-2">
+              <Phone className="w-3.5 h-3.5 text-[#8A5A32]" />
+              <span>{t.quickBuilder.quickContactTitle}</span>
+              {filledQuickContacts > 0 && (
+                <span className="font-mono-num text-[11px] text-[#8A7B70]">
+                  ({filledQuickContacts}/3)
+                </span>
+              )}
+            </span>
+            <ChevronDown
+              className={`w-4 h-4 text-[#8A7B70] transition-transform ${
+                contactOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          <AnimatePresence initial={false}>
+            {contactOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.15 }}
+                className="overflow-hidden"
+              >
+                <div className="pb-4 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div>
+                    <label className="flex items-center gap-1 text-[11px] font-medium text-[#6B5D54] mb-1">
+                      <MessageCircle className="w-3 h-3 text-[#8A5A32]" />
+                      <span>WhatsApp</span>
+                    </label>
+                    <input
+                      type="tel"
+                      dir="ltr"
+                      value={profile.quickContact.whatsapp || ''}
+                      onChange={(e) =>
+                        updateQuickContact('whatsapp', e.target.value)
+                      }
+                      placeholder={t.quickBuilder.whatsappPlaceholder}
+                      className={`${INPUT_CLASS} text-xs py-1.5 font-latin text-left`}
+                    />
+                  </div>
+                  <div>
+                    <label className="flex items-center gap-1 text-[11px] font-medium text-[#6B5D54] mb-1">
+                      <Phone className="w-3 h-3 text-[#8A5A32]" />
+                      <span>{t.platforms.phone}</span>
+                    </label>
+                    <input
+                      type="tel"
+                      dir="ltr"
+                      value={profile.quickContact.phone || ''}
+                      onChange={(e) =>
+                        updateQuickContact('phone', e.target.value)
+                      }
+                      placeholder={t.quickBuilder.phonePlaceholder}
+                      className={`${INPUT_CLASS} text-xs py-1.5 font-latin text-left`}
+                    />
+                  </div>
+                  <div>
+                    <label className="flex items-center gap-1 text-[11px] font-medium text-[#6B5D54] mb-1">
+                      <MapPin className="w-3 h-3 text-[#8A5A32]" />
+                      <span>{t.platforms.maps}</span>
+                    </label>
+                    <input
+                      type="url"
+                      dir="ltr"
+                      value={profile.quickContact.mapUrl || ''}
+                      onChange={(e) =>
+                        updateQuickContact('mapUrl', e.target.value)
+                      }
+                      placeholder={t.quickBuilder.mapPlaceholder}
+                      className={`${INPUT_CLASS} text-xs py-1.5 font-latin text-left`}
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Classic Hairline Link Ledger */}
       {linkBlocks.length === 0 ? (
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="py-12 px-6 text-center border border-dashed border-[#DDD3C7] rounded-2xl bg-[#FAF8F5]"
-        >
-          <div className="w-11 h-11 rounded-xl bg-[#F3EFE9] text-[#8A5A32] flex items-center justify-center mx-auto mb-3">
-            <Link2 className="w-5 h-5" />
-          </div>
+        <div className="py-12 px-6 text-center border border-dashed border-[#E2DAD0] rounded-xl bg-[#FAF8F5]">
+          <Link2 className="w-5 h-5 text-[#8A5A32] mx-auto mb-2.5" />
           <p className="text-sm font-semibold text-[#1A1410]">
             {t.blocks.emptyTitle}
           </p>
-          <p className="text-xs text-[#6B5D54] mt-1 mb-5 max-w-sm mx-auto">
+          <p className="text-xs text-[#7D6E63] mt-1 mb-4 max-w-xs mx-auto">
             {t.blocks.emptySubtitle}
           </p>
-          <motion.button
-            whileTap={{ scale: 0.98 }}
+          <button
             type="button"
             onClick={loadStarterPack}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#1E1612] hover:bg-[#32241D] rounded-xl transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1C1511] hover:bg-[#32241D] rounded-lg transition-colors cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#D4A373]" />
             <span>{t.quickBuilder.loadStarterPack}</span>
-          </motion.button>
-        </motion.div>
+          </button>
+        </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="divide-y divide-[#EFEAE2] border-t border-[#EFEAE2]">
           <AnimatePresence initial={false}>
             {linkBlocks.map((block, index) => {
               const isExpanded = expandedId === block.id;
@@ -728,20 +760,14 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                 <motion.div
                   key={block.id}
                   layout="position"
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  className={`rounded-xl border overflow-hidden transition-colors ${
-                    !block.active
-                      ? 'bg-[#FAF8F5] border-[#EAE4DC] opacity-65'
-                      : isExpanded
-                        ? 'bg-white border-[#C8B8A6] shadow-[0_4px_16px_rgba(24,16,12,0.05)]'
-                        : 'bg-white border-[#EAE4DC] hover:border-[#D5C9BC]'
-                  }`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.14 }}
+                  className={!block.active ? 'opacity-55' : ''}
                 >
-                  {/* Summary Row */}
-                  <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+                  {/* Clean Minimal Summary Row */}
+                  <div className="flex items-center justify-between gap-3 py-3 group">
                     <button
                       type="button"
                       onClick={() =>
@@ -750,10 +776,10 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                       className="flex items-center gap-3 min-w-0 flex-1 text-start cursor-pointer"
                     >
                       <span
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                           block.highlight
-                            ? 'bg-[#1E1612] text-[#D4A373]'
-                            : 'bg-[#F6F3EE] text-[#4A3B31]'
+                            ? 'bg-[#1C1511] text-[#D4A373]'
+                            : 'bg-[#F5F2EC] text-[#4A3E36] group-hover:bg-[#ECE6DD]'
                         }`}
                       >
                         {block.type === 'heading' ? (
@@ -769,328 +795,305 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-[#1A1410] truncate">
-                            {block.title || t.blocks.untitled}
-                          </span>
-                          {!block.active && (
-                            <span className="text-[11px] font-medium text-[#8A5A32] shrink-0">
-                              · {t.blocks.hiddenLabel}
-                            </span>
-                          )}
+                        <div className="text-sm font-medium text-[#1A1410] truncate">
+                          {block.title || t.blocks.untitled}
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs text-[#7D6E63] truncate mt-0.5">
-                          <span>{t.blockTypes[block.type]}</span>
-                          {block.type !== 'heading' && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span>{t.platforms[block.platform]}</span>
-                            </>
-                          )}
-                          {block.url && block.type !== 'heading' && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span
-                                dir="ltr"
-                                className="font-mono-num text-[11px] truncate text-[#96867A]"
-                              >
-                                {block.url.replace(/^https?:\/\//, '')}
-                              </span>
-                            </>
-                          )}
-                        </div>
+                        {block.type !== 'heading' && block.url && (
+                          <div
+                            dir="ltr"
+                            className="text-[11px] font-mono-num text-[#8A7B70] truncate text-left"
+                          >
+                            {block.url.replace(/^https?:\/\//, '')}
+                          </div>
+                        )}
                       </div>
                     </button>
 
-                    {/* Clean Action Icons */}
-                    <div className="flex items-center gap-0.5 shrink-0">
-                      {block.type === 'link' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateBlock(block.id, {
-                              highlight: !block.highlight,
-                            })
-                          }
-                          title={t.blocks.highlightToggle}
-                          aria-label={t.blocks.highlightToggle}
-                          className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] rounded-lg hover:bg-[#F3EFE9] transition-colors cursor-pointer"
-                        >
-                          <Star
-                            className={`w-3.5 h-3.5 ${
-                              block.highlight
-                                ? 'fill-[#C08954] text-[#C08954]'
-                                : ''
-                            }`}
-                          />
-                        </button>
-                      )}
+                    {/* Just 2 Calm Controls: Switch + Expand */}
+                    <div className="flex items-center gap-2.5 shrink-0">
                       <button
                         type="button"
-                        onClick={() => moveBlock(index, -1)}
-                        disabled={index === 0}
-                        aria-label="Move up"
-                        className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] disabled:opacity-25 rounded-lg hover:bg-[#F3EFE9] transition-colors cursor-pointer disabled:cursor-not-allowed"
-                      >
-                        <ArrowUp className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => moveBlock(index, 1)}
-                        disabled={index === linkBlocks.length - 1}
-                        aria-label="Move down"
-                        className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] disabled:opacity-25 rounded-lg hover:bg-[#F3EFE9] transition-colors cursor-pointer disabled:cursor-not-allowed"
-                      >
-                        <ArrowDown className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
+                        role="switch"
+                        aria-checked={block.active}
+                        aria-label="Toggle visibility"
                         onClick={() =>
                           updateBlock(block.id, { active: !block.active })
                         }
-                        aria-label="Toggle visibility"
-                        className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] rounded-lg hover:bg-[#F3EFE9] transition-colors cursor-pointer"
+                        className={`w-8 h-4.5 rounded-full transition-colors relative cursor-pointer ${
+                          block.active ? 'bg-[#1C1511]' : 'bg-[#DDD5CB]'
+                        }`}
                       >
-                        {block.active ? (
-                          <Eye className="w-3.5 h-3.5 text-[#5C4E44]" />
-                        ) : (
-                          <EyeOff className="w-3.5 h-3.5" />
-                        )}
+                        <span
+                          className={`block w-3.5 h-3.5 rounded-full bg-white transition-all absolute top-[2px] ${
+                            block.active ? 'end-[2px]' : 'start-[2px]'
+                          }`}
+                        />
                       </button>
+
                       <button
                         type="button"
                         onClick={() =>
                           setExpandedId(isExpanded ? null : block.id)
                         }
-                        aria-label="Expand editor"
-                        className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] rounded-lg hover:bg-[#F3EFE9] transition-colors cursor-pointer"
+                        aria-label="Edit link"
+                        className="p-1 text-[#8A7B70] hover:text-[#1A1410] rounded-md hover:bg-[#F5F2EC] transition-colors cursor-pointer"
                       >
-                        {isExpanded ? (
-                          <ChevronUp className="w-4 h-4" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4" />
-                        )}
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform ${
+                            isExpanded ? 'rotate-180 text-[#1A1410]' : ''
+                          }`}
+                        />
                       </button>
                     </div>
                   </div>
 
-                  {/* Smooth Inline Editor */}
+                  {/* Clean Inline Edit Drawer */}
                   <AnimatePresence initial={false}>
                     {isExpanded && (
                       <motion.div
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                        className="px-4 pb-4 pt-3.5 border-t border-[#EFEAE3] bg-[#FAF8F5] space-y-3.5"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.14 }}
+                        className="overflow-hidden"
                       >
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div
-                            className={
-                              block.type === 'heading' ? 'sm:col-span-2' : ''
-                            }
-                          >
-                            <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                              {block.type === 'heading'
-                                ? t.blocks.sectionTitleField
-                                : t.blocks.mainTitleField}
-                            </label>
-                            <input
-                              type="text"
-                              value={block.title}
-                              onChange={(e) =>
-                                updateBlock(block.id, { title: e.target.value })
+                        <div className="mb-3 p-4 rounded-xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div
+                              className={
+                                block.type === 'heading' ? 'sm:col-span-2' : ''
                               }
-                              className={INPUT_CLASS}
-                            />
+                            >
+                              <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                {block.type === 'heading'
+                                  ? t.blocks.sectionTitleField
+                                  : t.blocks.mainTitleField}
+                              </label>
+                              <input
+                                type="text"
+                                value={block.title}
+                                onChange={(e) =>
+                                  updateBlock(block.id, {
+                                    title: e.target.value,
+                                  })
+                                }
+                                className={INPUT_CLASS}
+                              />
+                            </div>
+
+                            {block.type !== 'heading' && (
+                              <div>
+                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                  {t.blocks.platformField}
+                                </label>
+                                <select
+                                  value={block.platform}
+                                  onChange={(e) =>
+                                    updateBlock(block.id, {
+                                      platform: e.target.value as PlatformId,
+                                    })
+                                  }
+                                  className={INPUT_CLASS}
+                                >
+                                  {ALL_PLATFORMS.map((p) => (
+                                    <option key={p} value={p}>
+                                      {t.platforms[p]}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
                           </div>
 
                           {block.type !== 'heading' && (
-                            <div>
-                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                                {t.blocks.platformField}
-                              </label>
-                              <select
-                                value={block.platform}
-                                onChange={(e) =>
-                                  updateBlock(block.id, {
-                                    platform: e.target.value as PlatformId,
-                                  })
-                                }
-                                className={INPUT_CLASS}
-                              >
-                                {ALL_PLATFORMS.map((p) => (
-                                  <option key={p} value={p}>
-                                    {t.platforms[p]}
-                                  </option>
-                                ))}
-                              </select>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div>
+                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                  {t.blocks.urlField}
+                                </label>
+                                <input
+                                  type="url"
+                                  dir="ltr"
+                                  value={block.url}
+                                  onChange={(e) =>
+                                    handleUrlChange(block, e.target.value)
+                                  }
+                                  placeholder="https://"
+                                  className={`${INPUT_CLASS} font-latin text-left`}
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                  {t.blocks.subtitleField}
+                                </label>
+                                <input
+                                  type="text"
+                                  value={block.subtitle || ''}
+                                  onChange={(e) =>
+                                    updateBlock(block.id, {
+                                      subtitle: e.target.value,
+                                    })
+                                  }
+                                  placeholder={t.blocks.subtitlePlaceholder}
+                                  className={INPUT_CLASS}
+                                />
+                              </div>
                             </div>
                           )}
-                        </div>
 
-                        {block.type !== 'heading' && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                                {t.blocks.urlField}
-                              </label>
-                              <input
-                                type="url"
-                                dir="ltr"
-                                value={block.url}
-                                onChange={(e) =>
-                                  handleUrlChange(block, e.target.value)
-                                }
-                                placeholder="https://"
-                                className={`${INPUT_CLASS} font-latin text-left`}
-                              />
-                            </div>
-
-                            <div>
-                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                                {t.blocks.subtitleField}
-                              </label>
-                              <input
-                                type="text"
-                                value={block.subtitle || ''}
-                                onChange={(e) =>
-                                  updateBlock(block.id, {
-                                    subtitle: e.target.value,
-                                  })
-                                }
-                                placeholder={t.blocks.subtitlePlaceholder}
-                                className={INPUT_CLASS}
-                              />
-                            </div>
-                          </div>
-                        )}
-
-                        {block.type === 'featured' && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                                {t.blocks.kickerField}
-                              </label>
-                              <input
-                                type="text"
-                                value={block.kicker || ''}
-                                onChange={(e) =>
-                                  updateBlock(block.id, {
-                                    kicker: e.target.value,
-                                  })
-                                }
-                                className={INPUT_CLASS}
-                              />
-                            </div>
-
-                            <div>
-                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                                {t.blocks.cardImageField}
-                              </label>
-                              <div className="flex items-center gap-2">
-                                <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1A1410] bg-white border border-[#DFD7CC] rounded-xl hover:bg-[#F3EFE9] cursor-pointer whitespace-nowrap">
-                                  <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
-                                  <span>{t.blocks.changeImage}</span>
-                                  <input
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={(e) =>
-                                      void handleThumbnailUpload(e, block.id)
-                                    }
-                                    className="hidden"
-                                  />
+                          {block.type === 'featured' && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div>
+                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                  {t.blocks.kickerField}
                                 </label>
+                                <input
+                                  type="text"
+                                  value={block.kicker || ''}
+                                  onChange={(e) =>
+                                    updateBlock(block.id, {
+                                      kicker: e.target.value,
+                                    })
+                                  }
+                                  className={INPUT_CLASS}
+                                />
+                              </div>
+
+                              <div>
+                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                  {t.blocks.cardImageField}
+                                </label>
+                                <div className="flex items-center gap-2">
+                                  <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#1A1410] bg-white border border-[#E2DAD0] rounded-lg hover:bg-[#F5F2EC] cursor-pointer whitespace-nowrap">
+                                    <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
+                                    <span>{t.blocks.changeImage}</span>
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      onChange={(e) =>
+                                        void handleThumbnailUpload(e, block.id)
+                                      }
+                                      className="hidden"
+                                    />
+                                  </label>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      updateBlock(block.id, {
+                                        thumbnailUrl:
+                                          ASSET_PATHS.thumbFeaturedReport,
+                                      })
+                                    }
+                                    className="px-2 py-2 text-xs text-[#6B5D54] hover:text-[#1A1410] cursor-pointer"
+                                  >
+                                    {t.blocks.presetImage}
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {block.type === 'business_info' && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div>
+                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                  {t.blocks.hoursField}
+                                </label>
+                                <input
+                                  type="text"
+                                  value={block.metaLeft || ''}
+                                  onChange={(e) =>
+                                    updateBlock(block.id, {
+                                      metaLeft: e.target.value,
+                                    })
+                                  }
+                                  placeholder="09:00 – 21:00"
+                                  className={INPUT_CLASS}
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                  {t.blocks.branchField}
+                                </label>
+                                <input
+                                  type="text"
+                                  value={block.metaRight || ''}
+                                  onChange={(e) =>
+                                    updateBlock(block.id, {
+                                      metaRight: e.target.value,
+                                    })
+                                  }
+                                  placeholder="Erbil"
+                                  className={INPUT_CLASS}
+                                />
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Bottom Actions Row */}
+                          <div className="pt-2.5 border-t border-[#EAE4DC] flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => moveBlock(index, -1)}
+                                disabled={index === 0}
+                                aria-label="Move up"
+                                className="p-1.5 text-[#6B5D54] hover:text-[#1A1410] disabled:opacity-30 rounded-md hover:bg-[#EFEAE2] cursor-pointer disabled:cursor-not-allowed"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => moveBlock(index, 1)}
+                                disabled={index === linkBlocks.length - 1}
+                                aria-label="Move down"
+                                className="p-1.5 text-[#6B5D54] hover:text-[#1A1410] disabled:opacity-30 rounded-md hover:bg-[#EFEAE2] cursor-pointer disabled:cursor-not-allowed"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
+                              {block.type === 'link' && (
                                 <button
                                   type="button"
                                   onClick={() =>
                                     updateBlock(block.id, {
-                                      thumbnailUrl:
-                                        ASSET_PATHS.thumbFeaturedReport,
+                                      highlight: !block.highlight,
                                     })
                                   }
-                                  className="px-2.5 py-2 text-xs font-medium text-[#6B5D54] hover:text-[#1A1410] cursor-pointer"
+                                  className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md cursor-pointer transition-colors ${
+                                    block.highlight
+                                      ? 'bg-[#1C1511] text-[#E5C198]'
+                                      : 'text-[#6B5D54] hover:bg-[#EFEAE2]'
+                                  }`}
                                 >
-                                  {t.blocks.presetImage}
+                                  <Star
+                                    className={`w-3 h-3 ${
+                                      block.highlight ? 'fill-[#D4A373]' : ''
+                                    }`}
+                                  />
+                                  <span>{t.blocks.highlightToggle}</span>
                                 </button>
-                              </div>
+                              )}
                             </div>
-                          </div>
-                        )}
 
-                        {block.type === 'business_info' && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                                {t.blocks.hoursField}
-                              </label>
-                              <input
-                                type="text"
-                                value={block.metaLeft || ''}
-                                onChange={(e) =>
-                                  updateBlock(block.id, {
-                                    metaLeft: e.target.value,
-                                  })
-                                }
-                                placeholder="09:00 – 21:00"
-                                className={INPUT_CLASS}
-                              />
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => duplicateBlock(block, index)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#5C4E44] hover:text-[#1A1410] rounded-md hover:bg-[#EFEAE2] cursor-pointer"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                                <span>{t.blocks.duplicate}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => deleteBlock(block.id)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#B42318] hover:bg-red-50 rounded-md cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>{t.blocks.delete}</span>
+                              </button>
                             </div>
-                            <div>
-                              <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                                {t.blocks.branchField}
-                              </label>
-                              <input
-                                type="text"
-                                value={block.metaRight || ''}
-                                onChange={(e) =>
-                                  updateBlock(block.id, {
-                                    metaRight: e.target.value,
-                                  })
-                                }
-                                placeholder="Erbil"
-                                className={INPUT_CLASS}
-                              />
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="pt-2.5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE4DC]">
-                          {block.type === 'link' ? (
-                            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#4A3E36] cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={Boolean(block.highlight)}
-                                onChange={(e) =>
-                                  updateBlock(block.id, {
-                                    highlight: e.target.checked,
-                                  })
-                                }
-                                className="rounded border-[#D4C7BA] accent-[#1E1612]"
-                              />
-                              <span>{t.blocks.highlightToggle}</span>
-                            </label>
-                          ) : (
-                            <span />
-                          )}
-
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => duplicateBlock(block, index)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#5C4E44] hover:text-[#1A1410] rounded-lg hover:bg-[#EFEAE3] transition-colors cursor-pointer"
-                            >
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>{t.blocks.duplicate}</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => deleteBlock(block.id)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#B42318] hover:text-[#912018] rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span>{t.blocks.delete}</span>
-                            </button>
                           </div>
                         </div>
                       </motion.div>

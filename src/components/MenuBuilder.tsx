@@ -3,10 +3,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
   ArrowUp,
+  ChevronDown,
   Crown,
-  Edit3,
-  Eye,
-  EyeOff,
   Image as ImageIcon,
   Plus,
   Sparkles,
@@ -41,7 +39,7 @@ function isMenuItem(block: BioBlock): boolean {
 }
 
 const INPUT_CLASS =
-  'w-full px-3.5 py-2.5 text-sm bg-white border border-[#DFD7CC] rounded-xl text-[#1A1410] placeholder:text-[#9C8E82] focus:outline-none focus:border-[#1E1612] focus:ring-2 focus:ring-[#1E1612]/10 transition-colors';
+  'w-full px-3 py-2 text-sm bg-white border border-[#E2DAD0] rounded-lg text-[#1A1410] placeholder:text-[#A3968B] focus:outline-none focus:border-[#1C1511] transition-colors';
 
 export const MenuBuilder: React.FC<MenuBuilderProps> = ({
   profile,
@@ -60,6 +58,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
   const [description, setDescription] = useState('');
   const [orderUrl, setOrderUrl] = useState('');
   const [photo, setPhoto] = useState<string>('');
+  const [showMoreFields, setShowMoreFields] = useState(false);
   const [activeFilter, setActiveFilter] = useState<string>('__all__');
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -307,237 +306,206 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
 
   return (
     <div className="space-y-6 text-[#1A1410]">
-      {/* Clean Menu Studio Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#EFEAE3]">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <span className="w-10 h-10 rounded-xl bg-[#F3EAE0] text-[#8A5A32] flex items-center justify-center shrink-0">
-            <UtensilsCrossed className="w-5 h-5" />
+      {/* Classic Minimal Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2.5 flex-wrap">
+          <h2 className="text-lg font-bold text-[#1A1410] tracking-tight">
+            {t.menuBuilder.title}
+          </h2>
+          <span className="text-xs font-mono-num text-[#8A7B70]">
+            {activePlan === 'starter'
+              ? t.pricing.menuQuotaLabel(menuItems.length, maxMenuItems)
+              : menuItems.length}
           </span>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#1A1410] tracking-tight">
-                {t.menuBuilder.title}
-              </h2>
-              <span className="text-xs font-mono-num text-[#7D6E63]">
-                ·{' '}
-                {activePlan === 'starter'
-                  ? t.pricing.menuQuotaLabel(menuItems.length, maxMenuItems)
-                  : t.menuBuilder.itemsCount(menuItems.length)}
-              </span>
-              {activePlan === 'starter' && menuItems.length >= maxMenuItems && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onRequireUpgrade(
-                      t.pricing.upgradeForMenuLimit(maxMenuItems)
-                    )
-                  }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-[#1E1612] hover:bg-[#32241D] rounded-lg cursor-pointer whitespace-nowrap"
-                >
-                  <Crown className="w-3 h-3 text-[#D4A373]" />
-                  <span>{t.pricing.upgradeNowBtn}</span>
-                </button>
-              )}
-            </div>
-            <p className="text-xs sm:text-sm text-[#6B5D54] mt-1 leading-relaxed max-w-xl">
-              {t.menuBuilder.subtitle}
-            </p>
-          </div>
+          {activePlan === 'starter' && menuItems.length >= maxMenuItems && (
+            <button
+              type="button"
+              onClick={() =>
+                onRequireUpgrade(t.pricing.upgradeForMenuLimit(maxMenuItems))
+              }
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-[#1C1511] hover:bg-[#32241D] rounded-md cursor-pointer"
+            >
+              <Crown className="w-3 h-3 text-[#D4A373]" />
+              <span>{t.pricing.upgradeNowBtn}</span>
+            </button>
+          )}
         </div>
 
-        <motion.button
-          whileTap={{ scale: 0.98 }}
+        <button
           type="button"
           onClick={handleLoadSampleMenu}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1A1410] bg-[#F3EFE9] hover:bg-[#E8E1D8] rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#5C4E44] hover:text-[#1A1410] bg-[#F7F4EF] hover:bg-[#EFEAE2] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
         >
           <Sparkles className="w-3.5 h-3.5 text-[#8A5A32]" />
           <span>{t.menuBuilder.loadSampleMenu}</span>
-        </motion.button>
+        </button>
       </div>
 
-      {/* Crisp Dish Composer */}
-      <form
-        onSubmit={handleAddItem}
-        className="p-4 sm:p-5 rounded-2xl bg-[#F8F6F2] border border-[#EAE4DC] space-y-4"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-[#1A1410]">
-            {t.menuBuilder.addFormTitle}
-          </span>
-          <span
-            dir="ltr"
-            className="text-xs font-mono-num font-semibold text-[#8A5A32]"
-          >
-            {formatPriceLabel(price, currency)}
-          </span>
-        </div>
+      {/* Fast Classic 1-Line Dish Composer */}
+      <form onSubmit={handleAddItem} className="space-y-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-[1.3fr_0.9fr_auto] gap-2">
+          <input
+            type="text"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t.menuBuilder.itemNamePlaceholder}
+            className={INPUT_CLASS}
+          />
 
-        {/* Category Quick Selector */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {defaultCats.map((cat) => {
-            const active = category === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCategory(cat)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-[#1E1612] text-white border-[#1E1612]'
-                    : 'bg-white text-[#4A3E36] border-[#E3DBD1] hover:border-[#C7B9A8]'
-                }`}
-              >
-                {cat}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Dish Name, Price, Category */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div className="sm:col-span-5">
-            <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-              {t.menuBuilder.itemName}
-            </label>
+          <div className="flex items-stretch gap-1.5">
             <input
               type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={t.menuBuilder.itemNamePlaceholder}
-              className={INPUT_CLASS}
+              dir="ltr"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              placeholder={t.menuBuilder.pricePlaceholder}
+              className={`${INPUT_CLASS} font-mono-num text-left`}
             />
-          </div>
-
-          <div className="sm:col-span-4">
-            <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-              {t.menuBuilder.price}
-            </label>
-            <div className="flex items-stretch gap-1.5">
-              <input
-                type="text"
-                dir="ltr"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                placeholder={t.menuBuilder.pricePlaceholder}
-                className={`${INPUT_CLASS} font-mono-num text-left`}
-              />
-              <div className="inline-flex rounded-xl border border-[#DFD7CC] bg-white p-0.5 shrink-0">
-                {(['IQD', 'USD'] as MenuCurrency[]).map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setCurrency(c)}
-                    className={`px-2 py-1 text-[11px] font-semibold rounded-lg cursor-pointer transition-colors ${
-                      currency === c
-                        ? 'bg-[#1E1612] text-white'
-                        : 'text-[#6B5D54] hover:text-[#1A1410]'
-                    }`}
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
+            <div className="inline-flex rounded-lg border border-[#E2DAD0] bg-white p-0.5 shrink-0">
+              {(['IQD', 'USD'] as MenuCurrency[]).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setCurrency(c)}
+                  className={`px-2 py-1 text-[11px] font-semibold rounded-md cursor-pointer transition-colors ${
+                    currency === c
+                      ? 'bg-[#1C1511] text-white'
+                      : 'text-[#7D6E63] hover:text-[#1A1410]'
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="sm:col-span-3">
-            <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-              {t.menuBuilder.category}
-            </label>
-            <input
-              type="text"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              placeholder={t.menuBuilder.categoryPlaceholder}
-              className={INPUT_CLASS}
-            />
-          </div>
-        </div>
-
-        {/* Description & Optional Order Link */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-              {t.menuBuilder.description}
-            </label>
-            <input
-              type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder={t.menuBuilder.descriptionPlaceholder}
-              className={INPUT_CLASS}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-              {t.menuBuilder.orderUrl}
-            </label>
-            <input
-              type="url"
-              dir="ltr"
-              value={orderUrl}
-              onChange={(e) => setOrderUrl(e.target.value)}
-              placeholder={t.menuBuilder.orderUrlPlaceholder}
-              className={`${INPUT_CLASS} font-latin text-left`}
-            />
-          </div>
-        </div>
-
-        {/* Photo Upload & Submit */}
-        <div className="pt-1 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#1A1410] bg-white border border-[#DFD7CC] rounded-xl hover:bg-[#EFEAE3] transition-colors cursor-pointer whitespace-nowrap">
-              <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
-              <span>{t.menuBuilder.uploadPhoto}</span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => void handlePhotoUpload(e, setPhoto)}
-                className="hidden"
-              />
-            </label>
-            {photo && (
-              <div className="flex items-center gap-2">
-                <img
-                  src={photo}
-                  alt="Preview"
-                  className="w-10 h-10 rounded-lg object-cover border border-[#DFD7CC]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setPhoto('')}
-                  className="p-1 text-[#7D6E63] hover:text-[#B42318] cursor-pointer"
-                  aria-label={t.menuBuilder.removePhoto}
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          <motion.button
-            whileTap={{ scale: 0.98 }}
+          <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white bg-[#1E1612] hover:bg-[#32241D] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1C1511] hover:bg-[#32241D] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>{t.menuBuilder.addItem}</span>
-          </motion.button>
+          </button>
         </div>
+
+        {/* Quiet Category Chips + Optional Photo/Details Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1">
+            {defaultCats.map((cat) => {
+              const active = category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategory(cat)}
+                  className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[#1C1511] text-white'
+                      : 'text-[#6B5D54] hover:bg-[#F5F2EC]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowMoreFields((v) => !v)}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8A5A32] hover:text-[#5E3A1E] cursor-pointer whitespace-nowrap"
+          >
+            <ImageIcon className="w-3.5 h-3.5" />
+            <span>{t.menuBuilder.uploadPhoto}</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform ${
+                showMoreFields ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        </div>
+
+        {/* Optional Collapsible Photo & Description Drawer */}
+        <AnimatePresence initial={false}>
+          {showMoreFields && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.14 }}
+              className="overflow-hidden"
+            >
+              <div className="pt-2 p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <input
+                    type="text"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    placeholder={t.menuBuilder.categoryPlaceholder}
+                    className={`${INPUT_CLASS} text-xs`}
+                  />
+                  <input
+                    type="text"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder={t.menuBuilder.descriptionPlaceholder}
+                    className={`${INPUT_CLASS} text-xs`}
+                  />
+                  <input
+                    type="url"
+                    dir="ltr"
+                    value={orderUrl}
+                    onChange={(e) => setOrderUrl(e.target.value)}
+                    placeholder={t.menuBuilder.orderUrlPlaceholder}
+                    className={`${INPUT_CLASS} text-xs font-latin text-left`}
+                  />
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1A1410] bg-white border border-[#E2DAD0] rounded-lg hover:bg-[#F5F2EC] cursor-pointer">
+                    <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
+                    <span>{t.menuBuilder.uploadPhoto}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => void handlePhotoUpload(e, setPhoto)}
+                      className="hidden"
+                    />
+                  </label>
+                  {photo && (
+                    <div className="flex items-center gap-2">
+                      <img
+                        src={photo}
+                        alt="Preview"
+                        className="w-8 h-8 rounded-md object-cover border border-[#E2DAD0]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setPhoto('')}
+                        className="p-1 text-[#7D6E63] hover:text-[#B42318] cursor-pointer"
+                        aria-label={t.menuBuilder.removePhoto}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </form>
 
-      {/* Category Filter Bar */}
+      {/* Category Filter Strip */}
       {existingCategories.length > 1 && (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-[#EFEAE2] pb-3">
           <button
             type="button"
             onClick={() => setActiveFilter('__all__')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+            className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
               activeFilter === '__all__'
-                ? 'bg-[#1E1612] text-white'
-                : 'bg-[#F3EFE9] text-[#5C4E44] hover:bg-[#E7E0D7]'
+                ? 'bg-[#1C1511] text-white'
+                : 'text-[#6B5D54] hover:bg-[#F5F2EC]'
             }`}
           >
             {t.menuBuilder.allCategories} ({menuItems.length})
@@ -547,10 +515,10 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
               key={cat}
               type="button"
               onClick={() => setActiveFilter(cat)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                 activeFilter === cat
-                  ? 'bg-[#1E1612] text-white'
-                  : 'bg-[#F3EFE9] text-[#5C4E44] hover:bg-[#E7E0D7]'
+                  ? 'bg-[#1C1511] text-white'
+                  : 'text-[#6B5D54] hover:bg-[#F5F2EC]'
               }`}
             >
               {cat}
@@ -559,314 +527,286 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
         </div>
       )}
 
-      {/* Clean 2-Column Visual Dish Grid */}
+      {/* Classic Hairline Menu Ledger */}
       {visibleMenuItems.length === 0 ? (
-        <motion.div
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="py-12 px-6 text-center border border-dashed border-[#DDD3C7] rounded-2xl bg-[#FAF8F5]"
-        >
-          <div className="w-11 h-11 rounded-xl bg-[#F3EFE9] text-[#8A5A32] flex items-center justify-center mx-auto mb-3">
-            <UtensilsCrossed className="w-5 h-5" />
-          </div>
+        <div className="py-12 px-6 text-center border border-dashed border-[#E2DAD0] rounded-xl bg-[#FAF8F5]">
+          <UtensilsCrossed className="w-5 h-5 text-[#8A5A32] mx-auto mb-2.5" />
           <p className="text-sm font-semibold text-[#1A1410]">
             {t.menuBuilder.emptyTitle}
           </p>
-          <p className="text-xs text-[#6B5D54] mt-1 mb-5 max-w-sm mx-auto">
+          <p className="text-xs text-[#7D6E63] mt-1 mb-4 max-w-xs mx-auto">
             {t.menuBuilder.emptySubtitle}
           </p>
-          <motion.button
-            whileTap={{ scale: 0.98 }}
+          <button
             type="button"
             onClick={handleLoadSampleMenu}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#1E1612] hover:bg-[#32241D] rounded-xl transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1C1511] hover:bg-[#32241D] rounded-lg transition-colors cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-[#D4A373]" />
             <span>{t.menuBuilder.loadSampleMenu}</span>
-          </motion.button>
-        </motion.div>
+          </button>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="divide-y divide-[#EFEAE2] border-t border-[#EFEAE2]">
           <AnimatePresence initial={false}>
             {visibleMenuItems.map((item) => {
               const isExpanded = expandedId === item.id;
               const globalIdx = menuItems.findIndex((m) => m.id === item.id);
 
               return (
-                <motion.article
+                <motion.div
                   key={item.id}
                   layout="position"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  className={`rounded-2xl border overflow-hidden flex flex-col transition-colors ${
-                    isExpanded ? 'sm:col-span-2' : ''
-                  } ${
-                    !item.active
-                      ? 'bg-[#FAF8F5] border-[#EAE4DC] opacity-65'
-                      : item.highlight
-                        ? 'bg-white border-[#D4B08A]'
-                        : 'bg-white border-[#EAE4DC] hover:border-[#D5C9BC]'
-                  }`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.14 }}
+                  className={!item.active ? 'opacity-55' : ''}
                 >
-                  {/* Dish Image Header */}
-                  <div className="relative h-32 bg-[#F5F1EB] border-b border-[#EFEAE3] overflow-hidden">
-                    {item.thumbnailUrl ? (
-                      <img
-                        src={item.thumbnailUrl}
-                        alt={item.title}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-[#F6F3EE] text-[#B8A594]">
-                        <UtensilsCrossed className="w-7 h-7" />
-                      </div>
-                    )}
-
-                    {/* Category Label Overlay */}
-                    <span className="absolute top-2.5 start-2.5 px-2.5 py-0.5 text-[11px] font-semibold bg-[#16110E]/82 text-white rounded-lg backdrop-blur-xs">
-                      {item.metaRight || defaultCats[0]}
-                    </span>
-
-                    {/* Popular Star Toggle */}
+                  {/* Clean Classic Menu Row */}
+                  <div className="flex items-center justify-between gap-3 py-3">
                     <button
                       type="button"
                       onClick={() =>
-                        updateItem(item.id, { highlight: !item.highlight })
+                        setExpandedId(isExpanded ? null : item.id)
                       }
-                      title={t.menuBuilder.popularLabel}
-                      className="absolute top-2.5 end-2.5 p-1.5 rounded-lg bg-white/92 border border-[#EAE4DC] text-[#6B5D54] hover:text-[#1A1410] cursor-pointer"
+                      className="flex items-center gap-3 min-w-0 flex-1 text-start cursor-pointer"
                     >
-                      <Star
-                        className={`w-3.5 h-3.5 ${
-                          item.highlight
-                            ? 'fill-[#C08954] text-[#C08954]'
-                            : 'text-[#8C7B70]'
-                        }`}
-                      />
-                    </button>
-                  </div>
+                      <div className="w-10 h-10 rounded-lg overflow-hidden bg-[#F5F2EC] border border-[#EAE4DC] flex items-center justify-center shrink-0">
+                        {item.thumbnailUrl ? (
+                          <img
+                            src={item.thumbnailUrl}
+                            alt={item.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <UtensilsCrossed className="w-4 h-4 text-[#A3968B]" />
+                        )}
+                      </div>
 
-                  {/* Dish Content Body */}
-                  <div className="p-4 flex-1 flex flex-col">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-bold text-[#1A1410] leading-snug">
-                        {item.title}
-                      </h3>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-sm font-medium text-[#1A1410] truncate">
+                            {item.title}
+                          </span>
+                          {item.highlight && (
+                            <Star className="w-3 h-3 fill-[#C08954] text-[#C08954] shrink-0" />
+                          )}
+                        </div>
+                        <div className="text-[11px] text-[#8A7B70] truncate">
+                          {item.metaRight || defaultCats[0]}
+                          {item.subtitle ? ` · ${item.subtitle}` : ''}
+                        </div>
+                      </div>
+                    </button>
+
+                    <div className="flex items-center gap-2.5 shrink-0">
                       {item.metaLeft && (
                         <span
                           dir="ltr"
-                          className="font-mono-num text-xs font-bold text-[#8A5A32] shrink-0"
+                          className="font-mono-num text-xs font-semibold text-[#1A1410]"
                         >
                           {item.metaLeft}
                         </span>
                       )}
-                    </div>
 
-                    {item.subtitle && (
-                      <p className="text-xs text-[#6B5D54] mt-1 line-clamp-2 leading-relaxed">
-                        {item.subtitle}
-                      </p>
-                    )}
-
-                    {/* Card Controls Footer */}
-                    <div className="mt-auto pt-3.5 mt-3 border-t border-[#F0EBE4] flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-0.5">
-                        <button
-                          type="button"
-                          onClick={() => moveItem(item.id, -1)}
-                          disabled={globalIdx === 0}
-                          aria-label="Move up"
-                          className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] disabled:opacity-25 rounded-lg hover:bg-[#F3EFE9] cursor-pointer disabled:cursor-not-allowed"
-                        >
-                          <ArrowUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => moveItem(item.id, 1)}
-                          disabled={globalIdx === menuItems.length - 1}
-                          aria-label="Move down"
-                          className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] disabled:opacity-25 rounded-lg hover:bg-[#F3EFE9] cursor-pointer disabled:cursor-not-allowed"
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateItem(item.id, { active: !item.active })
-                          }
-                          aria-label="Toggle visibility"
-                          className="p-1.5 text-[#8C7B70] hover:text-[#1A1410] rounded-lg hover:bg-[#F3EFE9] cursor-pointer"
-                        >
-                          {item.active ? (
-                            <Eye className="w-3.5 h-3.5 text-[#5C4E44]" />
-                          ) : (
-                            <EyeOff className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedId(isExpanded ? null : item.id)
-                          }
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                            isExpanded
-                              ? 'bg-[#1E1612] text-white'
-                              : 'bg-[#F3EFE9] text-[#4A3E36] hover:bg-[#E7E0D7]'
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={item.active}
+                        aria-label="Toggle visibility"
+                        onClick={() =>
+                          updateItem(item.id, { active: !item.active })
+                        }
+                        className={`w-8 h-4.5 rounded-full transition-colors relative cursor-pointer ${
+                          item.active ? 'bg-[#1C1511]' : 'bg-[#DDD5CB]'
+                        }`}
+                      >
+                        <span
+                          className={`block w-3.5 h-3.5 rounded-full bg-white transition-all absolute top-[2px] ${
+                            item.active ? 'end-[2px]' : 'start-[2px]'
                           }`}
-                        >
-                          <Edit3 className="w-3 h-3" />
-                          <span>{t.studio.editMode}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => deleteItem(item.id)}
-                          aria-label={t.blocks.delete}
-                          className="p-1.5 text-[#B42318] hover:bg-red-50 rounded-lg cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                        />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedId(isExpanded ? null : item.id)
+                        }
+                        aria-label="Edit item"
+                        className="p-1 text-[#8A7B70] hover:text-[#1A1410] rounded-md hover:bg-[#F5F2EC] cursor-pointer"
+                      >
+                        <ChevronDown
+                          className={`w-4 h-4 transition-transform ${
+                            isExpanded ? 'rotate-180 text-[#1A1410]' : ''
+                          }`}
+                        />
+                      </button>
                     </div>
                   </div>
 
-                  {/* Expanded Inline Dish Editor */}
+                  {/* Clean Inline Edit Drawer */}
                   <AnimatePresence initial={false}>
                     {isExpanded && (
                       <motion.div
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                        className="px-4 pb-4 pt-3.5 border-t border-[#EFEAE3] bg-[#FAF8F5] space-y-3"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.14 }}
+                        className="overflow-hidden"
                       >
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          <div>
-                            <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                              {t.menuBuilder.itemName}
-                            </label>
-                            <input
-                              type="text"
-                              value={item.title}
-                              onChange={(e) =>
-                                updateItem(item.id, { title: e.target.value })
-                              }
-                              className={INPUT_CLASS}
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                              {t.menuBuilder.price}
-                            </label>
-                            <input
-                              type="text"
-                              dir="ltr"
-                              value={item.metaLeft || ''}
-                              onChange={(e) =>
-                                updateItem(item.id, {
-                                  metaLeft: e.target.value,
-                                })
-                              }
-                              className={`${INPUT_CLASS} font-mono-num text-left`}
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                              {t.menuBuilder.category}
-                            </label>
-                            <input
-                              type="text"
-                              value={item.metaRight || ''}
-                              onChange={(e) =>
-                                updateItem(item.id, {
-                                  metaRight: e.target.value,
-                                })
-                              }
-                              className={INPUT_CLASS}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div>
-                            <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                              {t.menuBuilder.description}
-                            </label>
-                            <input
-                              type="text"
-                              value={item.subtitle || ''}
-                              onChange={(e) =>
-                                updateItem(item.id, {
-                                  subtitle: e.target.value,
-                                })
-                              }
-                              className={INPUT_CLASS}
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-semibold text-[#4A3E36] mb-1">
-                              {t.menuBuilder.orderUrl}
-                            </label>
-                            <input
-                              type="url"
-                              dir="ltr"
-                              value={item.url}
-                              onChange={(e) =>
-                                updateItem(item.id, { url: e.target.value })
-                              }
-                              className={`${INPUT_CLASS} font-latin text-left`}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="pt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#EAE4DC]">
-                          <div className="flex items-center gap-2">
-                            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1A1410] bg-white border border-[#DFD7CC] rounded-xl hover:bg-[#F3EFE9] cursor-pointer whitespace-nowrap">
-                              <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
-                              <span>{t.menuBuilder.uploadPhoto}</span>
+                        <div className="mb-3 p-4 rounded-xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <div>
+                              <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                {t.menuBuilder.itemName}
+                              </label>
                               <input
-                                type="file"
-                                accept="image/*"
+                                type="text"
+                                value={item.title}
                                 onChange={(e) =>
-                                  void handlePhotoUpload(e, (url) =>
-                                    updateItem(item.id, { thumbnailUrl: url })
-                                  )
+                                  updateItem(item.id, { title: e.target.value })
                                 }
-                                className="hidden"
+                                className={INPUT_CLASS}
                               />
-                            </label>
-                            {item.thumbnailUrl && (
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                {t.menuBuilder.price}
+                              </label>
+                              <input
+                                type="text"
+                                dir="ltr"
+                                value={item.metaLeft || ''}
+                                onChange={(e) =>
+                                  updateItem(item.id, {
+                                    metaLeft: e.target.value,
+                                  })
+                                }
+                                className={`${INPUT_CLASS} font-mono-num text-left`}
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                {t.menuBuilder.category}
+                              </label>
+                              <input
+                                type="text"
+                                value={item.metaRight || ''}
+                                onChange={(e) =>
+                                  updateItem(item.id, {
+                                    metaRight: e.target.value,
+                                  })
+                                }
+                                className={INPUT_CLASS}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                              <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                {t.menuBuilder.description}
+                              </label>
+                              <input
+                                type="text"
+                                value={item.subtitle || ''}
+                                onChange={(e) =>
+                                  updateItem(item.id, {
+                                    subtitle: e.target.value,
+                                  })
+                                }
+                                className={INPUT_CLASS}
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                {t.menuBuilder.orderUrl}
+                              </label>
+                              <input
+                                type="url"
+                                dir="ltr"
+                                value={item.url}
+                                onChange={(e) =>
+                                  updateItem(item.id, { url: e.target.value })
+                                }
+                                className={`${INPUT_CLASS} font-latin text-left`}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="pt-2.5 border-t border-[#EAE4DC] flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => moveItem(item.id, -1)}
+                                disabled={globalIdx === 0}
+                                aria-label="Move up"
+                                className="p-1.5 text-[#6B5D54] hover:text-[#1A1410] disabled:opacity-30 rounded-md hover:bg-[#EFEAE2] cursor-pointer disabled:cursor-not-allowed"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => moveItem(item.id, 1)}
+                                disabled={globalIdx === menuItems.length - 1}
+                                aria-label="Move down"
+                                className="p-1.5 text-[#6B5D54] hover:text-[#1A1410] disabled:opacity-30 rounded-md hover:bg-[#EFEAE2] cursor-pointer disabled:cursor-not-allowed"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
                               <button
                                 type="button"
                                 onClick={() =>
                                   updateItem(item.id, {
-                                    thumbnailUrl: undefined,
+                                    highlight: !item.highlight,
                                   })
                                 }
-                                className="px-2.5 py-1.5 text-xs font-medium text-[#6B5D54] hover:text-[#1A1410] cursor-pointer"
+                                className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                                  item.highlight
+                                    ? 'bg-[#1C1511] text-[#E5C198]'
+                                    : 'text-[#6B5D54] hover:bg-[#EFEAE2]'
+                                }`}
                               >
-                                {t.menuBuilder.removePhoto}
+                                <Star
+                                  className={`w-3 h-3 ${
+                                    item.highlight ? 'fill-[#D4A373]' : ''
+                                  }`}
+                                />
+                                <span>{t.menuBuilder.popularLabel}</span>
                               </button>
-                            )}
-                          </div>
+                              <label className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#5C4E44] hover:text-[#1A1410] rounded-md hover:bg-[#EFEAE2] cursor-pointer">
+                                <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
+                                <span>{t.menuBuilder.uploadPhoto}</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={(e) =>
+                                    void handlePhotoUpload(e, (url) =>
+                                      updateItem(item.id, { thumbnailUrl: url })
+                                    )
+                                  }
+                                  className="hidden"
+                                />
+                              </label>
+                            </div>
 
-                          <button
-                            type="button"
-                            onClick={() => setExpandedId(null)}
-                            className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#1E1612] hover:bg-[#32241D] rounded-lg cursor-pointer"
-                          >
-                            {t.pwa.close}
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteItem(item.id)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#B42318] hover:bg-red-50 rounded-md cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>{t.blocks.delete}</span>
+                            </button>
+                          </div>
                         </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </motion.article>
+                </motion.div>
               );
             })}
           </AnimatePresence>
