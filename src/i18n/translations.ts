@@ -35,6 +35,7 @@ export interface Translations {
     design: string;
     pages: string;
     pricing: string;
+    adminOrders: string;
     account: string;
     templates: string;
     directory: string;
@@ -444,6 +445,10 @@ export interface Translations {
     missingRefError: string;
     paymentSubmittedToast: (orderCode: string) => string;
     orderCancelledToast: string;
+    signInRequiredToPay: string;
+    rejectedStatusTitle: string;
+    rejectedStatusDesc: (planName: string, note: string) => string;
+    submitFailedError: string;
     plans: {
       starter: {
         name: string;
@@ -461,6 +466,38 @@ export interface Translations {
         features: string[];
       };
     };
+  };
+  adminOrders: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    adminAccountLabel: string;
+    kpiPending: string;
+    kpiApproved: string;
+    kpiTotal: string;
+    receivingAccountsTitle: string;
+    receivingAccountsDesc: string;
+    filterPending: string;
+    filterApproved: string;
+    filterRejected: string;
+    filterAll: string;
+    emptyTitle: string;
+    emptyDesc: string;
+    customerCol: string;
+    proofCol: string;
+    receiptCol: string;
+    viewReceiptBtn: string;
+    noReceiptUploaded: string;
+    adminNotePlaceholder: string;
+    approveBtn: string;
+    rejectBtn: string;
+    statusPending: string;
+    statusApproved: string;
+    statusRejected: string;
+    statusCancelled: string;
+    approvedToast: (code: string, planName: string) => string;
+    rejectedToast: (code: string) => string;
+    actionError: string;
   };
 }
 
@@ -482,6 +519,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       design: 'Design',
       pages: 'My Pages',
       pricing: 'Plans & Pricing',
+      adminOrders: 'Admin Orders',
       account: 'Account & Password',
       templates: 'Templates',
       directory: 'Directory',
@@ -934,6 +972,13 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       missingRefError: 'Please enter the transaction reference ID or attach your payment receipt before submitting.',
       paymentSubmittedToast: (code) => `Payment submitted (${code}). Your package will unlock after verification.`,
       orderCancelledToast: 'Pending payment request cancelled.',
+      signInRequiredToPay: 'Please sign in first so your payment order is linked to your account.',
+      rejectedStatusTitle: 'Previous payment order was not approved',
+      rejectedStatusDesc: (planName, note) =>
+        note
+          ? `Your ${planName} order was declined: ${note}. You can submit a new transfer proof anytime.`
+          : `Your ${planName} order was declined. Please check your transfer details and submit again.`,
+      submitFailedError: 'Could not submit payment order. Please ensure your email is verified and try again.',
       plans: {
         starter: {
           name: 'Starter',
@@ -971,6 +1016,38 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
         },
       },
     },
+    adminOrders: {
+      kicker: 'Central Link Admin Desk',
+      title: 'Payment Orders & Plan Approvals',
+      subtitle: 'Review incoming FIB, FastPay, and ZainCash transfers, inspect receipts, and activate customer plans instantly.',
+      adminAccountLabel: 'Verified Admin',
+      kpiPending: 'Pending Verification',
+      kpiApproved: 'Approved & Active',
+      kpiTotal: 'Total Orders',
+      receivingAccountsTitle: 'Your Receiving Transfer Accounts',
+      receivingAccountsDesc: 'Customers send funds to these accounts and submit their transfer ID or receipt below. Clicking Approve unlocks their plan immediately.',
+      filterPending: 'Pending',
+      filterApproved: 'Approved',
+      filterRejected: 'Declined / Cancelled',
+      filterAll: 'All Orders',
+      emptyTitle: 'No payment orders in this view',
+      emptyDesc: 'When users submit a plan upgrade payment with their receipt or transfer ID, it will appear here in real time.',
+      customerCol: 'Customer & Contact',
+      proofCol: 'Transfer Proof',
+      receiptCol: 'Payment Receipt',
+      viewReceiptBtn: 'Zoom Receipt',
+      noReceiptUploaded: 'No image attached',
+      adminNotePlaceholder: 'Optional note for customer (e.g. Verified via FIB)...',
+      approveBtn: 'Approve & Activate Plan',
+      rejectBtn: 'Decline',
+      statusPending: 'Pending Review',
+      statusApproved: 'Approved',
+      statusRejected: 'Declined',
+      statusCancelled: 'Cancelled',
+      approvedToast: (code, planName) => `Order ${code} approved — ${planName} is now active for the customer.`,
+      rejectedToast: (code) => `Order ${code} marked as declined.`,
+      actionError: 'Action failed. Verify you are signed in with the admin account.',
+    },
   },
 
   ku: {
@@ -990,6 +1067,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       design: 'ڕووکار و ڕەنگ',
       pages: 'پەڕەکانم',
       pricing: 'پاکێج و نرخەکان',
+      adminOrders: 'داواکاری پارەدانەکان (ئەدمین)',
       account: 'هەژمار و پاسۆرد',
       templates: 'قاڵبەکان',
       directory: 'پەڕە گشتییەکان',
@@ -1442,6 +1520,13 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       missingRefError: 'تکایە ژمارەی وەسڵی حەواڵەکە بنووسە یان وێنەی وەسڵەکە باربکە پێش ناردن.',
       paymentSubmittedToast: (code) => `وەسڵی پارەدان نێردرا (${code}). دوای پشکنین پاکێجەکەت چالاک دەکرێت.`,
       orderCancelledToast: 'داواکاری پارەدانەکە هەڵوەشێندرایەوە.',
+      signInRequiredToPay: 'تکایە سەرەتا بچۆ ژوورەوە تا داواکاری پارەدانەکەت بە هەژمارەکەتەوە ببەسترێتەوە.',
+      rejectedStatusTitle: 'داواکاری پێشووی پارەدان پەسەند نەکرا',
+      rejectedStatusDesc: (planName, note) =>
+        note
+          ? `داواکاری پاکێجی ${planName} ڕەتکرایەوە: ${note}. دەتوانیت دووبارە بەڵگەی دروست بنێریت.`
+          : `داواکاری پاکێجی ${planName} ڕەتکرایەوە. تکایە زانیاری حەواڵەکە بپشکنە و دووبارە بینێرە.`,
+      submitFailedError: 'نەتوانرا داواکاری پارەدان بنێردرێت. دڵنیابە کە ئیمەیڵەکەت پشتڕاستکراوەتەوە.',
       plans: {
         starter: {
           name: 'سەرەتایی (خۆڕایی)',
@@ -1479,6 +1564,38 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
         },
       },
     },
+    adminOrders: {
+      kicker: 'پانێڵی ئەدمینی Central Link',
+      title: 'وەرگرتنی پارەدان و پەسەندکردنی پاکێجەکان',
+      subtitle: 'هەموو داواکارییەکانی FIB و FastPay و ZainCash لێرە دەبینیت؛ وەسڵەکان بپشکنە و بە یەک کلیک پاکێجەکە بۆ کڕیار کارا بکە.',
+      adminAccountLabel: 'هەژماری ئەدمین',
+      kpiPending: 'چاوەڕوانی پەسەندکردن',
+      kpiApproved: 'پەسەندکراو و کارا',
+      kpiTotal: 'کۆی داواکارییەکان',
+      receivingAccountsTitle: 'ژمارە هەژمارەکانی وەرگرتنی پارە',
+      receivingAccountsDesc: 'کڕیاران پارە حەواڵەی ئەم ژمارانە دەکەن و وەسڵ یان کۆدی حەواڵە دەنێرن. کاتێک کلیک لە پەسەندکردن دەکەیت، پلانەکە ڕاستەوخۆ بۆ کڕیار کارا دەبێت.',
+      filterPending: 'چاوەڕوانکراو',
+      filterApproved: 'پەسەندکراو',
+      filterRejected: 'ڕەتکراوە / هەڵوەشاوە',
+      filterAll: 'هەمووی',
+      emptyTitle: 'هیچ داواکارییەکی پارەدان لەم بەشەدا نییە',
+      emptyDesc: 'هەرکاتێک بەکارهێنەرێک داوای کڕینی پاکێج بکات و وەسڵ بنێرێت، ڕاستەوخۆ لێرە دەردەکەوێت.',
+      customerCol: 'زانیاری کڕیار',
+      proofCol: 'بەڵگەی حەواڵە',
+      receiptCol: 'وێنەی وەسڵ',
+      viewReceiptBtn: 'گەورەکردنی وەسڵ',
+      noReceiptUploaded: 'وێنەی وەسڵ دانەنراوە',
+      adminNotePlaceholder: 'تێبینی ئەدمین بۆ کڕیار (ئارەزوومەندانە)...',
+      approveBtn: 'پەسەندکردن و کاراکردنی پلان',
+      rejectBtn: 'ڕەتکردنەوە',
+      statusPending: 'چاوەڕوانی پشکنین',
+      statusApproved: 'پەسەندکراوە',
+      statusRejected: 'ڕەتکراوەتەوە',
+      statusCancelled: 'هەڵوەشاوەتەوە',
+      approvedToast: (code, planName) => `داواکاری ${code} پەسەند کرا و پاکێجی ${planName} بۆ کڕیار کارا کرا.`,
+      rejectedToast: (code) => `داواکاری ${code} ڕەتکرایەوە.`,
+      actionError: 'کردارەکە سەرکەوتوو نەبوو. دڵنیابە بە هەژماری ئەدمین چوویتەتە ژوورەوە.',
+    },
   },
 
   ar: {
@@ -1498,6 +1615,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       design: 'المظهر والألوان',
       pages: 'صفحاتي',
       pricing: 'الباقات والأسعار',
+      adminOrders: 'طلبات الدفع (الأدمن)',
       account: 'الحساب وكلمة المرور',
       templates: 'القوالب',
       directory: 'الدليل العام',
@@ -1950,6 +2068,13 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       missingRefError: 'يرجى إدخال رقم العملية أو إرفاق صورة إيصال الدفع قبل الإرسال.',
       paymentSubmittedToast: (code) => `تم إرسال إثبات الدفع (${code}). سيتم تفعيل باقتك بعد التحقق.`,
       orderCancelledToast: 'تم إلغاء طلب الدفع المعلّق.',
+      signInRequiredToPay: 'يرجى تسجيل الدخول أولاً لربط طلب الدفع بحسابك.',
+      rejectedStatusTitle: 'لم تتم الموافقة على طلب الدفع السابق',
+      rejectedStatusDesc: (planName, note) =>
+        note
+          ? `تم رفض طلب باقة ${planName}: ${note}. يمكنك إرسال إثبات تحويل جديد في أي وقت.`
+          : `تم رفض طلب باقة ${planName}. يرجى التأكد من بيانات التحويل والمحاولة مجدداً.`,
+      submitFailedError: 'تعذر إرسال طلب الدفع. يرجى التأكد من تفعيل بريدك الإلكتروني والمحاولة مجدداً.',
       plans: {
         starter: {
           name: 'المجانية (Starter)',
@@ -1986,6 +2111,38 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
           ],
         },
       },
+    },
+    adminOrders: {
+      kicker: 'لوحة إدارة Central Link',
+      title: 'استلام المدفوعات وتفعيل الباقات',
+      subtitle: 'راجع تحويلات FIB و FastPay و ZainCash الواردة، وافحص الإيصالات، وفعّل باقات العملاء بضغطة واحدة.',
+      adminAccountLabel: 'حساب الأدمن',
+      kpiPending: 'بانتظار المراجعة',
+      kpiApproved: 'مقبولة ومفعّلة',
+      kpiTotal: 'إجمالي الطلبات',
+      receivingAccountsTitle: 'حسابات استلام التحويلات',
+      receivingAccountsDesc: 'يقوم العملاء بالتحويل إلى هذه الحسابات وإرسال رقم العملية أو الإيصال. عند الضغط على قبول يتم تفعيل الباقة فوراً للعميل.',
+      filterPending: 'قيد المراجعة',
+      filterApproved: 'مقبولة',
+      filterRejected: 'مرفوضة / ملغاة',
+      filterAll: 'الكل',
+      emptyTitle: 'لا توجد طلبات دفع في هذا القسم',
+      emptyDesc: 'عندما يرسل أي مستخدم إثبات دفع لترقية باقته، سيظهر الطلب هنا مباشرة.',
+      customerCol: 'بيانات العميل',
+      proofCol: 'إثبات التحويل',
+      receiptCol: 'إيصال الدفع',
+      viewReceiptBtn: 'تكبير الإيصال',
+      noReceiptUploaded: 'لم يتم إرفاق صورة',
+      adminNotePlaceholder: 'ملاحظة للعميل (اختياري)...',
+      approveBtn: 'قبول وتفعيل الباقة',
+      rejectBtn: 'رفض الطلب',
+      statusPending: 'قيد المراجعة',
+      statusApproved: 'مقبول',
+      statusRejected: 'مرفوض',
+      statusCancelled: 'ملغي',
+      approvedToast: (code, planName) => `تم قبول الطلب ${code} وتفعيل باقة ${planName} للعميل.`,
+      rejectedToast: (code) => `تم رفض الطلب ${code}.`,
+      actionError: 'فشل تنفيذ الإجراء. تأكد من تسجيل الدخول بحساب الأدمن.',
     },
   },
 };

@@ -152,6 +152,145 @@
         "updatedAt"
       ]
     },
+    "PaymentOrder": {
+      "title": "PaymentOrder",
+      "description": "Customer plan upgrade payment request submitted for admin verification.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "userHandle": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "planId": {
+          "type": "string",
+          "enum": ["pro", "agency"]
+        },
+        "planName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "billing": {
+          "type": "string",
+          "enum": ["monthly", "yearly"]
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["IQD", "USD"]
+        },
+        "amount": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "method": {
+          "type": "string",
+          "enum": ["fib", "fastpay", "zaincash"]
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "transactionRef": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "receiptUrl": {
+          "type": "string",
+          "maxLength": 160000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected", "cancelled"]
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "userEmail",
+        "userHandle",
+        "planId",
+        "planName",
+        "billing",
+        "currency",
+        "amount",
+        "method",
+        "phone",
+        "note",
+        "transactionRef",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSubscription": {
+      "title": "UserSubscription",
+      "description": "Admin-managed active subscription tier for a user account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "planId": {
+          "type": "string",
+          "enum": ["starter", "pro", "agency"]
+        },
+        "billing": {
+          "type": "string",
+          "enum": ["monthly", "yearly"]
+        },
+        "orderId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "activatedBy": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "planId", "billing", "orderId", "activatedBy", "updatedAt"]
+    },
     "AdminMarker": {
       "title": "AdminMarker",
       "description": "Server-managed admin registry document.",
@@ -173,6 +312,14 @@
     "/pages/{handle}": {
       "schema": { "$ref": "#/entities/BioPage" },
       "description": "Public link-in-bio pages keyed by unique URL handle. Published pages are publicly readable; writes require verified owner."
+    },
+    "/payment_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/PaymentOrder" },
+      "description": "Customer plan payment requests with transfer reference or receipt screenshot. Readable by owning user or admin; only admin can approve or reject."
+    },
+    "/subscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/UserSubscription" },
+      "description": "User active plan tier. Readable by owning user or admin; writable strictly by verified admin."
     },
     "/admins/{userId}": {
       "schema": { "$ref": "#/entities/AdminMarker" },

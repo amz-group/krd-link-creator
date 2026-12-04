@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertCircle,
@@ -10,45 +10,45 @@ import {
   CreditCard,
   Crown,
   Image as ImageIcon,
+  Loader2,
   ShieldCheck,
   Sparkles,
   Upload,
   Wallet,
   X,
+  XCircle,
 } from 'lucide-react';
 import { Translations } from '../i18n/translations';
 import { compressImageFile } from '../services/bioService';
+import {
+  BillingCycle,
+  cancelUserPaymentOrder,
+  CurrencyCode,
+  PaidPlanTierId,
+  PaymentOrderRecord,
+  PlanTierId,
+  submitPaymentOrder,
+  WalletMethodId,
+} from '../services/paymentService';
 
-export type PlanTierId = 'starter' | 'pro' | 'agency';
-type BillingCycle = 'monthly' | 'yearly';
-type CurrencyCode = 'IQD' | 'USD';
-type PaymentMethodId = 'fib' | 'fastpay' | 'zaincash' | 'card';
+export type { PlanTierId };
 
-interface PendingPaymentOrder {
-  planId: PlanTierId;
-  planName: string;
-  billing: BillingCycle;
-  currency: CurrencyCode;
-  amount: string;
-  method: PaymentMethodId;
-  orderCode: string;
-  transactionRef: string;
-  phone: string;
-  hasReceipt: boolean;
-  createdAt: string;
-}
+type PaymentMethodId = WalletMethodId | 'card';
 
 interface PricingViewProps {
   activePlan: PlanTierId;
   activeHandle: string;
+  userId?: string | null;
   userEmail?: string | null;
+  userOrders: PaymentOrderRecord[];
+  isAdmin?: boolean;
   dir: 'ltr' | 'rtl';
   t: Translations;
   onSelectPlan: (planId: PlanTierId, planName: string) => void;
+  onRequireAuth: () => void;
+  onOpenAdminOrders?: () => void;
   onToast: (msg: string) => void;
 }
-
-const PENDING_ORDER_KEY = 'clink_pending_order_v1';
 
 const PAYMENT_METHODS: Array<{
   id: PaymentMethodId;
@@ -125,16 +125,21 @@ function generateOrderCode(): string {
 export const PricingView: React.FC<PricingViewProps> = ({
   activePlan,
   activeHandle,
+  userId,
   userEmail,
+  userOrders,
+  isAdmin,
   dir,
   t,
   onSelectPlan,
+  onRequireAuth,
+  onOpenAdminOrders,
   onToast,
 }) => {
   const [billing, setBilling] = useState<BillingCycle>('monthly');
   const [currency, setCurrency] = useState<CurrencyCode>('IQD');
 
-  const [checkoutPlan, setCheckoutPlan] = useState<PlanTierId | null>(null);
+  const [checkoutPlan, setCheckoutPlan] = useState<PaidPlanTierId | null>(null);
   const [checkoutStep, setCheckoutStep] = useState<1 | 2>(1);
   const [orderCode, setOrderCode] = useState<string>('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>('fib');
@@ -144,6 +149,8 @@ export const PricingView: React.FC<PricingViewProps> = ({
   const [transactionRef, setTransactionRef] = useState('');
   const [receiptPreview, setReceiptPreview] = useState('');
   const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
 
   // Card display fields (never submitted without real server gateway)
@@ -152,28 +159,16 @@ export const PricingView: React.FC<PricingViewProps> = ({
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvc, setCardCvc] = useState('');
 
-  const [pendingOrder, setPendingOrder] = useState<PendingPaymentOrder | null>(
-    () => {
-      try {
-        const raw = localStorage.getItem(PENDING_ORDER_KEY);
-        return raw ? (JSON.parse(raw) as PendingPaymentOrder) : null;
-      } catch {
-        return null;
-      }
-    }
+  const pendingOrder = useMemo(
+    () => userOrders.find((o) => o.status === 'pending') || null,
+    [userOrders]
   );
 
-  useEffect(() => {
-    try {
-      if (pendingOrder) {
-        localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify(pendingOrder));
-      } else {
-        localStorage.removeItem(PENDING_ORDER_KEY);
-      }
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [pendingOrder]);
+  const latestRejectedOrder = useMemo(() => {
+    if (pendingOrder) return null;
+    const latest = userOrders[0];
+    return latest && latest.status === 'rejected' ? latest : null;
+  }, [userOrders, pendingOrder]);
 
   const plans: Array<{
     id: PlanTierId;
@@ -199,7 +194,12 @@ export const PricingView: React.FC<PricingViewProps> = ({
     },
   ];
 
-  const openCheckoutModal = (planId: PlanTierId) => {
+  const openCheckoutModal = (planId: PaidPlanTierId) => {
+    if (!userId || !userEmail) {
+      onToast(t.pricing.signInRequiredToPay);
+      onRequireAuth();
+      return;
+    }
     setCheckoutPlan(planId);
     setCheckoutStep(1);
     setOrderCode(generateOrderCode());
@@ -211,6 +211,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
   };
 
   const closeCheckoutModal = () => {
+    if (submitting) return;
     setCheckoutPlan(null);
     setCheckoutStep(1);
     setFormError('');
@@ -237,7 +238,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const compressed = await compressImageFile(file, 720, 960, 0.72);
+      const compressed = await compressImageFile(file, 680, 920, 0.7);
       setReceiptPreview(compressed);
       setFormError('');
     } catch {
@@ -256,11 +257,10 @@ export const PricingView: React.FC<PricingViewProps> = ({
     }
   };
 
-  const handleSubmitPaymentVerification = (e: React.FormEvent) => {
+  const handleSubmitPaymentVerification = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!checkoutPlan) return;
+    if (!checkoutPlan || !userId || !userEmail) return;
 
-    // Never fake a card payment without a connected server gateway
     if (paymentMethod === 'card') {
       setFormError(t.pricing.cardGatewayNotice);
       return;
@@ -271,32 +271,50 @@ export const PricingView: React.FC<PricingViewProps> = ({
       return;
     }
 
-    const planName = t.pricing.plans[checkoutPlan].name;
-    const dueAmount = TOTAL_DUE_TABLE[checkoutPlan][currency][billing];
+    setSubmitting(true);
+    setFormError('');
 
-    const newOrder: PendingPaymentOrder = {
-      planId: checkoutPlan,
-      planName,
-      billing,
-      currency,
-      amount: dueAmount,
-      method: paymentMethod,
-      orderCode,
-      transactionRef: transactionRef.trim(),
-      phone: contactPhone.trim(),
-      hasReceipt: Boolean(receiptPreview),
-      createdAt: new Date().toISOString(),
-    };
+    try {
+      const planName = t.pricing.plans[checkoutPlan].name;
+      const dueAmount = TOTAL_DUE_TABLE[checkoutPlan][currency][billing];
 
-    // IMPORTANT: Do NOT call onSelectPlan here — paid plan remains locked until verified.
-    setPendingOrder(newOrder);
-    closeCheckoutModal();
-    onToast(t.pricing.paymentSubmittedToast(orderCode));
+      await submitPaymentOrder({
+        orderId: orderCode,
+        userId,
+        userEmail,
+        userHandle: activeHandle,
+        planId: checkoutPlan,
+        planName,
+        billing,
+        currency,
+        amount: dueAmount,
+        method: paymentMethod,
+        phone: contactPhone,
+        note,
+        transactionRef,
+        receiptUrl: receiptPreview || undefined,
+      });
+
+      setCheckoutPlan(null);
+      setCheckoutStep(1);
+      onToast(t.pricing.paymentSubmittedToast(orderCode));
+    } catch {
+      setFormError(t.pricing.submitFailedError);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleCancelPendingOrder = () => {
-    setPendingOrder(null);
-    onToast(t.pricing.orderCancelledToast);
+  const handleCancelPendingOrder = async (orderId: string) => {
+    setCancellingId(orderId);
+    try {
+      await cancelUserPaymentOrder(orderId);
+      onToast(t.pricing.orderCancelledToast);
+    } catch {
+      onToast(t.pricing.submitFailedError);
+    } finally {
+      setCancellingId(null);
+    }
   };
 
   const selectedMethodObj =
@@ -310,9 +328,21 @@ export const PricingView: React.FC<PricingViewProps> = ({
       {/* Header & Controls */}
       <div className="pb-6 border-b border-[#E5D8CA] flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold text-[#7C4D32]">
-            {t.pricing.kicker}
-          </p>
+          <div className="flex items-center gap-3 flex-wrap">
+            <p className="text-xs font-semibold text-[#7C4D32]">
+              {t.pricing.kicker}
+            </p>
+            {isAdmin && onOpenAdminOrders && (
+              <button
+                type="button"
+                onClick={onOpenAdminOrders}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-[#F6EFE6] bg-[#1E1510] hover:bg-[#34241B] rounded-lg transition-colors cursor-pointer"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#D4A373]" />
+                <span>{t.nav.adminOrders}</span>
+              </button>
+            )}
+          </div>
           <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#231914] mt-1 tracking-tight">
             {t.pricing.title}
           </h1>
@@ -378,7 +408,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
         </div>
       </div>
 
-      {/* Pending Payment Verification Banner */}
+      {/* Live Firestore Pending Payment Verification Banner */}
       <AnimatePresence>
         {pendingOrder && (
           <motion.div
@@ -400,7 +430,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
                     dir="ltr"
                     className="px-2 py-0.5 text-[11px] font-mono-num font-bold bg-[#3B2316] text-[#F6EFE6] rounded-md"
                   >
-                    {pendingOrder.orderCode}
+                    {pendingOrder.id}
                   </span>
                   <span
                     dir="ltr"
@@ -412,7 +442,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
                 <p className="text-xs text-[#6E5035] mt-1 leading-relaxed">
                   {t.pricing.pendingStatusDesc(
                     pendingOrder.planName,
-                    pendingOrder.orderCode
+                    pendingOrder.id
                   )}
                 </p>
               </div>
@@ -421,7 +451,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => handleCopyText(pendingOrder.orderCode)}
+                onClick={() => handleCopyText(pendingOrder.id)}
                 className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#4A2E20] bg-white hover:bg-[#F5ECE0] border border-[#DEC7A9] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
                 {copiedCode ? (
@@ -430,16 +460,39 @@ export const PricingView: React.FC<PricingViewProps> = ({
                   <Copy className="w-3.5 h-3.5" />
                 )}
                 <span dir="ltr" className="font-mono-num">
-                  {pendingOrder.orderCode}
+                  {pendingOrder.id}
                 </span>
               </button>
               <button
                 type="button"
-                onClick={handleCancelPendingOrder}
-                className="px-3 py-2 text-xs font-semibold text-[#991B1B] bg-white hover:bg-red-50 border border-[#EBCBCB] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                disabled={cancellingId === pendingOrder.id}
+                onClick={() => void handleCancelPendingOrder(pendingOrder.id)}
+                className="px-3 py-2 text-xs font-semibold text-[#991B1B] bg-white hover:bg-red-50 border border-[#EBCBCB] disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
                 {t.pricing.cancelOrderBtn}
               </button>
+            </div>
+          </motion.div>
+        )}
+
+        {latestRejectedOrder && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            className="p-4 sm:p-5 rounded-2xl bg-red-50/90 border border-red-200 flex items-start gap-3.5"
+          >
+            <XCircle className="w-5 h-5 text-[#991B1B] shrink-0 mt-0.5" />
+            <div>
+              <h3 className="text-sm font-bold text-[#7F1D1D]">
+                {t.pricing.rejectedStatusTitle} ({latestRejectedOrder.id})
+              </h3>
+              <p className="text-xs text-[#991B1B] mt-1 leading-relaxed">
+                {t.pricing.rejectedStatusDesc(
+                  latestRejectedOrder.planName,
+                  latestRejectedOrder.adminNote || ''
+                )}
+              </p>
             </div>
           </motion.div>
         )}
@@ -491,13 +544,17 @@ export const PricingView: React.FC<PricingViewProps> = ({
                     <Clock className="w-3 h-3" />
                     <span>{t.pricing.pendingBtnLabel}</span>
                   </span>
+                ) : isCurrent ? (
+                  <span
+                    className={`text-[11px] font-semibold whitespace-nowrap ${
+                      isFeatured ? 'text-[#D4A373]' : 'text-[#7C4D32]'
+                    }`}
+                  >
+                    {t.pricing.activePlanLabel}
+                  </span>
                 ) : isFeatured ? (
                   <span className="text-[11px] font-semibold text-[#D4A373] whitespace-nowrap">
                     {t.pricing.recommended}
-                  </span>
-                ) : isCurrent ? (
-                  <span className="text-[11px] font-semibold text-[#7C4D32] whitespace-nowrap">
-                    {t.pricing.activePlanLabel}
                   </span>
                 ) : null}
               </div>
@@ -627,7 +684,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
         </div>
       </div>
 
-      {/* 2-Step Real Payment Checkout & Verification Modal */}
+      {/* 2-Step Real Firestore Payment Checkout & Verification Modal */}
       <AnimatePresence>
         {checkoutPlan && (
           <div
@@ -789,12 +846,11 @@ export const PricingView: React.FC<PricingViewProps> = ({
               ) : (
                 /* STEP 2: Payment Execution & Verification Proof */
                 <form
-                  onSubmit={handleSubmitPaymentVerification}
+                  onSubmit={(e) => void handleSubmitPaymentVerification(e)}
                   className="space-y-4"
                 >
                   {paymentMethod === 'card' ? (
                     <div className="space-y-3.5">
-                      {/* Honest Gateway Notice */}
                       <div className="p-3.5 rounded-xl bg-[#FFF6E8] border border-[#E4BF8A] flex items-start gap-2.5">
                         <AlertCircle className="w-4 h-4 text-[#8A5618] shrink-0 mt-0.5" />
                         <p className="text-xs text-[#6B4416] leading-relaxed">
@@ -889,7 +945,6 @@ export const PricingView: React.FC<PricingViewProps> = ({
                   ) : (
                     /* Local Wallet / Bank Transfer Step (FIB, FastPay, ZainCash) */
                     <div className="space-y-4">
-                      {/* Transfer Details Card */}
                       <div className="p-4 rounded-xl bg-[#1E1510] text-[#F6EFE6] border border-[#3E2C22] space-y-3">
                         <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#3A2920]">
                           <span className="text-xs font-semibold text-[#D4A373]">
@@ -950,7 +1005,6 @@ export const PricingView: React.FC<PricingViewProps> = ({
                         </p>
                       </div>
 
-                      {/* Transfer Proof Inputs */}
                       <div>
                         <label className="block text-xs font-semibold text-[#4A382E] mb-1">
                           {t.pricing.transactionRefLabel}
@@ -968,7 +1022,6 @@ export const PricingView: React.FC<PricingViewProps> = ({
                         />
                       </div>
 
-                      {/* Receipt Screenshot Upload */}
                       <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#FAF4EC] border border-[#E5D8CA]">
                         <div className="flex items-center gap-2.5 min-w-0">
                           {receiptPreview ? (
@@ -1023,12 +1076,17 @@ export const PricingView: React.FC<PricingViewProps> = ({
                       <div className="pt-2 flex items-center gap-2.5">
                         <button
                           type="submit"
-                          className="flex-1 py-2.5 px-4 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] hover:bg-[#382217] rounded-lg transition-colors cursor-pointer"
+                          disabled={submitting}
+                          className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] hover:bg-[#382217] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
                         >
-                          {t.pricing.submitReceiptBtn}
+                          {submitting && (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          )}
+                          <span>{t.pricing.submitReceiptBtn}</span>
                         </button>
                         <button
                           type="button"
+                          disabled={submitting}
                           onClick={() => {
                             setCheckoutStep(1);
                             setFormError('');

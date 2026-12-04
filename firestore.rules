@@ -37,6 +37,10 @@ service cloud.firestore {
       return handle is string && handle.size() >= 3 && handle.size() <= 32 && handle.matches('^[a-z0-9_-]{3,32}$');
     }
 
+    function isVerifiedAdminEmail() {
+      return isVerifiedUser() && request.auth.token.email == 'muhammadbarzan889@gmail.com';
+    }
+
     function isAdmin() {
       return isVerifiedUser() && (
         request.auth.token.email == 'muhammadbarzan889@gmail.com' ||
@@ -133,6 +137,49 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidPaymentOrder(data, orderId) {
+      return data.keys().hasAll([
+          'id', 'userId', 'userEmail', 'userHandle', 'planId', 'planName',
+          'billing', 'currency', 'amount', 'method', 'phone', 'note',
+          'transactionRef', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'userId', 'userEmail', 'userHandle', 'planId', 'planName',
+          'billing', 'currency', 'amount', 'method', 'phone', 'note',
+          'transactionRef', 'receiptUrl', 'status', 'adminNote',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == orderId && data.id.size() >= 1 && data.id.size() <= 64 && isValidId(data.id)
+        && data.userId is string && isValidId(data.userId)
+        && data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 254
+        && data.userHandle is string && data.userHandle.size() <= 64
+        && data.planId in ['pro', 'agency']
+        && data.planName is string && data.planName.size() >= 1 && data.planName.size() <= 80
+        && data.billing in ['monthly', 'yearly']
+        && data.currency in ['IQD', 'USD']
+        && data.amount is string && data.amount.size() >= 1 && data.amount.size() <= 40
+        && data.method in ['fib', 'fastpay', 'zaincash']
+        && data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 40
+        && data.note is string && data.note.size() <= 200
+        && data.transactionRef is string && data.transactionRef.size() <= 120
+        && (!('receiptUrl' in data) || (data.receiptUrl is string && data.receiptUrl.size() <= 160000))
+        && data.status in ['pending', 'approved', 'rejected', 'cancelled']
+        && (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 260))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserSubscription(data, userId) {
+      return data.keys().hasAll(['userId', 'planId', 'billing', 'orderId', 'activatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'planId', 'billing', 'orderId', 'activatedBy', 'updatedAt'])
+        && data.userId is string && data.userId == userId && isValidId(data.userId)
+        && data.planId in ['starter', 'pro', 'agency']
+        && data.billing in ['monthly', 'yearly']
+        && data.orderId is string && data.orderId.size() <= 64
+        && data.activatedBy is string && data.activatedBy.size() <= 254
+        && data.updatedAt is timestamp;
+    }
+
     // --- Collection: /users/{userId} (Strict PII Isolation) ---
     match /users/{userId} {
       allow get: if isValidId(userId) && isOwner(userId);
@@ -156,15 +203,12 @@ service cloud.firestore {
 
     // --- Collection: /pages/{handle} (Public Link-in-Bio Pages) ---
     match /pages/{handle} {
-      // Anyone can view a published page (or check availability of an unclaimed handle); owners & admins can view drafts
       allow get: if isValidHandle(handle)
         && (resource == null || existing().isPublished == true || isOwner(existing().ownerId) || isAdmin());
 
-      // Published pages can be listed in the public directory; owners can list their own pages
       allow list: if existing().isPublished == true
         || (isSignedIn() && existing().ownerId == request.auth.uid);
 
-      // Any verified signed-in user can claim an unused handle
       allow create: if isVerifiedUser()
         && isValidHandle(handle)
         && isValidBioPage(incoming(), handle)
@@ -173,7 +217,6 @@ service cloud.firestore {
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
-      // Action-Based Update Split: Owner Edit vs Admin Verification
       allow update: if isVerifiedUser()
         && isValidHandle(handle)
         && isValidBioPage(incoming(), handle)
@@ -182,7 +225,6 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
-          // Action 1: Owner updates their own bio page content/design (cannot self-verify)
           (
             isOwner(existing().ownerId)
             && incoming().verified == existing().verified
@@ -194,7 +236,6 @@ service cloud.firestore {
             ])
           )
           ||
-          // Action 2: Admin toggles verification badge or moderates publication
           (
             isAdmin()
             && incoming().diff(existing()).affectedKeys().hasOnly(['verified', 'isPublished', 'updatedAt'])
@@ -204,6 +245,79 @@ service cloud.firestore {
       allow delete: if isVerifiedUser()
         && isValidHandle(handle)
         && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // --- Collection: /payment_orders/{orderId} (Plan Upgrade Orders) ---
+    match /payment_orders/{orderId} {
+      // Strictly owner or verified admin can view order PII/receipts
+      allow get: if isValidId(orderId)
+        && (isOwner(existing().userId) || isAdmin());
+
+      // Owners list only their own orders; verified admin email lists all orders (zero get()/exists() in list)
+      allow list: if (isSignedIn() && existing().userId == request.auth.uid)
+        || isVerifiedAdminEmail();
+
+      // Any verified user can submit a new pending payment order for themselves
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidPaymentOrder(incoming(), orderId)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'pending'
+        && (!('adminNote' in incoming()) || incoming().adminNote == '')
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Action-Based Update Split: Owner cancels pending order OR Admin approves/rejects
+      allow update: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidPaymentOrder(incoming(), orderId)
+        && incoming().id == existing().id
+        && incoming().userId == existing().userId
+        && incoming().userEmail == existing().userEmail
+        && incoming().planId == existing().planId
+        && incoming().billing == existing().billing
+        && incoming().currency == existing().currency
+        && incoming().amount == existing().amount
+        && incoming().method == existing().method
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Owner cancels their own still-pending order
+          (
+            isOwner(existing().userId)
+            && existing().status == 'pending'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          ||
+          // Action 2: Verified Admin approves or rejects order
+          (
+            isAdmin()
+            && incoming().status in ['pending', 'approved', 'rejected']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    // --- Collection: /subscriptions/{userId} (Admin-Activated User Plans) ---
+    match /subscriptions/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isVerifiedAdminEmail();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isAdmin()
+        && isValidUserSubscription(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isAdmin()
+        && isValidUserSubscription(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['planId', 'billing', 'orderId', 'activatedBy', 'updatedAt']);
+      allow delete: if isValidId(userId) && isAdmin();
     }
 
     // --- Collection: /admins/{userId} (Read-Only Admin Registry) ---

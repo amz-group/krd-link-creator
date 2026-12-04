@@ -26,6 +26,7 @@ import {
   Palette,
   QrCode,
   Shield,
+  ShieldCheck,
   Smartphone,
   Tv,
   User,
@@ -71,6 +72,14 @@ import { MenuBuilder } from './components/MenuBuilder';
 import { DesignEditor } from './components/DesignEditor';
 import { PagesManager } from './components/PagesManager';
 import { PricingView, PlanTierId } from './components/PricingView';
+import { AdminOrdersView } from './components/AdminOrdersView';
+import {
+  isAdminUser,
+  PaymentOrderRecord,
+  subscribeAllPaymentOrders,
+  subscribeUserPaymentOrders,
+  subscribeUserSubscription,
+} from './services/paymentService';
 import { TemplatesGallery } from './components/TemplatesGallery';
 import { PublicDirectoryView } from './components/PublicDirectoryView';
 import { ShareQrStudio } from './components/ShareQrStudio';
@@ -86,7 +95,6 @@ import {
 const STORAGE_LANG_KEY = 'kurdlink_lang_v1';
 const STORAGE_DRAFTS_KEY = 'kurdlink_local_drafts_v3';
 const STORAGE_ANALYTICS_KEY = 'kurdlink_analytics_v1';
-const STORAGE_PLAN_KEY = 'clink_active_plan_v1';
 
 const LANG_ORDER: AppLang[] = ['en', 'ku', 'ar'];
 
@@ -213,22 +221,20 @@ export default function App() {
   const [analyticsMap, setAnalyticsMap] =
     useState<Record<string, ProfileAnalytics>>(loadAnalyticsMap);
   const [section, setSection] = useState<WorkspaceSection>('media');
-  const [activePlan, setActivePlan] = useState<PlanTierId>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_PLAN_KEY);
-      if (saved === 'starter' || saved === 'pro' || saved === 'agency') {
-        return saved;
-      }
-    } catch {
-      // Ignore
-    }
-    return 'starter';
-  });
+  const [activePlan, setActivePlan] = useState<PlanTierId>('starter');
+  const [userOrders, setUserOrders] = useState<PaymentOrderRecord[]>([]);
+  const [adminOrders, setAdminOrders] = useState<PaymentOrderRecord[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [standalonePreview, setStandalonePreview] = useState(false);
   const [mobileShowPreview, setMobileShowPreview] = useState(false);
   const [copiedQuickLink, setCopiedQuickLink] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const isAdmin = useMemo(() => isAdminUser(currentUser), [currentUser]);
+  const pendingAdminOrdersCount = useMemo(
+    () => adminOrders.filter((o) => o.status === 'pending').length,
+    [adminOrders]
+  );
 
   useEffect(() => {
     const meta = LANG_META[lang];
@@ -350,6 +356,38 @@ export default function App() {
     });
     return () => unsub();
   }, []);
+
+  useEffect(() => {
+    if (!authReady || !currentUser) {
+      setActivePlan('starter');
+      setUserOrders([]);
+      setAdminOrders([]);
+      return;
+    }
+
+    const unsubSub = subscribeUserSubscription(currentUser.uid, (sub) => {
+      setActivePlan(sub ? sub.planId : 'starter');
+    });
+
+    const unsubOrders = subscribeUserPaymentOrders(currentUser.uid, (orders) => {
+      setUserOrders(orders);
+    });
+
+    let unsubAdmin: (() => void) | null = null;
+    if (isAdminUser(currentUser)) {
+      unsubAdmin = subscribeAllPaymentOrders((orders) => {
+        setAdminOrders(orders);
+      });
+    } else {
+      setAdminOrders([]);
+    }
+
+    return () => {
+      unsubSub();
+      unsubOrders();
+      if (unsubAdmin) unsubAdmin();
+    };
+  }, [authReady, currentUser]);
 
   useEffect(() => {
     if (!authReady || !currentUser) return;
@@ -731,6 +769,16 @@ export default function App() {
 
   const manageGroupItems: SidebarNavItem[] = [
     { id: 'pricing', label: t.nav.pricing, icon: CreditCard },
+    ...(isAdmin
+      ? [
+          {
+            id: 'adminOrders' as WorkspaceSection,
+            label: t.nav.adminOrders,
+            icon: ShieldCheck,
+            count: pendingAdminOrdersCount,
+          },
+        ]
+      : []),
     { id: 'templates', label: t.nav.templates, icon: LayoutTemplate },
     { id: 'share', label: t.nav.share, icon: QrCode },
     { id: 'directory', label: t.nav.directory, icon: Globe },
@@ -746,6 +794,7 @@ export default function App() {
     design: t.nav.design,
     pages: t.nav.pages,
     pricing: t.nav.pricing,
+    adminOrders: t.nav.adminOrders,
     templates: t.nav.templates,
     share: t.nav.share,
     directory: t.nav.directory,
@@ -754,13 +803,10 @@ export default function App() {
   };
 
   const handleSelectPlan = (planId: PlanTierId, planName: string) => {
-    setActivePlan(planId);
-    try {
-      localStorage.setItem(STORAGE_PLAN_KEY, planId);
-    } catch {
-      // Ignore
+    if (planId === 'starter') {
+      setActivePlan('starter');
+      showToast(t.pricing.activatedToast(planName));
     }
-    showToast(t.pricing.activatedToast(planName));
   };
 
   const renderSidebarGroup = (
@@ -1454,10 +1500,25 @@ export default function App() {
                     <PricingView
                       activePlan={activePlan}
                       activeHandle={activeProfile.handle}
+                      userId={currentUser?.uid}
                       userEmail={currentUser?.email}
+                      userOrders={userOrders}
+                      isAdmin={isAdmin}
                       dir={dir}
                       t={t}
                       onSelectPlan={handleSelectPlan}
+                      onRequireAuth={() => setAuthModalOpen(true)}
+                      onOpenAdminOrders={() => navigateSection('adminOrders')}
+                      onToast={showToast}
+                    />
+                  )}
+
+                  {section === 'adminOrders' && isAdmin && currentUser?.email && (
+                    <AdminOrdersView
+                      orders={adminOrders}
+                      adminEmail={currentUser.email}
+                      dir={dir}
+                      t={t}
                       onToast={showToast}
                     />
                   )}
