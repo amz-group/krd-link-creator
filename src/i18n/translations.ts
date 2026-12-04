@@ -464,6 +464,20 @@ export interface Translations {
     rejectedStatusTitle: string;
     rejectedStatusDesc: (planName: string, note: string) => string;
     submitFailedError: string;
+    includedPlanBtn: string;
+    verifyEmailToPayTitle: string;
+    verifyEmailToPayDesc: string;
+    goToVerifyBtn: string;
+    copyAccountBtn: string;
+    copiedAccountToast: string;
+    orderHistoryTitle: string;
+    proBadge: string;
+    upgradeNowBtn: string;
+    upgradeForTheme: string;
+    upgradeForMorePages: (max: number) => string;
+    upgradeForMenuLimit: (max: number) => string;
+    upgradeForJsonExport: string;
+    menuQuotaLabel: (used: number, max: number) => string;
     plans: {
       starter: {
         name: string;
@@ -492,6 +506,21 @@ export interface Translations {
     kpiTotal: string;
     receivingAccountsTitle: string;
     receivingAccountsDesc: string;
+    editAccountsBtn: string;
+    saveAccountsBtn: string;
+    accountsSavedToast: string;
+    fibNumberLabel: string;
+    fibNameLabel: string;
+    fastpayNumberLabel: string;
+    fastpayNameLabel: string;
+    zaincashNumberLabel: string;
+    zaincashNameLabel: string;
+    supportWhatsappLabel: string;
+    revokeBtn: string;
+    revokedToast: (code: string) => string;
+    adminPlanSwitcherTitle: string;
+    adminPlanSwitcherDesc: string;
+    adminSwitchedPlanToast: (planName: string) => string;
     filterPending: string;
     filterApproved: string;
     filterRejected: string;
@@ -1009,6 +1038,20 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
           ? `Your ${planName} order was declined: ${note}. You can submit a new transfer proof anytime.`
           : `Your ${planName} order was declined. Please check your transfer details and submit again.`,
       submitFailedError: 'Could not submit payment order. Please ensure your email is verified and try again.',
+      includedPlanBtn: 'Included in Your Plan',
+      verifyEmailToPayTitle: 'Verify your email before paying',
+      verifyEmailToPayDesc: 'To protect your subscription, please verify your email address in Account Settings before submitting a payment order.',
+      goToVerifyBtn: 'Verify Email in Account',
+      copyAccountBtn: 'Copy Number',
+      copiedAccountToast: 'Account number copied.',
+      orderHistoryTitle: 'Your Payment Orders History',
+      proBadge: 'PRO',
+      upgradeNowBtn: 'Upgrade Plan',
+      upgradeForTheme: 'This premium theme is included in Pro Studio & Agency plans.',
+      upgradeForMorePages: (max) => `Your current plan allows up to ${max} published page(s). Upgrade to publish more @handles.`,
+      upgradeForMenuLimit: (max) => `Free Starter includes up to ${max} menu dishes. Upgrade to Pro Studio for an unlimited digital menu.`,
+      upgradeForJsonExport: 'JSON Backup Export is available on Pro Studio & Agency plans.',
+      menuQuotaLabel: (used, max) => `${used} / ${max} Free Dishes`,
       plans: {
         starter: {
           name: 'Starter',
@@ -1018,7 +1061,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
             'Media & Business fast link studio',
             'Instant QR code & mobile preview',
             'vCard contact download button',
-            'Basic page view counter',
+            'Up to 3 digital menu items & 3 classic themes',
           ],
         },
         pro: {
@@ -1026,8 +1069,8 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
           tagline: 'Built for active media creators, cafés, clinics, and business owners.',
           features: [
             'Up to 10 public pages & @handles',
-            'Full Digital Menu Builder with photos & prices',
-            'All Espresso, Dark & Editorial themes',
+            'Unlimited Digital Menu Builder with photos & prices',
+            'All Espresso, Dark & Editorial themes unlocked',
             'Print-ready branded QR cards & JSON backups',
             'Detailed click-by-link analytics & CTR',
             'Verified badge eligibility & priority support',
@@ -1039,7 +1082,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
           features: [
             'Unlimited public pages & digital menus',
             'Multi-branch restaurant & café menu control',
-            'Custom domain & white-label footer',
+            'White-label footer (hide Central Link branding)',
             'Team onboarding & KRD Group support',
             'Invoice & corporate payment options',
           ],
@@ -1055,7 +1098,22 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       kpiApproved: 'Approved & Active',
       kpiTotal: 'Total Orders',
       receivingAccountsTitle: 'Your Receiving Transfer Accounts',
-      receivingAccountsDesc: 'Customers send funds to these accounts and submit their transfer ID or receipt below. Clicking Approve unlocks their plan immediately.',
+      receivingAccountsDesc: 'Customers see these live numbers in checkout. Edit them anytime and click Save to update instantly.',
+      editAccountsBtn: 'Edit Receiving Numbers',
+      saveAccountsBtn: 'Save Payment Numbers',
+      accountsSavedToast: 'Receiving payment accounts updated live for all customers.',
+      fibNumberLabel: 'FIB Account / Phone',
+      fibNameLabel: 'FIB Account Name',
+      fastpayNumberLabel: 'FastPay Number',
+      fastpayNameLabel: 'FastPay Merchant Name',
+      zaincashNumberLabel: 'ZainCash Number',
+      zaincashNameLabel: 'ZainCash Wallet Name',
+      supportWhatsappLabel: 'Support WhatsApp Number',
+      revokeBtn: 'Revoke & Reset Starter',
+      revokedToast: (code) => `Order ${code} revoked — user returned to Starter plan.`,
+      adminPlanSwitcherTitle: 'Admin Live Plan Tester',
+      adminPlanSwitcherDesc: 'Switch your own admin account plan anytime to test Starter, Pro Studio, and Agency features.',
+      adminSwitchedPlanToast: (planName) => `Admin plan switched to ${planName}.`,
       filterPending: 'Pending',
       filterApproved: 'Approved',
       filterRejected: 'Declined / Cancelled',
@@ -1572,6 +1630,20 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
           ? `داواکاری پاکێجی ${planName} ڕەتکرایەوە: ${note}. دەتوانیت دووبارە بەڵگەی دروست بنێریت.`
           : `داواکاری پاکێجی ${planName} ڕەتکرایەوە. تکایە زانیاری حەواڵەکە بپشکنە و دووبارە بینێرە.`,
       submitFailedError: 'نەتوانرا داواکاری پارەدان بنێردرێت. دڵنیابە کە ئیمەیڵەکەت پشتڕاستکراوەتەوە.',
+      includedPlanBtn: 'لەناو پاکێجەکەتدایە',
+      verifyEmailToPayTitle: 'سەرەتا ئیمەیڵەکەت پشتڕاست بکەرەوە',
+      verifyEmailToPayDesc: 'بۆ پاراستنی پاکێجەکەت، تکایە پێش ناردنی داواکاری پارەدان، ئیمەیڵەکەت لە بەشی هەژمار پشتڕاست بکەرەوە.',
+      goToVerifyBtn: 'پشتڕاستکردنەوەی ئیمەیڵ لە هەژمار',
+      copyAccountBtn: 'کۆپیکردنی ژمارە',
+      copiedAccountToast: 'ژمارەی هەژمار کۆپی کرا.',
+      orderHistoryTitle: 'تۆماری داواکاری پارەدانەکانت',
+      proBadge: 'PRO',
+      upgradeNowBtn: 'بەرزکردنەوەی پاکێج',
+      upgradeForTheme: 'ئەم ڕووکارە تایبەتە بە پاکێجی پرۆ (Pro Studio) و کۆمپانیاکان.',
+      upgradeForMorePages: (max) => `پاکێجی ئێستات ڕێگە بە بڵاوکردنەوەی تا ${max} پەڕە دەدات. بۆ پەڕەی زیاتر پاکێجەکەت بەرز بکەرەوە.`,
+      upgradeForMenuLimit: (max) => `لە پاکێجی خۆڕاییدا دەتوانیت تا ${max} خواردن زیاد بکەیت. بۆ مینیوی بێسنوور پاکێجی پرۆ هەڵبژێرە.`,
+      upgradeForJsonExport: 'باکئەپی JSON تایبەتە بە پاکێجی پرۆ (Pro Studio) و کۆمپانیاکان.',
+      menuQuotaLabel: (used, max) => `${used} / ${max} خواردنی خۆڕایی`,
       plans: {
         starter: {
           name: 'سەرەتایی (خۆڕایی)',
@@ -1581,7 +1653,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
             'دروستکەری خێرای لینکی میدیا و کار',
             'کۆدی QR و پێشبینینی مۆبایل',
             'دوگمەی پاشەکەوتکردنی ژمارە (vCard)',
-            'ئاماری سەرەتایی بینینی پەڕە',
+            'تا ٣ بڕگەی مینیوی دیجیتاڵی و ٣ ڕووکاری سەرەکی',
           ],
         },
         pro: {
@@ -1589,8 +1661,8 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
           tagline: 'تایبەت بە میدیاکاران، کافێکان، کلینیک و خاوەن کارەکان.',
           features: [
             'تا ١٠ پەڕەی جیاواز و ناونیشانی @handle',
-            'بەشی تەواوی دروستکردنی مینیو بە وێنە و نرخ',
-            'هەموو ڕووکارە تایبەتەکانی ئیسپریسۆ و تاریک',
+            'مینیوی دیجیتاڵی بێسنوور بە وێنە و نرخ',
+            'کردنەوەی هەموو ڕووکارە تایبەتەکانی ئیسپریسۆ و تاریک',
             'کۆدی QRی ئامادە بۆ چاپ و باکئەپی JSON',
             'ئاماری وردی کلیک لەسەر هەر لینکێک',
             'داواکردنی نیشانەی پشتڕاستکراو و پشتگیری خێرا',
@@ -1602,7 +1674,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
           features: [
             'ژمارەی بێسنوور لە پەڕە و مینیوی دیجیتاڵی',
             'بەڕێوەبردنی چەند لقێکی کافێ و خواردنگە',
-            'دۆمەینی تایبەت و لابردنی ناوی خوارەوە',
+            'لابردنی ناوی خوارەوەی پەڕە (White-Label)',
             'پشتگیری تایبەتی تیمی KRD Group',
             'وەسڵی فەرمی و پارەدانی کۆمپانیاکان',
           ],
@@ -1618,7 +1690,22 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       kpiApproved: 'پەسەندکراو و کارا',
       kpiTotal: 'کۆی داواکارییەکان',
       receivingAccountsTitle: 'ژمارە هەژمارەکانی وەرگرتنی پارە',
-      receivingAccountsDesc: 'کڕیاران پارە حەواڵەی ئەم ژمارانە دەکەن و وەسڵ یان کۆدی حەواڵە دەنێرن. کاتێک کلیک لە پەسەندکردن دەکەیت، پلانەکە ڕاستەوخۆ بۆ کڕیار کارا دەبێت.',
+      receivingAccountsDesc: 'کڕیاران لە کاتی پارەداندا ڕاستەوخۆ ئەم ژمارانە دەبینن. هەرکات بتەوێت دەتوانیت دەستکاریان بکەیت و پاشەکەوتیان بکەیت.',
+      editAccountsBtn: 'دەستکاریکردنی ژمارەکان',
+      saveAccountsBtn: 'پاشەکەوتکردنی ژمارەکان',
+      accountsSavedToast: 'ژمارە هەژمارەکانی وەرگرتنی پارە بە سەرکەوتوویی نوێکرانەوە.',
+      fibNumberLabel: 'ژمارەی هەژماری FIB',
+      fibNameLabel: 'ناوی هەژماری FIB',
+      fastpayNumberLabel: 'ژمارەی FastPay',
+      fastpayNameLabel: 'ناوی هەژماری FastPay',
+      zaincashNumberLabel: 'ژمارەی ZainCash',
+      zaincashNameLabel: 'ناوی هەژماری ZainCash',
+      supportWhatsappLabel: 'ژمارەی واتسئاپی پشتگیری',
+      revokeBtn: 'هەڵوەشاندنەوەی پاکێج',
+      revokedToast: (code) => `داواکاری ${code} هەڵوەشێندرایەوە و بەکارهێنەر گەڕێندرایەوە سەر پاکێجی خۆڕایی.`,
+      adminPlanSwitcherTitle: 'تاقیکردنەوەی پاکێجەکان (تایبەت بە ئەدمین)',
+      adminPlanSwitcherDesc: 'وەکوو ئەدمین دەتوانیت پاکێجی هەژمارەکەی خۆت بگۆڕیت بۆ تاقیکردنەوەی هەموو تایبەتمەندییەکان.',
+      adminSwitchedPlanToast: (planName) => `پاکێجی ئەدمین گۆڕدرا بۆ ${planName}.`,
       filterPending: 'چاوەڕوانکراو',
       filterApproved: 'پەسەندکراو',
       filterRejected: 'ڕەتکراوە / هەڵوەشاوە',
@@ -2135,6 +2222,20 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
           ? `تم رفض طلب باقة ${planName}: ${note}. يمكنك إرسال إثبات تحويل جديد في أي وقت.`
           : `تم رفض طلب باقة ${planName}. يرجى التأكد من بيانات التحويل والمحاولة مجدداً.`,
       submitFailedError: 'تعذر إرسال طلب الدفع. يرجى التأكد من تفعيل بريدك الإلكتروني والمحاولة مجدداً.',
+      includedPlanBtn: 'مشمولة في باقتك',
+      verifyEmailToPayTitle: 'فعّل بريدك الإلكتروني قبل الدفع',
+      verifyEmailToPayDesc: 'لحماية اشتراكك، يرجى توثيق بريدك الإلكتروني في إعدادات الحساب قبل إرسال طلب الدفع.',
+      goToVerifyBtn: 'توثيق البريد من الحساب',
+      copyAccountBtn: 'نسخ الرقم',
+      copiedAccountToast: 'تم نسخ رقم الحساب.',
+      orderHistoryTitle: 'سجل طلبات الدفع الخاصة بك',
+      proBadge: 'PRO',
+      upgradeNowBtn: 'ترقية الباقة',
+      upgradeForTheme: 'هذا الثيم الاحترافي متاح في باقة Pro Studio والوكالات.',
+      upgradeForMorePages: (max) => `باقتك الحالية تسمح بنشر حتى ${max} صفحة. قم بالترقية لإضافة معرّفات أكثر.`,
+      upgradeForMenuLimit: (max) => `الباقة المجانية تشمل حتى ${max} أصناف في المنيو. قم بالترقية إلى Pro Studio لمنيو غير محدود.`,
+      upgradeForJsonExport: 'تصدير النسخة الاحتياطية JSON متاح في باقة Pro Studio والوكالات.',
+      menuQuotaLabel: (used, max) => `${used} / ${max} أصناف مجانية`,
       plans: {
         starter: {
           name: 'المجانية (Starter)',
@@ -2144,7 +2245,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
             'استوديو الروابط السريع للإعلام والأعمال',
             'رمز QR فوري ومعاينة مباشرة للهاتف',
             'زر حفظ جهة الاتصال الرقمية (vCard)',
-            'عداد مشاهدات أساسي للصفحة',
+            'حتى 3 أصناف منيو رقمي و 3 ثيمات أساسية',
           ],
         },
         pro: {
@@ -2152,8 +2253,8 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
           tagline: 'مصممة للإعلاميين والمقاهي والعيادات وأصحاب المشاريع.',
           features: [
             'حتى 10 صفحات عامة ومعرّفات @handle',
-            'صانع المنيو الرقمي الكامل بالصور والأسعار',
-            'جميع ثيمات الإسبريسو والداكن والأكاديمي',
+            'صانع المنيو الرقمي غير المحدود بالصور والأسعار',
+            'فتح جميع ثيمات الإسبريسو والداكن والأكاديمي',
             'بطاقات QR جاهزة للطباعة ونسخ JSON احتياطي',
             'إحصاءات دقيقة للنقرات على كل رابط',
             'أولوية التوثيق والدعم الفني السريع',
@@ -2165,7 +2266,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
           features: [
             'عدد غير محدود من الصفحات والمنيو الرقمي',
             'إدارة فروع متعددة للمطاعم والمقاهي',
-            'نطاق مخصص وإزالة شعار التذييل',
+            'إخفاء شعار التذييل (White-Label)',
             'دعم مخصص من فريق KRD Group',
             'فواتير رسمية وخيارات دفع للشركات',
           ],
@@ -2181,7 +2282,22 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       kpiApproved: 'مقبولة ومفعّلة',
       kpiTotal: 'إجمالي الطلبات',
       receivingAccountsTitle: 'حسابات استلام التحويلات',
-      receivingAccountsDesc: 'يقوم العملاء بالتحويل إلى هذه الحسابات وإرسال رقم العملية أو الإيصال. عند الضغط على قبول يتم تفعيل الباقة فوراً للعميل.',
+      receivingAccountsDesc: 'يرى العملاء هذه الأرقام مباشرة أثناء الدفع. يمكنك تعديلها وحفظها في أي وقت.',
+      editAccountsBtn: 'تعديل أرقام الاستلام',
+      saveAccountsBtn: 'حفظ أرقام الحسابات',
+      accountsSavedToast: 'تم تحديث أرقام استلام التحويلات مباشرة لجميع العملاء.',
+      fibNumberLabel: 'رقم حساب FIB',
+      fibNameLabel: 'اسم حساب FIB',
+      fastpayNumberLabel: 'رقم FastPay',
+      fastpayNameLabel: 'اسم حساب FastPay',
+      zaincashNumberLabel: 'رقم ZainCash',
+      zaincashNameLabel: 'اسم محفظة ZainCash',
+      supportWhatsappLabel: 'رقم واتساب الدعم',
+      revokeBtn: 'إلغاء التفعيل وإرجاع للمجانية',
+      revokedToast: (code) => `تم إلغاء تفعيل الطلب ${code} وإرجاع المستخدم للباقة المجانية.`,
+      adminPlanSwitcherTitle: 'تبديل باقة الأدمن للتجربة',
+      adminPlanSwitcherDesc: 'يمكنك تبديل باقة حساب الأدمن الخاص بك لاختبار ميزات وحدود كل باقة مباشرة.',
+      adminSwitchedPlanToast: (planName) => `تم تبديل باقة الأدمن إلى ${planName}.`,
       filterPending: 'قيد المراجعة',
       filterApproved: 'مقبولة',
       filterRejected: 'مرفوضة / ملغاة',

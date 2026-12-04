@@ -22,6 +22,7 @@ interface BioPageViewProps {
   mode: 'preview' | 'standalone';
   lang: AppLang;
   t: Translations;
+  hideFooter?: boolean;
   onBlockClick?: (block: BioBlock) => void;
   onShareClick?: () => void;
 }
@@ -31,6 +32,7 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
   mode,
   lang,
   t,
+  hideFooter = false,
   onBlockClick,
   onShareClick,
 }) => {
@@ -549,12 +551,14 @@ export const BioPageView: React.FC<BioPageViewProps> = ({
             )}
           </div>
 
-          {/* Quiet Footer Branding */}
-          <div className={`mt-8 pt-4 border-t ${theme.divider} text-center`}>
-            <p className={`text-[11px] ${theme.textMuted}`}>
-              {t.publicPage.poweredBy}
-            </p>
-          </div>
+          {/* Quiet Footer Branding (hidden on Agency white-label plan) */}
+          {!hideFooter && (
+            <div className={`mt-8 pt-4 border-t ${theme.divider} text-center`}>
+              <p className={`text-[11px] ${theme.textMuted}`}>
+                {t.publicPage.poweredBy}
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

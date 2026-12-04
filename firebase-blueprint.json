@@ -302,6 +302,55 @@
         }
       },
       "required": ["grantedAt"]
+    },
+    "PaymentConfig": {
+      "title": "PaymentConfig",
+      "description": "Admin-managed live receiving payment account numbers and support contact shown in checkout.",
+      "type": "object",
+      "properties": {
+        "fibNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "fibName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "fastpayNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "fastpayName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "zaincashNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "zaincashName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "supportWhatsapp": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fibNumber",
+        "fibName",
+        "fastpayNumber",
+        "fastpayName",
+        "zaincashNumber",
+        "zaincashName",
+        "supportWhatsapp",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -324,6 +373,10 @@
     "/admins/{userId}": {
       "schema": { "$ref": "#/entities/AdminMarker" },
       "description": "Read-only admin role marker collection."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/PaymentConfig" },
+      "description": "Publicly readable payment receiving account configuration; writable strictly by verified admin."
     }
   }
 }

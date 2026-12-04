@@ -180,6 +180,25 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidPaymentConfig(data) {
+      return data.keys().hasAll([
+          'fibNumber', 'fibName', 'fastpayNumber', 'fastpayName',
+          'zaincashNumber', 'zaincashName', 'supportWhatsapp', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fibNumber', 'fibName', 'fastpayNumber', 'fastpayName',
+          'zaincashNumber', 'zaincashName', 'supportWhatsapp', 'updatedAt'
+        ])
+        && data.fibNumber is string && data.fibNumber.size() <= 80
+        && data.fibName is string && data.fibName.size() <= 80
+        && data.fastpayNumber is string && data.fastpayNumber.size() <= 80
+        && data.fastpayName is string && data.fastpayName.size() <= 80
+        && data.zaincashNumber is string && data.zaincashNumber.size() <= 80
+        && data.zaincashName is string && data.zaincashName.size() <= 80
+        && data.supportWhatsapp is string && data.supportWhatsapp.size() <= 80
+        && data.updatedAt is timestamp;
+    }
+
     // --- Collection: /users/{userId} (Strict PII Isolation) ---
     match /users/{userId} {
       allow get: if isValidId(userId) && isOwner(userId);
@@ -325,6 +344,18 @@ service cloud.firestore {
       allow get: if isValidId(userId) && isOwner(userId);
       allow list: if false;
       allow write: if false;
+    }
+
+    // --- Collection: /app_config/{configId} (Admin-Managed Public Payment Config) ---
+    match /app_config/{configId} {
+      allow get: if configId == 'payment';
+      allow list: if false;
+      allow create, update: if isVerifiedUser()
+        && configId == 'payment'
+        && isAdmin()
+        && isValidPaymentConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
     }
   }
 }

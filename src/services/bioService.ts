@@ -379,7 +379,8 @@ export function compressImageFile(
   file: File,
   maxWidth: number,
   maxHeight: number,
-  quality = 0.78
+  quality = 0.78,
+  maxDataUrlLength = 145000
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -388,23 +389,43 @@ export function compressImageFile(
       const img = new Image();
       img.onerror = () => reject(new Error('Invalid image file'));
       img.onload = () => {
-        const ratio = Math.min(
-          1,
-          maxWidth / img.width,
-          maxHeight / img.height
-        );
-        const w = Math.max(1, Math.round(img.width * ratio));
-        const h = Math.max(1, Math.round(img.height * ratio));
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Canvas unavailable'));
-          return;
+        const renderAt = (w: number, h: number, q: number): string => {
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(w));
+          canvas.height = Math.max(1, Math.round(h));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas unavailable');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          return canvas.toDataURL('image/jpeg', q);
+        };
+
+        try {
+          const baseRatio = Math.min(
+            1,
+            maxWidth / img.width,
+            maxHeight / img.height
+          );
+          let w = Math.max(1, Math.round(img.width * baseRatio));
+          let h = Math.max(1, Math.round(img.height * baseRatio));
+          let q = quality;
+          let result = renderAt(w, h, q);
+
+          let attempts = 0;
+          while (result.length > maxDataUrlLength && attempts < 6) {
+            attempts += 1;
+            if (q > 0.42) {
+              q = Math.max(0.38, q - 0.14);
+            } else {
+              w = Math.max(160, Math.round(w * 0.78));
+              h = Math.max(160, Math.round(h * 0.78));
+            }
+            result = renderAt(w, h, q);
+          }
+
+          resolve(result);
+        } catch (err) {
+          reject(err);
         }
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.src = String(reader.result);
     };

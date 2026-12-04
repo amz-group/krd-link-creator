@@ -5,12 +5,15 @@ import {
   ArrowLeft,
   Building2,
   Check,
+  CheckCircle2,
   Clock,
   Copy,
   CreditCard,
   Crown,
   Image as ImageIcon,
   Loader2,
+  MailCheck,
+  ReceiptText,
   ShieldCheck,
   Sparkles,
   Upload,
@@ -25,7 +28,9 @@ import {
   cancelUserPaymentOrder,
   CurrencyCode,
   PaidPlanTierId,
+  PaymentConfig,
   PaymentOrderRecord,
+  PaymentOrderStatus,
   PlanTierId,
   submitPaymentOrder,
   WalletMethodId,
@@ -40,42 +45,18 @@ interface PricingViewProps {
   activeHandle: string;
   userId?: string | null;
   userEmail?: string | null;
+  emailVerified?: boolean;
   userOrders: PaymentOrderRecord[];
+  paymentConfig: PaymentConfig;
   isAdmin?: boolean;
   dir: 'ltr' | 'rtl';
   t: Translations;
   onSelectPlan: (planId: PlanTierId, planName: string) => void;
   onRequireAuth: () => void;
+  onOpenAccount: () => void;
   onOpenAdminOrders?: () => void;
   onToast: (msg: string) => void;
 }
-
-const PAYMENT_METHODS: Array<{
-  id: PaymentMethodId;
-  label: string;
-  recipient: string;
-}> = [
-  {
-    id: 'fib',
-    label: 'FIB (First Iraqi Bank)',
-    recipient: '+964 750 889 2026 · Central Link / KRD Group',
-  },
-  {
-    id: 'fastpay',
-    label: 'FastPay',
-    recipient: '+964 750 889 2026 · Central Link Merchant',
-  },
-  {
-    id: 'zaincash',
-    label: 'ZainCash',
-    recipient: '+964 780 889 2026 · Central Link Wallet',
-  },
-  {
-    id: 'card',
-    label: 'Visa / Mastercard',
-    recipient: '',
-  },
-];
 
 const PRICE_TABLE: Record<
   PlanTierId,
@@ -127,12 +108,15 @@ export const PricingView: React.FC<PricingViewProps> = ({
   activeHandle,
   userId,
   userEmail,
+  emailVerified = false,
   userOrders,
+  paymentConfig,
   isAdmin,
   dir,
   t,
   onSelectPlan,
   onRequireAuth,
+  onOpenAccount,
   onOpenAdminOrders,
   onToast,
 }) => {
@@ -151,13 +135,50 @@ export const PricingView: React.FC<PricingViewProps> = ({
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
-  const [copiedCode, setCopiedCode] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'code' | 'account' | null>(null);
 
   // Card display fields (never submitted without real server gateway)
   const [cardHolder, setCardHolder] = useState('');
   const [cardNumber, setCardNumber] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvc, setCardCvc] = useState('');
+
+  const paymentMethods = useMemo<
+    Array<{
+      id: PaymentMethodId;
+      label: string;
+      number: string;
+      name: string;
+    }>
+  >(
+    () => [
+      {
+        id: 'fib',
+        label: 'FIB (First Iraqi Bank)',
+        number: paymentConfig.fibNumber,
+        name: paymentConfig.fibName,
+      },
+      {
+        id: 'fastpay',
+        label: 'FastPay',
+        number: paymentConfig.fastpayNumber,
+        name: paymentConfig.fastpayName,
+      },
+      {
+        id: 'zaincash',
+        label: 'ZainCash',
+        number: paymentConfig.zaincashNumber,
+        name: paymentConfig.zaincashName,
+      },
+      {
+        id: 'card',
+        label: 'Visa / Mastercard',
+        number: '',
+        name: '',
+      },
+    ],
+    [paymentConfig]
+  );
 
   const pendingOrder = useMemo(
     () => userOrders.find((o) => o.status === 'pending') || null,
@@ -200,13 +221,18 @@ export const PricingView: React.FC<PricingViewProps> = ({
       onRequireAuth();
       return;
     }
+    if (!emailVerified) {
+      onToast(t.pricing.verifyEmailToPayTitle);
+      onOpenAccount();
+      return;
+    }
     setCheckoutPlan(planId);
     setCheckoutStep(1);
     setOrderCode(generateOrderCode());
     setTransactionRef('');
     setReceiptPreview('');
     setFormError('');
-    setCopiedCode(false);
+    setCopiedKey(null);
     setNote(activeHandle ? `@${activeHandle}` : '');
   };
 
@@ -219,7 +245,9 @@ export const PricingView: React.FC<PricingViewProps> = ({
 
   const handlePlanButton = (planId: PlanTierId) => {
     if (planId === 'starter') {
-      onSelectPlan('starter', t.pricing.plans.starter.name);
+      if (activePlan === 'starter') {
+        onSelectPlan('starter', t.pricing.plans.starter.name);
+      }
       return;
     }
     openCheckoutModal(planId);
@@ -238,7 +266,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const compressed = await compressImageFile(file, 680, 920, 0.7);
+      const compressed = await compressImageFile(file, 680, 920, 0.7, 140000);
       setReceiptPreview(compressed);
       setFormError('');
     } catch {
@@ -247,11 +275,14 @@ export const PricingView: React.FC<PricingViewProps> = ({
     e.target.value = '';
   };
 
-  const handleCopyText = (text: string) => {
+  const handleCopyText = (text: string, key: 'code' | 'account') => {
     try {
       void navigator.clipboard.writeText(text);
-      setCopiedCode(true);
-      window.setTimeout(() => setCopiedCode(false), 1800);
+      setCopiedKey(key);
+      if (key === 'account') {
+        onToast(t.pricing.copiedAccountToast);
+      }
+      window.setTimeout(() => setCopiedKey(null), 1800);
     } catch {
       // Ignore clipboard restriction
     }
@@ -318,10 +349,39 @@ export const PricingView: React.FC<PricingViewProps> = ({
   };
 
   const selectedMethodObj =
-    PAYMENT_METHODS.find((m) => m.id === paymentMethod) || PAYMENT_METHODS[0];
+    paymentMethods.find((m) => m.id === paymentMethod) || paymentMethods[0];
 
   const fieldInput =
     'w-full px-3.5 py-2.5 text-sm bg-white border border-[#DCCEC0] rounded-lg text-[#231914] placeholder:text-[#A48E7B] focus:outline-none focus:border-[#5C3A28] focus:ring-2 focus:ring-[#5C3A28]/14 transition-colors';
+
+  const orderStatusBadge = (status: PaymentOrderStatus) => {
+    if (status === 'approved') {
+      return {
+        label: t.adminOrders.statusApproved,
+        cls: 'bg-[#E9F5EE] text-[#1D5E3A] border-[#BBE0CA]',
+        Icon: CheckCircle2,
+      };
+    }
+    if (status === 'rejected') {
+      return {
+        label: t.adminOrders.statusRejected,
+        cls: 'bg-red-50 text-[#991B1B] border-red-200',
+        Icon: XCircle,
+      };
+    }
+    if (status === 'cancelled') {
+      return {
+        label: t.adminOrders.statusCancelled,
+        cls: 'bg-[#F3ECE4] text-[#6E5849] border-[#DCCEC0]',
+        Icon: X,
+      };
+    }
+    return {
+      label: t.adminOrders.statusPending,
+      cls: 'bg-[#FFF5E2] text-[#8A5410] border-[#E5C185]',
+      Icon: Clock,
+    };
+  };
 
   return (
     <div className="space-y-8">
@@ -408,6 +468,32 @@ export const PricingView: React.FC<PricingViewProps> = ({
         </div>
       </div>
 
+      {/* Email Verification Gate Banner */}
+      {userId && !emailVerified && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFF6E8] border border-[#E4BF8A] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span className="w-9 h-9 rounded-xl bg-[#F5E2C4] text-[#7A4B14] flex items-center justify-center shrink-0 mt-0.5">
+              <MailCheck className="w-4 h-4" />
+            </span>
+            <div>
+              <h3 className="text-sm font-bold text-[#3B2316]">
+                {t.pricing.verifyEmailToPayTitle}
+              </h3>
+              <p className="text-xs text-[#6E5035] mt-0.5 leading-relaxed">
+                {t.pricing.verifyEmailToPayDesc}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenAccount}
+            className="px-4 py-2 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] hover:bg-[#382217] rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            {t.pricing.goToVerifyBtn}
+          </button>
+        </div>
+      )}
+
       {/* Live Firestore Pending Payment Verification Banner */}
       <AnimatePresence>
         {pendingOrder && (
@@ -451,10 +537,10 @@ export const PricingView: React.FC<PricingViewProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => handleCopyText(pendingOrder.id)}
+                onClick={() => handleCopyText(pendingOrder.id, 'code')}
                 className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#4A2E20] bg-white hover:bg-[#F5ECE0] border border-[#DEC7A9] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
-                {copiedCode ? (
+                {copiedKey === 'code' ? (
                   <Check className="w-3.5 h-3.5 text-[#5C3A28]" />
                 ) : (
                   <Copy className="w-3.5 h-3.5" />
@@ -503,6 +589,8 @@ export const PricingView: React.FC<PricingViewProps> = ({
         {plans.map((plan, idx) => {
           const Icon = plan.icon;
           const isCurrent = activePlan === plan.id;
+          const isIncludedStarter =
+            plan.id === 'starter' && activePlan !== 'starter';
           const isPending = pendingOrder?.planId === plan.id;
           const priceStr = PRICE_TABLE[plan.id][currency][billing];
           const isFeatured = Boolean(plan.featured);
@@ -631,10 +719,10 @@ export const PricingView: React.FC<PricingViewProps> = ({
                 <motion.button
                   whileTap={{ scale: 0.98 }}
                   type="button"
-                  disabled={isCurrent || isPending}
+                  disabled={isCurrent || isPending || isIncludedStarter}
                   onClick={() => handlePlanButton(plan.id)}
                   className={`w-full py-3 px-4 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap inline-flex items-center justify-center gap-1.5 ${
-                    isCurrent
+                    isCurrent || isIncludedStarter
                       ? isFeatured
                         ? 'bg-[#34241B] text-[#BFA995] cursor-default'
                         : 'bg-[#EFE6DC] text-[#6E5849] cursor-default'
@@ -651,9 +739,11 @@ export const PricingView: React.FC<PricingViewProps> = ({
                   <span>
                     {isCurrent
                       ? t.pricing.currentPlanBtn
-                      : isPending
-                        ? t.pricing.pendingBtnLabel
-                        : t.pricing.choosePlan}
+                      : isIncludedStarter
+                        ? t.pricing.includedPlanBtn
+                        : isPending
+                          ? t.pricing.pendingBtnLabel
+                          : t.pricing.choosePlan}
                   </span>
                 </motion.button>
               </div>
@@ -669,7 +759,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
           <span className="font-semibold">{t.pricing.paymentMethodLabel}:</span>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-[#6E5849]">
-          {PAYMENT_METHODS.map((m, idx) => (
+          {paymentMethods.map((m, idx) => (
             <React.Fragment key={m.id}>
               {idx > 0 && (
                 <span aria-hidden="true" className="text-[#C8B7A6]">
@@ -683,6 +773,83 @@ export const PricingView: React.FC<PricingViewProps> = ({
           ))}
         </div>
       </div>
+
+      {/* Customer Payment Orders History */}
+      {userId && userOrders.length > 0 && (
+        <section className="rounded-2xl bg-[#FFFDF9]/95 border border-[#E5D8CA] p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#EFE4D7]">
+            <div className="flex items-center gap-2">
+              <ReceiptText className="w-4 h-4 text-[#7C4D32]" />
+              <h2 className="text-sm font-bold text-[#231914]">
+                {t.pricing.orderHistoryTitle}
+              </h2>
+            </div>
+            <span className="text-[11px] font-mono-num text-[#7E6757]">
+              {userOrders.length}
+            </span>
+          </div>
+
+          <div className="divide-y divide-[#EFE4D7]">
+            {userOrders.map((order) => {
+              const badge = orderStatusBadge(order.status);
+              const StatusIcon = badge.Icon;
+              return (
+                <div
+                  key={order.id}
+                  className="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span
+                        dir="ltr"
+                        className="font-mono-num text-xs font-bold text-[#231914]"
+                      >
+                        {order.id}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded-md border ${badge.cls}`}
+                      >
+                        <StatusIcon className="w-3 h-3" />
+                        <span>{badge.label}</span>
+                      </span>
+                      <span className="text-xs font-semibold text-[#523E32]">
+                        {order.planName}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#7E6757]">
+                      <span dir="ltr" className="font-mono-num">
+                        {new Date(order.createdAt).toLocaleDateString()}
+                      </span>
+                      {' · '}
+                      <span className="uppercase">{order.method}</span>
+                      {order.adminNote ? ` · ${order.adminNote}` : ''}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span
+                      dir="ltr"
+                      className="font-mono-num text-sm font-bold text-[#4A2E20]"
+                    >
+                      {order.amount}
+                    </span>
+                    {order.status === 'pending' && (
+                      <button
+                        type="button"
+                        disabled={cancellingId === order.id}
+                        onClick={() => void handleCancelPendingOrder(order.id)}
+                        className="px-2.5 py-1 text-[11px] font-semibold text-[#991B1B] bg-red-50 hover:bg-red-100 border border-red-200 rounded-md cursor-pointer"
+                      >
+                        {t.pricing.cancelOrderBtn}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* 2-Step Real Firestore Payment Checkout & Verification Modal */}
       <AnimatePresence>
@@ -776,7 +943,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
                       {t.pricing.paymentMethodLabel}
                     </label>
                     <div className="grid grid-cols-2 gap-2">
-                      {PAYMENT_METHODS.map((m) => {
+                      {paymentMethods.map((m) => {
                         const active = paymentMethod === m.id;
                         return (
                           <button
@@ -952,10 +1119,10 @@ export const PricingView: React.FC<PricingViewProps> = ({
                           </span>
                           <button
                             type="button"
-                            onClick={() => handleCopyText(orderCode)}
+                            onClick={() => handleCopyText(orderCode, 'code')}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono-num font-bold bg-[#31221A] hover:bg-[#3F2C22] text-[#F6EFE6] rounded-md border border-[#523B2D] cursor-pointer"
                           >
-                            {copiedCode ? (
+                            {copiedKey === 'code' ? (
                               <Check className="w-3 h-3 text-[#D4A373]" />
                             ) : (
                               <Copy className="w-3 h-3 text-[#D4A373]" />
@@ -964,7 +1131,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
                           </button>
                         </div>
 
-                        <div className="space-y-2 text-xs">
+                        <div className="space-y-2.5 text-xs">
                           <div className="flex items-center justify-between gap-3">
                             <span className="text-[#B59E8A]">
                               {t.pricing.orderCodeLabel}:
@@ -976,17 +1143,43 @@ export const PricingView: React.FC<PricingViewProps> = ({
                               {orderCode}
                             </span>
                           </div>
+
                           <div className="flex items-center justify-between gap-3">
                             <span className="text-[#B59E8A]">
                               {t.pricing.transferToLabel}:
                             </span>
-                            <span
-                              dir="ltr"
-                              className="font-latin font-semibold text-[#E8BC8C] text-end"
-                            >
-                              {selectedMethodObj.recipient}
-                            </span>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <div className="text-end min-w-0">
+                                <span
+                                  dir="ltr"
+                                  className="font-mono-num font-bold text-[#E8BC8C] block"
+                                >
+                                  {selectedMethodObj.number}
+                                </span>
+                                <span className="text-[10px] text-[#B59E8A] block truncate">
+                                  {selectedMethodObj.name}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleCopyText(
+                                    selectedMethodObj.number,
+                                    'account'
+                                  )
+                                }
+                                title={t.pricing.copyAccountBtn}
+                                className="p-1.5 rounded-md bg-[#31221A] hover:bg-[#3F2C22] border border-[#523B2D] text-[#D4A373] cursor-pointer shrink-0"
+                              >
+                                {copiedKey === 'account' ? (
+                                  <Check className="w-3.5 h-3.5" />
+                                ) : (
+                                  <Copy className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                            </div>
                           </div>
+
                           <div className="flex items-center justify-between gap-3">
                             <span className="text-[#B59E8A]">
                               {t.pricing.transferAmountLabel}:

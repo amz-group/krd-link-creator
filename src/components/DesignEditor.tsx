@@ -1,14 +1,21 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Check } from 'lucide-react';
+import { Check, Crown } from 'lucide-react';
 import { BioProfile, ButtonRadius, ButtonVariant } from '../types/bio';
 import { THEME_LIST } from '../data/themes';
 import { Translations } from '../i18n/translations';
+import {
+  FREE_THEME_IDS,
+  PLAN_LIMITS,
+  PlanTierId,
+} from '../services/paymentService';
 
 interface DesignEditorProps {
   profile: BioProfile;
+  activePlan: PlanTierId;
   t: Translations;
   onChange: (updated: BioProfile) => void;
+  onRequireUpgrade: (reason: string) => void;
 }
 
 const RADIUS_IDS: ButtonRadius[] = ['sharp', 'soft', 'pill'];
@@ -16,9 +23,13 @@ const VARIANT_IDS: ButtonVariant[] = ['filled', 'outline', 'subtle'];
 
 export const DesignEditor: React.FC<DesignEditorProps> = ({
   profile,
+  activePlan,
   t,
   onChange,
+  onRequireUpgrade,
 }) => {
+  const proThemesUnlocked = PLAN_LIMITS[activePlan].proThemes;
+
   const update = <K extends keyof BioProfile>(key: K, value: BioProfile[K]) => {
     onChange({
       ...profile,
@@ -31,30 +42,52 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
     <div className="space-y-8">
       {/* Theme Selection */}
       <section>
-        <div className="pb-4 mb-5 border-b border-[#E5D8CA]">
-          <h2 className="font-editorial text-2xl font-bold text-[#231914]">
-            {t.design.title}
-          </h2>
-          <p className="text-xs text-[#6E5849] mt-1">
-            {t.design.subtitle}
-          </p>
+        <div className="pb-4 mb-5 border-b border-[#E5D8CA] flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-editorial text-2xl font-bold text-[#231914]">
+              {t.design.title}
+            </h2>
+            <p className="text-xs text-[#6E5849] mt-1">
+              {t.design.subtitle}
+            </p>
+          </div>
+          {!proThemesUnlocked && (
+            <button
+              type="button"
+              onClick={() => onRequireUpgrade(t.pricing.upgradeForTheme)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-[#F6EFE6] bg-[#1E1510] hover:bg-[#34241B] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Crown className="w-3.5 h-3.5 text-[#D4A373]" />
+              <span>{t.pricing.upgradeNowBtn}</span>
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {THEME_LIST.map((theme) => {
             const active = profile.themeId === theme.id;
             const themeMeta = t.themes[theme.id];
+            const isLocked =
+              !proThemesUnlocked && !FREE_THEME_IDS.has(theme.id);
             return (
               <motion.button
                 key={theme.id}
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.99 }}
                 type="button"
-                onClick={() => update('themeId', theme.id)}
+                onClick={() => {
+                  if (isLocked) {
+                    onRequireUpgrade(t.pricing.upgradeForTheme);
+                    return;
+                  }
+                  update('themeId', theme.id);
+                }}
                 className={`flex items-center justify-between gap-3 p-3.5 rounded-xl border text-start transition-colors cursor-pointer ${
                   active
                     ? 'border-[#4A2E20] bg-[#FAF4EC] ring-1 ring-[#4A2E20]/20'
-                    : 'border-[#E5D8CA] bg-white hover:border-[#C7B39F]'
+                    : isLocked
+                      ? 'border-[#E5D8CA] bg-[#FAF7F3] hover:border-[#C59B6D]'
+                      : 'border-[#E5D8CA] bg-white hover:border-[#C7B39F]'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -81,11 +114,16 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
                   </div>
                 </div>
 
-                {active && (
+                {active ? (
                   <span className="w-5 h-5 rounded-full bg-[#4A2E20] text-[#FFFDF9] flex items-center justify-center shrink-0">
                     <Check className="w-3.5 h-3.5" />
                   </span>
-                )}
+                ) : isLocked ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold bg-[#1E1510] text-[#D4A373] rounded-md shrink-0">
+                    <Crown className="w-3 h-3" />
+                    <span>{t.pricing.proBadge}</span>
+                  </span>
+                ) : null}
               </motion.button>
             );
           })}

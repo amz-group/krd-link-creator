@@ -6,6 +6,7 @@ import {
   CloudUpload,
   Contact,
   Copy,
+  Crown,
   Download,
   ExternalLink,
   FileJson,
@@ -15,9 +16,11 @@ import {
 import { BioProfile } from '../types/bio';
 import { buildShareableUrl, downloadVCard } from '../utils/share';
 import { AppLang, Translations } from '../i18n/translations';
+import { PLAN_LIMITS, PlanTierId } from '../services/paymentService';
 
 interface ShareQrStudioProps {
   profile: BioProfile;
+  activePlan: PlanTierId;
   isSignedIn: boolean;
   isPublishing: boolean;
   lang: AppLang;
@@ -25,6 +28,7 @@ interface ShareQrStudioProps {
   onPublishOrSave: () => void;
   onOpenStandalone: () => void;
   onImportProfile: (imported: BioProfile) => void;
+  onRequireUpgrade: (reason: string) => void;
 }
 
 const QR_PALETTES: Array<{
@@ -61,6 +65,7 @@ const QR_PALETTES: Array<{
 
 export const ShareQrStudio: React.FC<ShareQrStudioProps> = ({
   profile,
+  activePlan,
   isSignedIn,
   isPublishing,
   lang,
@@ -68,7 +73,9 @@ export const ShareQrStudio: React.FC<ShareQrStudioProps> = ({
   onPublishOrSave,
   onOpenStandalone,
   onImportProfile,
+  onRequireUpgrade,
 }) => {
+  const canExportJson = PLAN_LIMITS[activePlan].jsonExport;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const [paletteId, setPaletteId] = useState('espresso');
@@ -152,6 +159,10 @@ export const ShareQrStudio: React.FC<ShareQrStudioProps> = ({
   };
 
   const handleExportJson = () => {
+    if (!canExportJson) {
+      onRequireUpgrade(t.pricing.upgradeForJsonExport);
+      return;
+    }
     const blob = new Blob([JSON.stringify(profile, null, 2)], {
       type: 'application/json',
     });
@@ -343,8 +354,16 @@ export const ShareQrStudio: React.FC<ShareQrStudioProps> = ({
                 className="flex items-center justify-between gap-3 p-4 text-start bg-[#FAF5EE] hover:bg-[#F3E9DD] border border-[#E5D8CA] rounded-lg transition-colors cursor-pointer"
               >
                 <div>
-                  <div className="text-sm font-semibold text-[#231914]">
-                    {t.share.exportJson}
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-semibold text-[#231914]">
+                      {t.share.exportJson}
+                    </span>
+                    {!canExportJson && (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-bold bg-[#1E1510] text-[#D4A373] rounded">
+                        <Crown className="w-2.5 h-2.5" />
+                        <span>{t.pricing.proBadge}</span>
+                      </span>
+                    )}
                   </div>
                   <div className="text-xs text-[#8C7362] mt-0.5">
                     {t.share.exportJsonHint}

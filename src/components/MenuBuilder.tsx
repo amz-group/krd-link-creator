@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
   ArrowUp,
+  Crown,
   Edit3,
   Eye,
   EyeOff,
@@ -18,12 +19,15 @@ import { BioBlock, BioProfile } from '../types/bio';
 import { compressImageFile } from '../services/bioService';
 import { ASSET_PATHS } from '../data/templates';
 import { AppLang, Translations } from '../i18n/translations';
+import { PLAN_LIMITS, PlanTierId } from '../services/paymentService';
 
 interface MenuBuilderProps {
   profile: BioProfile;
+  activePlan: PlanTierId;
   lang: AppLang;
   t: Translations;
   onChange: (updated: BioProfile) => void;
+  onRequireUpgrade: (reason: string) => void;
 }
 
 type MenuCurrency = 'IQD' | 'USD';
@@ -38,10 +42,13 @@ function isMenuItem(block: BioBlock): boolean {
 
 export const MenuBuilder: React.FC<MenuBuilderProps> = ({
   profile,
+  activePlan,
   lang,
   t,
   onChange,
+  onRequireUpgrade,
 }) => {
+  const maxMenuItems = PLAN_LIMITS[activePlan].maxMenuItems;
   const defaultCats = t.menuBuilder.defaultCategories;
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
@@ -99,6 +106,10 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
   const handleAddItem = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
+    if (menuItems.length >= maxMenuItems) {
+      onRequireUpgrade(t.pricing.upgradeForMenuLimit(maxMenuItems));
+      return;
+    }
 
     const id = `menu-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
     const newItem: BioBlock = {
@@ -246,7 +257,12 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
               },
             ];
 
-    commitMenu([...samples, ...menuItems]);
+    const remainingSlots = maxMenuItems - menuItems.length;
+    if (remainingSlots <= 0) {
+      onRequireUpgrade(t.pricing.upgradeForMenuLimit(maxMenuItems));
+      return;
+    }
+    commitMenu([...samples.slice(0, remainingSlots), ...menuItems]);
     setActiveFilter('__all__');
   };
 
@@ -304,8 +320,24 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                 {t.menuBuilder.title}
               </h2>
               <span className="text-[11px] font-mono-num font-bold text-[#7A4B2A] bg-[#F0E2CF] border border-[#D8C1A6] px-2 py-0.5 rounded-md">
-                {t.menuBuilder.itemsCount(menuItems.length)}
+                {activePlan === 'starter'
+                  ? t.pricing.menuQuotaLabel(menuItems.length, maxMenuItems)
+                  : t.menuBuilder.itemsCount(menuItems.length)}
               </span>
+              {activePlan === 'starter' && menuItems.length >= maxMenuItems && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onRequireUpgrade(
+                      t.pricing.upgradeForMenuLimit(maxMenuItems)
+                    )
+                  }
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-bold text-[#F6EFE6] bg-[#1E1510] hover:bg-[#34241B] rounded-md cursor-pointer"
+                >
+                  <Crown className="w-3 h-3 text-[#D4A373]" />
+                  <span>{t.pricing.upgradeNowBtn}</span>
+                </button>
+              )}
             </div>
             <p className="text-xs text-[#6F5844] mt-1 leading-relaxed max-w-xl">
               {t.menuBuilder.subtitle}

@@ -50,6 +50,65 @@ export interface UserSubscriptionRecord {
   updatedAt: string;
 }
 
+export interface PaymentConfig {
+  fibNumber: string;
+  fibName: string;
+  fastpayNumber: string;
+  fastpayName: string;
+  zaincashNumber: string;
+  zaincashName: string;
+  supportWhatsapp: string;
+  updatedAt?: string;
+}
+
+export const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
+  fibNumber: '+964 750 889 2026',
+  fibName: 'Central Link / KRD Group',
+  fastpayNumber: '+964 750 889 2026',
+  fastpayName: 'Central Link Merchant',
+  zaincashNumber: '+964 780 889 2026',
+  zaincashName: 'Central Link Wallet',
+  supportWhatsapp: '+964 750 889 2026',
+};
+
+export interface PlanFeatureLimits {
+  maxCloudPages: number;
+  maxMenuItems: number;
+  proThemes: boolean;
+  jsonExport: boolean;
+  whiteLabel: boolean;
+}
+
+export const PLAN_LIMITS: Record<PlanTierId, PlanFeatureLimits> = {
+  starter: {
+    maxCloudPages: 1,
+    maxMenuItems: 3,
+    proThemes: false,
+    jsonExport: false,
+    whiteLabel: false,
+  },
+  pro: {
+    maxCloudPages: 10,
+    maxMenuItems: 30,
+    proThemes: true,
+    jsonExport: true,
+    whiteLabel: false,
+  },
+  agency: {
+    maxCloudPages: Infinity,
+    maxMenuItems: 30,
+    proThemes: true,
+    jsonExport: true,
+    whiteLabel: true,
+  },
+};
+
+export const FREE_THEME_IDS = new Set<string>([
+  'academic-ivory',
+  'editorial-light',
+  'minimal-ink',
+]);
+
 export const ADMIN_EMAIL = 'muhammadbarzan889@gmail.com';
 
 export function isAdminUser(user: FirebaseUser | null): boolean {
@@ -200,6 +259,100 @@ export async function rejectPaymentOrder(
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
+}
+
+export async function revokeOrderAndDowngrade(
+  order: PaymentOrderRecord,
+  adminEmail: string,
+  adminNote: string
+): Promise<void> {
+  const path = `payment_orders/${order.id}`;
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'payment_orders', order.id), {
+      status: 'rejected',
+      adminNote: adminNote.trim().slice(0, 260),
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, 'subscriptions', order.userId), {
+      userId: order.userId.slice(0, 128),
+      planId: 'starter',
+      billing: 'monthly',
+      orderId: order.id.slice(0, 64),
+      activatedBy: adminEmail.slice(0, 254),
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function setUserPlanDirectly(
+  userId: string,
+  planId: PlanTierId,
+  billing: BillingCycle,
+  adminEmail: string
+): Promise<void> {
+  const path = `subscriptions/${userId}`;
+  try {
+    await setDoc(doc(db, 'subscriptions', userId), {
+      userId: userId.slice(0, 128),
+      planId,
+      billing,
+      orderId: `ADMIN-${planId.toUpperCase()}`,
+      activatedBy: adminEmail.slice(0, 254),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function savePaymentConfig(config: PaymentConfig): Promise<void> {
+  const path = 'app_config/payment';
+  try {
+    await setDoc(doc(db, 'app_config', 'payment'), {
+      fibNumber: config.fibNumber.trim().slice(0, 80),
+      fibName: config.fibName.trim().slice(0, 80),
+      fastpayNumber: config.fastpayNumber.trim().slice(0, 80),
+      fastpayName: config.fastpayName.trim().slice(0, 80),
+      zaincashNumber: config.zaincashNumber.trim().slice(0, 80),
+      zaincashName: config.zaincashName.trim().slice(0, 80),
+      supportWhatsapp: config.supportWhatsapp.trim().slice(0, 80),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export function subscribePaymentConfig(
+  onData: (config: PaymentConfig) => void
+): () => void {
+  return onSnapshot(
+    doc(db, 'app_config', 'payment'),
+    (snap) => {
+      if (!snap.exists()) {
+        onData(DEFAULT_PAYMENT_CONFIG);
+        return;
+      }
+      const d = snap.data() as Record<string, unknown>;
+      onData({
+        fibNumber: String(d.fibNumber || DEFAULT_PAYMENT_CONFIG.fibNumber),
+        fibName: String(d.fibName || DEFAULT_PAYMENT_CONFIG.fibName),
+        fastpayNumber: String(d.fastpayNumber || DEFAULT_PAYMENT_CONFIG.fastpayNumber),
+        fastpayName: String(d.fastpayName || DEFAULT_PAYMENT_CONFIG.fastpayName),
+        zaincashNumber: String(d.zaincashNumber || DEFAULT_PAYMENT_CONFIG.zaincashNumber),
+        zaincashName: String(d.zaincashName || DEFAULT_PAYMENT_CONFIG.zaincashName),
+        supportWhatsapp: String(d.supportWhatsapp || DEFAULT_PAYMENT_CONFIG.supportWhatsapp),
+        updatedAt: d.updatedAt ? toIso(d.updatedAt) : undefined,
+      });
+    },
+    () => {
+      onData(DEFAULT_PAYMENT_CONFIG);
+    }
+  );
 }
 
 export function subscribeUserPaymentOrders(

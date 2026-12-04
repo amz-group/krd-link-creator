@@ -75,9 +75,13 @@ import { PagesManager } from './components/PagesManager';
 import { PricingView, PlanTierId } from './components/PricingView';
 import { AdminOrdersView } from './components/AdminOrdersView';
 import {
+  DEFAULT_PAYMENT_CONFIG,
   isAdminUser,
+  PaymentConfig,
   PaymentOrderRecord,
+  PLAN_LIMITS,
   subscribeAllPaymentOrders,
+  subscribePaymentConfig,
   subscribeUserPaymentOrders,
   subscribeUserSubscription,
   UserSubscriptionRecord,
@@ -229,6 +233,9 @@ export default function App() {
   const [accountPhotoUrl, setAccountPhotoUrl] = useState<string>('');
   const [userOrders, setUserOrders] = useState<PaymentOrderRecord[]>([]);
   const [adminOrders, setAdminOrders] = useState<PaymentOrderRecord[]>([]);
+  const [paymentConfig, setPaymentConfig] = useState<PaymentConfig>(
+    DEFAULT_PAYMENT_CONFIG
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [standalonePreview, setStandalonePreview] = useState(false);
   const [mobileShowPreview, setMobileShowPreview] = useState(false);
@@ -363,6 +370,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const unsubConfig = subscribePaymentConfig((cfg) => {
+      setPaymentConfig(cfg);
+    });
+    return () => unsubConfig();
+  }, []);
+
+  useEffect(() => {
     if (!authReady || !currentUser) {
       setActivePlan('starter');
       setActiveSubscription(null);
@@ -475,6 +489,11 @@ export default function App() {
     }
   };
 
+  const handleRequireUpgrade = (reason: string) => {
+    showToast(reason);
+    navigateSection('pricing');
+  };
+
   const handlePublishOrSave = async () => {
     const user = currentUser;
     if (!user) {
@@ -493,6 +512,14 @@ export default function App() {
       navigateSection('profile');
       showToast(t.toasts.handleInvalid);
       return;
+    }
+
+    if (!activeProfile.isCloud) {
+      const maxPages = PLAN_LIMITS[activePlan].maxCloudPages;
+      if (cloudPages.length >= maxPages) {
+        handleRequireUpgrade(t.pricing.upgradeForMorePages(maxPages));
+        return;
+      }
     }
 
     setIsPublishing(true);
@@ -1179,6 +1206,7 @@ export default function App() {
               mode="standalone"
               lang={lang}
               t={t}
+              hideFooter={PLAN_LIMITS[activePlan].whiteLabel}
               onBlockClick={(blk) => recordBlockClick(activeProfile.id, blk)}
               onShareClick={handleCopyQuickLink}
             />
@@ -1388,9 +1416,11 @@ export default function App() {
                       {section === 'menu' && (
                         <MenuBuilder
                           profile={activeProfile}
+                          activePlan={activePlan}
                           lang={lang}
                           t={t}
                           onChange={updateActiveProfile}
+                          onRequireUpgrade={handleRequireUpgrade}
                         />
                       )}
                       {section === 'profile' && (
@@ -1404,8 +1434,10 @@ export default function App() {
                       {section === 'design' && (
                         <DesignEditor
                           profile={activeProfile}
+                          activePlan={activePlan}
                           t={t}
                           onChange={updateActiveProfile}
+                          onRequireUpgrade={handleRequireUpgrade}
                         />
                       )}
                       {section === 'pages' && (
@@ -1442,6 +1474,7 @@ export default function App() {
                             mode="preview"
                             lang={lang}
                             t={t}
+                            hideFooter={PLAN_LIMITS[activePlan].whiteLabel}
                             onBlockClick={(blk) => {
                               recordBlockClick(activeProfile.id, blk);
                               showToast(t.toasts.clickRecorded(blk.title));
@@ -1512,12 +1545,15 @@ export default function App() {
                       activeHandle={activeProfile.handle}
                       userId={currentUser?.uid}
                       userEmail={currentUser?.email}
+                      emailVerified={Boolean(currentUser?.emailVerified)}
                       userOrders={userOrders}
+                      paymentConfig={paymentConfig}
                       isAdmin={isAdmin}
                       dir={dir}
                       t={t}
                       onSelectPlan={handleSelectPlan}
                       onRequireAuth={() => setAuthModalOpen(true)}
+                      onOpenAccount={() => navigateSection('account')}
                       onOpenAdminOrders={() => navigateSection('adminOrders')}
                       onToast={showToast}
                     />
@@ -1526,7 +1562,10 @@ export default function App() {
                   {section === 'adminOrders' && isAdmin && currentUser?.email && (
                     <AdminOrdersView
                       orders={adminOrders}
+                      adminUserId={currentUser.uid}
                       adminEmail={currentUser.email}
+                      activePlan={activePlan}
+                      paymentConfig={paymentConfig}
                       dir={dir}
                       t={t}
                       onToast={showToast}
@@ -1553,6 +1592,7 @@ export default function App() {
                   {section === 'share' && (
                     <ShareQrStudio
                       profile={activeProfile}
+                      activePlan={activePlan}
                       isSignedIn={Boolean(currentUser)}
                       isPublishing={isPublishing}
                       lang={lang}
@@ -1560,6 +1600,7 @@ export default function App() {
                       onPublishOrSave={() => void handlePublishOrSave()}
                       onOpenStandalone={openStandaloneMode}
                       onImportProfile={handleImportProfile}
+                      onRequireUpgrade={handleRequireUpgrade}
                     />
                   )}
 
