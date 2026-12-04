@@ -1308,11 +1308,17 @@ export default function App() {
 
                   {/* Focused 2-Column Studio Grid: Clean Dedicated Editor + Sticky Live Phone Preview */}
                   <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_372px] gap-8 items-start">
-                    {/* Single Focused Editor Sheet (No nested tabs!) */}
+                    {/* Single Focused Editor Sheet — Distinct Surface Per Studio */}
                     <section
-                      className={`bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E5D8CA] rounded-2xl p-5 sm:p-7 shadow-[0_6px_28px_rgba(59,35,22,0.05)] ${
-                        mobileShowPreview ? 'hidden xl:block' : 'block'
-                      }`}
+                      className={`rounded-2xl p-5 sm:p-7 transition-colors ${
+                        section === 'media'
+                          ? 'bg-[#1B130F] text-[#F6EFE6] border border-[#3C2B22] shadow-[0_14px_40px_rgba(20,12,8,0.28)]'
+                          : section === 'business'
+                            ? 'bg-white/98 backdrop-blur-sm text-[#1F1A17] border border-[#D8CBBF] shadow-[0_6px_28px_rgba(46,30,21,0.06)]'
+                            : section === 'menu'
+                              ? 'bg-[#FCF6EC]/96 backdrop-blur-sm text-[#2A1C14] border-2 border-[#D4BFA8] shadow-[0_8px_32px_rgba(74,46,27,0.08)]'
+                              : 'bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E5D8CA] shadow-[0_6px_28px_rgba(59,35,22,0.05)]'
+                      } ${mobileShowPreview ? 'hidden xl:block' : 'block'}`}
                     >
                       {(section === 'media' || section === 'business') && (
                         <BlocksEditor
@@ -1452,6 +1458,7 @@ export default function App() {
                       dir={dir}
                       t={t}
                       onSelectPlan={handleSelectPlan}
+                      onToast={showToast}
                     />
                   )}
 

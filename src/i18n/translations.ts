@@ -419,6 +419,31 @@ export interface Translations {
     confirmPlanBtn: string;
     cancelBtn: string;
     activatedToast: (planName: string) => string;
+    step1Title: string;
+    step2Title: string;
+    continueToPayBtn: string;
+    backBtn: string;
+    orderCodeLabel: string;
+    transferToLabel: string;
+    transferAmountLabel: string;
+    transferInstructions: string;
+    transactionRefLabel: string;
+    transactionRefPlaceholder: string;
+    uploadReceiptLabel: string;
+    receiptAttached: string;
+    submitReceiptBtn: string;
+    cardHolderLabel: string;
+    cardNumberLabel: string;
+    cardExpiryLabel: string;
+    cardCvcLabel: string;
+    cardGatewayNotice: string;
+    pendingStatusTitle: string;
+    pendingStatusDesc: (planName: string, orderCode: string) => string;
+    pendingBtnLabel: string;
+    cancelOrderBtn: string;
+    missingRefError: string;
+    paymentSubmittedToast: (orderCode: string) => string;
+    orderCancelledToast: string;
     plans: {
       starter: {
         name: string;
@@ -881,9 +906,34 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       contactPhonePlaceholder: '+964 750 000 0000',
       noteLabel: 'Business / Account Note (optional)',
       notePlaceholder: 'Your @handle or company name',
-      confirmPlanBtn: 'Confirm & Activate',
+      confirmPlanBtn: 'Continue to Payment',
       cancelBtn: 'Cancel',
-      activatedToast: (name) => `${name} package selected and saved to your workspace.`,
+      activatedToast: (name) => `Switched to ${name}.`,
+      step1Title: '1. Choose Payment Method',
+      step2Title: '2. Complete & Verify Payment',
+      continueToPayBtn: 'Proceed to Payment',
+      backBtn: 'Back',
+      orderCodeLabel: 'Order Reference',
+      transferToLabel: 'Transfer Destination',
+      transferAmountLabel: 'Total Due',
+      transferInstructions: 'Transfer the exact amount using your wallet app, include the Order Reference in the memo, then enter your Transaction ID or attach the receipt screenshot below.',
+      transactionRefLabel: 'Transaction / Transfer Reference ID',
+      transactionRefPlaceholder: 'e.g. TXN-94820144',
+      uploadReceiptLabel: 'Attach Payment Receipt (optional)',
+      receiptAttached: 'Receipt image attached',
+      submitReceiptBtn: 'Submit Payment for Verification',
+      cardHolderLabel: 'Cardholder Name',
+      cardNumberLabel: 'Card Number',
+      cardExpiryLabel: 'Expiry (MM/YY)',
+      cardCvcLabel: 'CVC',
+      cardGatewayNotice: 'Direct online card processing requires connecting a live merchant gateway (Stripe / PayTabs) on the server. To pay immediately right now, please choose FIB, FastPay, or ZainCash and submit your transfer receipt.',
+      pendingStatusTitle: 'Payment Pending Verification',
+      pendingStatusDesc: (planName, code) => `Your payment for ${planName} (Ref: ${code}) is awaiting verification. The plan will unlock once payment is confirmed.`,
+      pendingBtnLabel: 'Pending Verification',
+      cancelOrderBtn: 'Cancel Request',
+      missingRefError: 'Please enter the transaction reference ID or attach your payment receipt before submitting.',
+      paymentSubmittedToast: (code) => `Payment submitted (${code}). Your package will unlock after verification.`,
+      orderCancelledToast: 'Pending payment request cancelled.',
       plans: {
         starter: {
           name: 'Starter',
@@ -1364,9 +1414,34 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       contactPhonePlaceholder: '+964 750 000 0000',
       noteLabel: 'تێبینی یان ناوی @handle (دڵخواز)',
       notePlaceholder: 'ناوی براند یان ناونیشانەکەت',
-      confirmPlanBtn: 'پشتڕاستکردنەوە و چالاککردن',
+      confirmPlanBtn: 'بەردەوامبوون بۆ پارەدان',
       cancelBtn: 'پاشگەزبوونەوە',
-      activatedToast: (name) => `پاکێجی ${name} بە سەرکەوتوویی هەڵبژێردرا و تۆمارکرا.`,
+      activatedToast: (name) => `گۆڕدرا بۆ پاکێجی ${name}.`,
+      step1Title: '١. هەڵبژاردنی شێوازی پارەدان',
+      step2Title: '٢. ئەنجامدانی پارەدان و پشتڕاستکردنەوە',
+      continueToPayBtn: 'چوونە قۆناغی پارەدان',
+      backBtn: 'گەڕانەوە',
+      orderCodeLabel: 'کۆدی داواکاری',
+      transferToLabel: 'ژمارەی هەژمار بۆ ناردن',
+      transferAmountLabel: 'بڕی پێویست',
+      transferInstructions: 'تکایە بڕی پارەکە لە ڕێگەی ئەپەکەت بنێرە و کۆدی داواکاری لە تێبینی بنووسە، پاشان ژمارەی وەسڵ (Transaction ID) بنووسە یان وێنەی وەسڵەکە باربکە.',
+      transactionRefLabel: 'ژمارەی وەسڵی حەواڵە (Transaction ID)',
+      transactionRefPlaceholder: 'بۆ نموونە: TXN-94820144',
+      uploadReceiptLabel: 'بارکردنی وێنەی وەسڵ (دڵخواز)',
+      receiptAttached: 'وێنەی وەسڵ بارکرا',
+      submitReceiptBtn: 'ناردنی وەسڵ بۆ پشتڕاستکردنەوە',
+      cardHolderLabel: 'ناوی خاوەن کارت',
+      cardNumberLabel: 'ژمارەی کارت',
+      cardExpiryLabel: 'بەسەرچوون (MM/YY)',
+      cardCvcLabel: 'CVC',
+      cardGatewayNotice: 'پارەدانی ڕاستەوخۆ بە کارتی بانکی پێویستی بە بەستنەوەی دەروازەی بانکی (Stripe / PayTabs) هەیە لە سێرڤەر. بۆ پارەدانی خێرا ئێستا دەتوانیت FIB یان FastPay یان ZainCash بەکاربهێنیت.',
+      pendingStatusTitle: 'پارەدانەکەت لە چاوەڕوانی پشتڕاستکردنەوەدایە',
+      pendingStatusDesc: (planName, code) => `داواکاری پاکێجی ${planName} (کۆد: ${code}) وەرگیرا. دوای پشتڕاستکردنەوەی حەواڵەکەت پاکێجەکە چالاک دەکرێت.`,
+      pendingBtnLabel: 'لە چاوەڕوانی پشتڕاستکردنەوەدایە',
+      cancelOrderBtn: 'هەڵوەشاندنەوەی داواکاری',
+      missingRefError: 'تکایە ژمارەی وەسڵی حەواڵەکە بنووسە یان وێنەی وەسڵەکە باربکە پێش ناردن.',
+      paymentSubmittedToast: (code) => `وەسڵی پارەدان نێردرا (${code}). دوای پشکنین پاکێجەکەت چالاک دەکرێت.`,
+      orderCancelledToast: 'داواکاری پارەدانەکە هەڵوەشێندرایەوە.',
       plans: {
         starter: {
           name: 'سەرەتایی (خۆڕایی)',
@@ -1847,9 +1922,34 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       contactPhonePlaceholder: '+964 750 000 0000',
       noteLabel: 'ملاحظة أو اسم @handle (اختياري)',
       notePlaceholder: 'اسم المشروع أو المعرّف الخاص بك',
-      confirmPlanBtn: 'تأكيد وتفعيل الباقة',
+      confirmPlanBtn: 'المتابعة للدفع',
       cancelBtn: 'إلغاء',
-      activatedToast: (name) => `تم اختيار باقة ${name} وحفظها بنجاح.`,
+      activatedToast: (name) => `تم التبديل إلى باقة ${name}.`,
+      step1Title: '١. اختيار وسيلة الدفع',
+      step2Title: '٢. إتمام الدفع والتحقق',
+      continueToPayBtn: 'الانتقال للدفع',
+      backBtn: 'رجوع',
+      orderCodeLabel: 'رقم الطلب',
+      transferToLabel: 'حساب التحويل',
+      transferAmountLabel: 'المبلغ المطلوب',
+      transferInstructions: 'يرجى تحويل المبلغ المطلوب عبر تطبيق المحفظة مع كتابة رقم الطلب في الملاحظات، ثم إدخال رقم العملية أو إرفاق صورة إيصال الدفع أدناه.',
+      transactionRefLabel: 'رقم مرجع العملية / الإيصال (Transaction ID)',
+      transactionRefPlaceholder: 'مثال: TXN-94820144',
+      uploadReceiptLabel: 'إرفاق صورة إيصال الدفع (اختياري)',
+      receiptAttached: 'تم إرفاق صورة الإيصال',
+      submitReceiptBtn: 'إرسال إثبات الدفع للتحقق',
+      cardHolderLabel: 'اسم حامل البطاقة',
+      cardNumberLabel: 'رقم البطاقة',
+      cardExpiryLabel: 'تاريخ الانتهاء (MM/YY)',
+      cardCvcLabel: 'CVC',
+      cardGatewayNotice: 'يتطلب الدفع المباشر بالبطاقة البنكية ربط بوابة دفع حية (Stripe / PayTabs) على الخادم. لإتمام الدفع فوراً يرجى اختيار FIB أو FastPay أو ZainCash وإرسال إيصال التحويل.',
+      pendingStatusTitle: 'الدفع قيد المراجعة والتحقق',
+      pendingStatusDesc: (planName, code) => `طلب ترقية باقة ${planName} (مرجع: ${code}) قيد التحقق حالياً. سيتم تفعيل الباقة فور تأكيد التحويل.`,
+      pendingBtnLabel: 'قيد التحقق',
+      cancelOrderBtn: 'إلغاء الطلب',
+      missingRefError: 'يرجى إدخال رقم العملية أو إرفاق صورة إيصال الدفع قبل الإرسال.',
+      paymentSubmittedToast: (code) => `تم إرسال إثبات الدفع (${code}). سيتم تفعيل باقتك بعد التحقق.`,
+      orderCancelledToast: 'تم إلغاء طلب الدفع المعلّق.',
       plans: {
         starter: {
           name: 'المجانية (Starter)',

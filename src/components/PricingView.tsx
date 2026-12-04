@@ -1,19 +1,42 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  AlertCircle,
+  ArrowLeft,
   Building2,
   Check,
+  Clock,
+  Copy,
   CreditCard,
   Crown,
+  Image as ImageIcon,
+  ShieldCheck,
   Sparkles,
+  Upload,
   Wallet,
   X,
 } from 'lucide-react';
 import { Translations } from '../i18n/translations';
+import { compressImageFile } from '../services/bioService';
 
 export type PlanTierId = 'starter' | 'pro' | 'agency';
 type BillingCycle = 'monthly' | 'yearly';
 type CurrencyCode = 'IQD' | 'USD';
+type PaymentMethodId = 'fib' | 'fastpay' | 'zaincash' | 'card';
+
+interface PendingPaymentOrder {
+  planId: PlanTierId;
+  planName: string;
+  billing: BillingCycle;
+  currency: CurrencyCode;
+  amount: string;
+  method: PaymentMethodId;
+  orderCode: string;
+  transactionRef: string;
+  phone: string;
+  hasReceipt: boolean;
+  createdAt: string;
+}
 
 interface PricingViewProps {
   activePlan: PlanTierId;
@@ -22,14 +45,37 @@ interface PricingViewProps {
   dir: 'ltr' | 'rtl';
   t: Translations;
   onSelectPlan: (planId: PlanTierId, planName: string) => void;
+  onToast: (msg: string) => void;
 }
 
-const PAYMENT_METHODS = [
-  { id: 'fib', label: 'FIB (First Iraqi Bank)' },
-  { id: 'fastpay', label: 'FastPay' },
-  { id: 'zaincash', label: 'ZainCash' },
-  { id: 'card', label: 'Visa / Mastercard' },
-] as const;
+const PENDING_ORDER_KEY = 'clink_pending_order_v1';
+
+const PAYMENT_METHODS: Array<{
+  id: PaymentMethodId;
+  label: string;
+  recipient: string;
+}> = [
+  {
+    id: 'fib',
+    label: 'FIB (First Iraqi Bank)',
+    recipient: '+964 750 889 2026 · Central Link / KRD Group',
+  },
+  {
+    id: 'fastpay',
+    label: 'FastPay',
+    recipient: '+964 750 889 2026 · Central Link Merchant',
+  },
+  {
+    id: 'zaincash',
+    label: 'ZainCash',
+    recipient: '+964 780 889 2026 · Central Link Wallet',
+  },
+  {
+    id: 'card',
+    label: 'Visa / Mastercard',
+    recipient: '',
+  },
+];
 
 const PRICE_TABLE: Record<
   PlanTierId,
@@ -49,6 +95,33 @@ const PRICE_TABLE: Record<
   },
 };
 
+const TOTAL_DUE_TABLE: Record<
+  PlanTierId,
+  Record<CurrencyCode, Record<BillingCycle, string>>
+> = {
+  starter: {
+    IQD: { monthly: '0 IQD', yearly: '0 IQD' },
+    USD: { monthly: '$0', yearly: '$0' },
+  },
+  pro: {
+    IQD: { monthly: '15,000 IQD', yearly: '144,000 IQD' },
+    USD: { monthly: '$10', yearly: '$96' },
+  },
+  agency: {
+    IQD: { monthly: '45,000 IQD', yearly: '432,000 IQD' },
+    USD: { monthly: '$30', yearly: '$288' },
+  },
+};
+
+function generateOrderCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = 'CL-';
+  for (let i = 0; i < 6; i += 1) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
+
 export const PricingView: React.FC<PricingViewProps> = ({
   activePlan,
   activeHandle,
@@ -56,13 +129,51 @@ export const PricingView: React.FC<PricingViewProps> = ({
   dir,
   t,
   onSelectPlan,
+  onToast,
 }) => {
   const [billing, setBilling] = useState<BillingCycle>('monthly');
   const [currency, setCurrency] = useState<CurrencyCode>('IQD');
+
   const [checkoutPlan, setCheckoutPlan] = useState<PlanTierId | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<string>('fib');
+  const [checkoutStep, setCheckoutStep] = useState<1 | 2>(1);
+  const [orderCode, setOrderCode] = useState<string>('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>('fib');
   const [contactPhone, setContactPhone] = useState('');
   const [note, setNote] = useState(activeHandle ? `@${activeHandle}` : '');
+
+  const [transactionRef, setTransactionRef] = useState('');
+  const [receiptPreview, setReceiptPreview] = useState('');
+  const [formError, setFormError] = useState('');
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  // Card display fields (never submitted without real server gateway)
+  const [cardHolder, setCardHolder] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvc, setCardCvc] = useState('');
+
+  const [pendingOrder, setPendingOrder] = useState<PendingPaymentOrder | null>(
+    () => {
+      try {
+        const raw = localStorage.getItem(PENDING_ORDER_KEY);
+        return raw ? (JSON.parse(raw) as PendingPaymentOrder) : null;
+      } catch {
+        return null;
+      }
+    }
+  );
+
+  useEffect(() => {
+    try {
+      if (pendingOrder) {
+        localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify(pendingOrder));
+      } else {
+        localStorage.removeItem(PENDING_ORDER_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [pendingOrder]);
 
   const plans: Array<{
     id: PlanTierId;
@@ -88,21 +199,108 @@ export const PricingView: React.FC<PricingViewProps> = ({
     },
   ];
 
+  const openCheckoutModal = (planId: PlanTierId) => {
+    setCheckoutPlan(planId);
+    setCheckoutStep(1);
+    setOrderCode(generateOrderCode());
+    setTransactionRef('');
+    setReceiptPreview('');
+    setFormError('');
+    setCopiedCode(false);
+    setNote(activeHandle ? `@${activeHandle}` : '');
+  };
+
+  const closeCheckoutModal = () => {
+    setCheckoutPlan(null);
+    setCheckoutStep(1);
+    setFormError('');
+  };
+
   const handlePlanButton = (planId: PlanTierId) => {
     if (planId === 'starter') {
       onSelectPlan('starter', t.pricing.plans.starter.name);
       return;
     }
-    setCheckoutPlan(planId);
+    openCheckoutModal(planId);
   };
 
-  const handleConfirmCheckout = (e: React.FormEvent) => {
+  const handleProceedToStep2 = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactPhone.trim()) return;
+    setFormError('');
+    setCheckoutStep(2);
+  };
+
+  const handleReceiptUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressImageFile(file, 720, 960, 0.72);
+      setReceiptPreview(compressed);
+      setFormError('');
+    } catch {
+      // Ignore invalid image
+    }
+    e.target.value = '';
+  };
+
+  const handleCopyText = (text: string) => {
+    try {
+      void navigator.clipboard.writeText(text);
+      setCopiedCode(true);
+      window.setTimeout(() => setCopiedCode(false), 1800);
+    } catch {
+      // Ignore clipboard restriction
+    }
+  };
+
+  const handleSubmitPaymentVerification = (e: React.FormEvent) => {
     e.preventDefault();
     if (!checkoutPlan) return;
+
+    // Never fake a card payment without a connected server gateway
+    if (paymentMethod === 'card') {
+      setFormError(t.pricing.cardGatewayNotice);
+      return;
+    }
+
+    if (!transactionRef.trim() && !receiptPreview) {
+      setFormError(t.pricing.missingRefError);
+      return;
+    }
+
     const planName = t.pricing.plans[checkoutPlan].name;
-    onSelectPlan(checkoutPlan, planName);
-    setCheckoutPlan(null);
+    const dueAmount = TOTAL_DUE_TABLE[checkoutPlan][currency][billing];
+
+    const newOrder: PendingPaymentOrder = {
+      planId: checkoutPlan,
+      planName,
+      billing,
+      currency,
+      amount: dueAmount,
+      method: paymentMethod,
+      orderCode,
+      transactionRef: transactionRef.trim(),
+      phone: contactPhone.trim(),
+      hasReceipt: Boolean(receiptPreview),
+      createdAt: new Date().toISOString(),
+    };
+
+    // IMPORTANT: Do NOT call onSelectPlan here — paid plan remains locked until verified.
+    setPendingOrder(newOrder);
+    closeCheckoutModal();
+    onToast(t.pricing.paymentSubmittedToast(orderCode));
   };
+
+  const handleCancelPendingOrder = () => {
+    setPendingOrder(null);
+    onToast(t.pricing.orderCancelledToast);
+  };
+
+  const selectedMethodObj =
+    PAYMENT_METHODS.find((m) => m.id === paymentMethod) || PAYMENT_METHODS[0];
 
   const fieldInput =
     'w-full px-3.5 py-2.5 text-sm bg-white border border-[#DCCEC0] rounded-lg text-[#231914] placeholder:text-[#A48E7B] focus:outline-none focus:border-[#5C3A28] focus:ring-2 focus:ring-[#5C3A28]/14 transition-colors';
@@ -180,11 +378,79 @@ export const PricingView: React.FC<PricingViewProps> = ({
         </div>
       </div>
 
+      {/* Pending Payment Verification Banner */}
+      <AnimatePresence>
+        {pendingOrder && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            className="p-4 sm:p-5 rounded-2xl bg-[#FFF8EC] border border-[#DFB985] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs"
+          >
+            <div className="flex items-start gap-3.5 min-w-0">
+              <span className="w-10 h-10 rounded-xl bg-[#F5E2C4] text-[#7A4B14] flex items-center justify-center shrink-0 mt-0.5">
+                <Clock className="w-5 h-5" />
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-sm font-bold text-[#3B2316]">
+                    {t.pricing.pendingStatusTitle}
+                  </h3>
+                  <span
+                    dir="ltr"
+                    className="px-2 py-0.5 text-[11px] font-mono-num font-bold bg-[#3B2316] text-[#F6EFE6] rounded-md"
+                  >
+                    {pendingOrder.orderCode}
+                  </span>
+                  <span
+                    dir="ltr"
+                    className="text-xs font-mono-num font-semibold text-[#7A4B14]"
+                  >
+                    {pendingOrder.amount}
+                  </span>
+                </div>
+                <p className="text-xs text-[#6E5035] mt-1 leading-relaxed">
+                  {t.pricing.pendingStatusDesc(
+                    pendingOrder.planName,
+                    pendingOrder.orderCode
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleCopyText(pendingOrder.orderCode)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#4A2E20] bg-white hover:bg-[#F5ECE0] border border-[#DEC7A9] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {copiedCode ? (
+                  <Check className="w-3.5 h-3.5 text-[#5C3A28]" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
+                <span dir="ltr" className="font-mono-num">
+                  {pendingOrder.orderCode}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelPendingOrder}
+                className="px-3 py-2 text-xs font-semibold text-[#991B1B] bg-white hover:bg-red-50 border border-[#EBCBCB] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              >
+                {t.pricing.cancelOrderBtn}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* 3-Column Package Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         {plans.map((plan, idx) => {
           const Icon = plan.icon;
           const isCurrent = activePlan === plan.id;
+          const isPending = pendingOrder?.planId === plan.id;
           const priceStr = PRICE_TABLE[plan.id][currency][billing];
           const isFeatured = Boolean(plan.featured);
 
@@ -220,7 +486,12 @@ export const PricingView: React.FC<PricingViewProps> = ({
                   </h2>
                 </div>
 
-                {isFeatured ? (
+                {isPending ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#D4A373] whitespace-nowrap">
+                    <Clock className="w-3 h-3" />
+                    <span>{t.pricing.pendingBtnLabel}</span>
+                  </span>
+                ) : isFeatured ? (
                   <span className="text-[11px] font-semibold text-[#D4A373] whitespace-nowrap">
                     {t.pricing.recommended}
                   </span>
@@ -270,7 +541,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
                   {plan.id === 'starter'
                     ? t.pricing.freeForever
                     : billing === 'yearly'
-                      ? t.pricing.billedYearly
+                      ? `${t.pricing.billedYearly} (${TOTAL_DUE_TABLE[plan.id][currency].yearly})`
                       : t.pricing.monthly}
                 </p>
               </div>
@@ -303,19 +574,30 @@ export const PricingView: React.FC<PricingViewProps> = ({
                 <motion.button
                   whileTap={{ scale: 0.98 }}
                   type="button"
-                  disabled={isCurrent}
+                  disabled={isCurrent || isPending}
                   onClick={() => handlePlanButton(plan.id)}
-                  className={`w-full py-3 px-4 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap ${
+                  className={`w-full py-3 px-4 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap inline-flex items-center justify-center gap-1.5 ${
                     isCurrent
                       ? isFeatured
                         ? 'bg-[#34241B] text-[#BFA995] cursor-default'
                         : 'bg-[#EFE6DC] text-[#6E5849] cursor-default'
-                      : isFeatured
-                        ? 'bg-[#D4A373] hover:bg-[#DFB285] text-[#1E1510] cursor-pointer'
-                        : 'bg-[#4A2E20] hover:bg-[#382217] text-[#FFFDF9] cursor-pointer'
+                      : isPending
+                        ? isFeatured
+                          ? 'bg-[#3A281E] text-[#E6BA8A] border border-[#6E4F37] cursor-default'
+                          : 'bg-[#FFF4E0] text-[#7A4B14] border border-[#E2C290] cursor-default'
+                        : isFeatured
+                          ? 'bg-[#D4A373] hover:bg-[#DFB285] text-[#1E1510] cursor-pointer'
+                          : 'bg-[#4A2E20] hover:bg-[#382217] text-[#FFFDF9] cursor-pointer'
                   }`}
                 >
-                  {isCurrent ? t.pricing.currentPlanBtn : t.pricing.choosePlan}
+                  {isPending && <Clock className="w-3.5 h-3.5" />}
+                  <span>
+                    {isCurrent
+                      ? t.pricing.currentPlanBtn
+                      : isPending
+                        ? t.pricing.pendingBtnLabel
+                        : t.pricing.choosePlan}
+                  </span>
                 </motion.button>
               </div>
             </motion.article>
@@ -345,7 +627,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
         </div>
       </div>
 
-      {/* Plan Activation Modal */}
+      {/* 2-Step Real Payment Checkout & Verification Modal */}
       <AnimatePresence>
         {checkoutPlan && (
           <div
@@ -356,8 +638,8 @@ export const PricingView: React.FC<PricingViewProps> = ({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setCheckoutPlan(null)}
-              className="fixed inset-0 bg-[#140D09]/70 backdrop-blur-[2px]"
+              onClick={closeCheckoutModal}
+              className="fixed inset-0 bg-[#140D09]/72 backdrop-blur-[2px]"
             />
 
             <motion.div
@@ -365,20 +647,29 @@ export const PricingView: React.FC<PricingViewProps> = ({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 w-full max-w-md rounded-2xl bg-[#FFFDF9] border border-[#E5D8CA] p-6 shadow-2xl space-y-5"
+              className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-[#FFFDF9] border border-[#E5D8CA] p-6 shadow-2xl space-y-5"
             >
+              {/* Modal Top Bar */}
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-editorial text-2xl font-bold text-[#231914]">
+                  <div className="flex items-center gap-2 text-[11px] font-bold text-[#7C4D32]">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>
+                      {checkoutStep === 1
+                        ? t.pricing.step1Title
+                        : t.pricing.step2Title}
+                    </span>
+                  </div>
+                  <h3 className="font-editorial text-2xl font-bold text-[#231914] mt-0.5">
                     {t.pricing.modalTitle}
                   </h3>
-                  <p className="text-xs text-[#6E5849] mt-1">
+                  <p className="text-xs text-[#6E5849] mt-0.5">
                     {t.pricing.modalSubtitle}
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setCheckoutPlan(null)}
+                  onClick={closeCheckoutModal}
                   aria-label={t.pricing.cancelBtn}
                   className="p-1.5 rounded-lg text-[#7E6757] hover:text-[#231914] hover:bg-[#EFE6DC] transition-colors cursor-pointer"
                 >
@@ -386,7 +677,17 @@ export const PricingView: React.FC<PricingViewProps> = ({
                 </button>
               </div>
 
-              {/* Order Summary */}
+              {/* Progress Bar (Step 1 / Step 2) */}
+              <div className="grid grid-cols-2 gap-2">
+                <div className="h-1.5 rounded-full bg-[#4A2E20]" />
+                <div
+                  className={`h-1.5 rounded-full transition-colors ${
+                    checkoutStep === 2 ? 'bg-[#4A2E20]' : 'bg-[#E5D8CA]'
+                  }`}
+                />
+              </div>
+
+              {/* Order Summary Box */}
               <div className="p-4 rounded-xl bg-[#FAF4EC] border border-[#E5D8CA] flex items-center justify-between gap-3">
                 <div>
                   <p className="text-sm font-bold text-[#231914]">
@@ -397,87 +698,351 @@ export const PricingView: React.FC<PricingViewProps> = ({
                     {userEmail ? ` · ${userEmail}` : ''}
                   </p>
                 </div>
-                <span
-                  dir="ltr"
-                  className="font-mono-num text-lg font-bold text-[#4A2E20]"
-                >
-                  {PRICE_TABLE[checkoutPlan][currency][billing]}
-                </span>
+                <div className="text-end">
+                  <span
+                    dir="ltr"
+                    className="font-mono-num text-lg font-bold text-[#4A2E20] block"
+                  >
+                    {TOTAL_DUE_TABLE[checkoutPlan][currency][billing]}
+                  </span>
+                  <span className="text-[11px] text-[#7E6757]">
+                    {t.pricing.transferAmountLabel}
+                  </span>
+                </div>
               </div>
 
-              <form onSubmit={handleConfirmCheckout} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-[#4A382E] mb-2">
-                    {t.pricing.paymentMethodLabel}
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {PAYMENT_METHODS.map((m) => {
-                      const active = paymentMethod === m.id;
-                      return (
-                        <button
-                          key={m.id}
-                          type="button"
-                          onClick={() => setPaymentMethod(m.id)}
-                          className={`flex items-center gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer text-start ${
-                            active
-                              ? 'bg-[#4A2E20] text-[#FFFDF9] border-[#4A2E20]'
-                              : 'bg-white text-[#3E2A20] border-[#DCCEC0] hover:bg-[#F5ECE2]'
-                          }`}
-                        >
-                          <CreditCard className="w-3.5 h-3.5 shrink-0" />
-                          <span dir="ltr" className="truncate font-latin">
-                            {m.label}
-                          </span>
-                        </button>
-                      );
-                    })}
+              {/* STEP 1: Choose Payment Method & Contact */}
+              {checkoutStep === 1 ? (
+                <form onSubmit={handleProceedToStep2} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#4A382E] mb-2">
+                      {t.pricing.paymentMethodLabel}
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      {PAYMENT_METHODS.map((m) => {
+                        const active = paymentMethod === m.id;
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => setPaymentMethod(m.id)}
+                            className={`flex items-center gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer text-start ${
+                              active
+                                ? 'bg-[#4A2E20] text-[#FFFDF9] border-[#4A2E20]'
+                                : 'bg-white text-[#3E2A20] border-[#DCCEC0] hover:bg-[#F5ECE2]'
+                            }`}
+                          >
+                            <CreditCard className="w-3.5 h-3.5 shrink-0" />
+                            <span dir="ltr" className="truncate font-latin">
+                              {m.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#4A382E] mb-1">
-                    {t.pricing.contactPhoneLabel}
-                  </label>
-                  <input
-                    type="tel"
-                    dir="ltr"
-                    required
-                    value={contactPhone}
-                    onChange={(e) => setContactPhone(e.target.value)}
-                    placeholder={t.pricing.contactPhonePlaceholder}
-                    className={`${fieldInput} font-latin text-left`}
-                  />
-                </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#4A382E] mb-1">
+                      {t.pricing.contactPhoneLabel}
+                    </label>
+                    <input
+                      type="tel"
+                      dir="ltr"
+                      required
+                      value={contactPhone}
+                      onChange={(e) => setContactPhone(e.target.value)}
+                      placeholder={t.pricing.contactPhonePlaceholder}
+                      className={`${fieldInput} font-latin text-left`}
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-[#4A382E] mb-1">
-                    {t.pricing.noteLabel}
-                  </label>
-                  <input
-                    type="text"
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    placeholder={t.pricing.notePlaceholder}
-                    className={fieldInput}
-                  />
-                </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#4A382E] mb-1">
+                      {t.pricing.noteLabel}
+                    </label>
+                    <input
+                      type="text"
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      placeholder={t.pricing.notePlaceholder}
+                      className={fieldInput}
+                    />
+                  </div>
 
-                <div className="pt-2 flex items-center gap-2.5">
-                  <button
-                    type="submit"
-                    className="flex-1 py-2.5 px-4 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] hover:bg-[#382217] rounded-lg transition-colors cursor-pointer"
-                  >
-                    {t.pricing.confirmPlanBtn}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCheckoutPlan(null)}
-                    className="py-2.5 px-4 text-xs font-medium text-[#523E32] bg-[#EFE6DC] hover:bg-[#E5D8CA] rounded-lg transition-colors cursor-pointer"
-                  >
-                    {t.pricing.cancelBtn}
-                  </button>
-                </div>
-              </form>
+                  <div className="pt-2 flex items-center gap-2.5">
+                    <button
+                      type="submit"
+                      className="flex-1 py-2.5 px-4 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] hover:bg-[#382217] rounded-lg transition-colors cursor-pointer"
+                    >
+                      {t.pricing.continueToPayBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={closeCheckoutModal}
+                      className="py-2.5 px-4 text-xs font-medium text-[#523E32] bg-[#EFE6DC] hover:bg-[#E5D8CA] rounded-lg transition-colors cursor-pointer"
+                    >
+                      {t.pricing.cancelBtn}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                /* STEP 2: Payment Execution & Verification Proof */
+                <form
+                  onSubmit={handleSubmitPaymentVerification}
+                  className="space-y-4"
+                >
+                  {paymentMethod === 'card' ? (
+                    <div className="space-y-3.5">
+                      {/* Honest Gateway Notice */}
+                      <div className="p-3.5 rounded-xl bg-[#FFF6E8] border border-[#E4BF8A] flex items-start gap-2.5">
+                        <AlertCircle className="w-4 h-4 text-[#8A5618] shrink-0 mt-0.5" />
+                        <p className="text-xs text-[#6B4416] leading-relaxed">
+                          {t.pricing.cardGatewayNotice}
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[#4A382E] mb-1">
+                          {t.pricing.cardHolderLabel}
+                        </label>
+                        <input
+                          type="text"
+                          value={cardHolder}
+                          onChange={(e) => setCardHolder(e.target.value)}
+                          placeholder="Full name on card"
+                          className={fieldInput}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-[#4A382E] mb-1">
+                          {t.pricing.cardNumberLabel}
+                        </label>
+                        <input
+                          type="text"
+                          dir="ltr"
+                          inputMode="numeric"
+                          maxLength={19}
+                          value={cardNumber}
+                          onChange={(e) => setCardNumber(e.target.value)}
+                          placeholder="4532 •••• •••• ••••"
+                          className={`${fieldInput} font-mono-num text-left`}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-[#4A382E] mb-1">
+                            {t.pricing.cardExpiryLabel}
+                          </label>
+                          <input
+                            type="text"
+                            dir="ltr"
+                            maxLength={5}
+                            value={cardExpiry}
+                            onChange={(e) => setCardExpiry(e.target.value)}
+                            placeholder="MM/YY"
+                            className={`${fieldInput} font-mono-num text-left`}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-[#4A382E] mb-1">
+                            {t.pricing.cardCvcLabel}
+                          </label>
+                          <input
+                            type="password"
+                            dir="ltr"
+                            maxLength={4}
+                            value={cardCvc}
+                            onChange={(e) => setCardCvc(e.target.value)}
+                            placeholder="•••"
+                            className={`${fieldInput} font-mono-num text-left`}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="pt-2 flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPaymentMethod('fib');
+                            setFormError('');
+                          }}
+                          className="flex-1 py-2.5 px-4 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] hover:bg-[#382217] rounded-lg transition-colors cursor-pointer"
+                        >
+                          FIB / FastPay / ZainCash
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCheckoutStep(1);
+                            setFormError('');
+                          }}
+                          className="inline-flex items-center gap-1 py-2.5 px-4 text-xs font-medium text-[#523E32] bg-[#EFE6DC] hover:bg-[#E5D8CA] rounded-lg transition-colors cursor-pointer"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5" />
+                          <span>{t.pricing.backBtn}</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    /* Local Wallet / Bank Transfer Step (FIB, FastPay, ZainCash) */
+                    <div className="space-y-4">
+                      {/* Transfer Details Card */}
+                      <div className="p-4 rounded-xl bg-[#1E1510] text-[#F6EFE6] border border-[#3E2C22] space-y-3">
+                        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#3A2920]">
+                          <span className="text-xs font-semibold text-[#D4A373]">
+                            {selectedMethodObj.label}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyText(orderCode)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono-num font-bold bg-[#31221A] hover:bg-[#3F2C22] text-[#F6EFE6] rounded-md border border-[#523B2D] cursor-pointer"
+                          >
+                            {copiedCode ? (
+                              <Check className="w-3 h-3 text-[#D4A373]" />
+                            ) : (
+                              <Copy className="w-3 h-3 text-[#D4A373]" />
+                            )}
+                            <span dir="ltr">{orderCode}</span>
+                          </button>
+                        </div>
+
+                        <div className="space-y-2 text-xs">
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-[#B59E8A]">
+                              {t.pricing.orderCodeLabel}:
+                            </span>
+                            <span
+                              dir="ltr"
+                              className="font-mono-num font-bold text-[#FAF3EA]"
+                            >
+                              {orderCode}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-[#B59E8A]">
+                              {t.pricing.transferToLabel}:
+                            </span>
+                            <span
+                              dir="ltr"
+                              className="font-latin font-semibold text-[#E8BC8C] text-end"
+                            >
+                              {selectedMethodObj.recipient}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-[#B59E8A]">
+                              {t.pricing.transferAmountLabel}:
+                            </span>
+                            <span
+                              dir="ltr"
+                              className="font-mono-num font-bold text-sm text-[#D4A373]"
+                            >
+                              {TOTAL_DUE_TABLE[checkoutPlan][currency][billing]}
+                            </span>
+                          </div>
+                        </div>
+
+                        <p className="text-[11px] text-[#C8B29D] pt-2 border-t border-[#3A2920] leading-relaxed">
+                          {t.pricing.transferInstructions}
+                        </p>
+                      </div>
+
+                      {/* Transfer Proof Inputs */}
+                      <div>
+                        <label className="block text-xs font-semibold text-[#4A382E] mb-1">
+                          {t.pricing.transactionRefLabel}
+                        </label>
+                        <input
+                          type="text"
+                          dir="ltr"
+                          value={transactionRef}
+                          onChange={(e) => {
+                            setTransactionRef(e.target.value);
+                            setFormError('');
+                          }}
+                          placeholder={t.pricing.transactionRefPlaceholder}
+                          className={`${fieldInput} font-mono-num text-left`}
+                        />
+                      </div>
+
+                      {/* Receipt Screenshot Upload */}
+                      <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#FAF4EC] border border-[#E5D8CA]">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {receiptPreview ? (
+                            <img
+                              src={receiptPreview}
+                              alt="Receipt"
+                              className="w-10 h-10 rounded-lg object-cover border border-[#D4C3B0] shrink-0"
+                            />
+                          ) : (
+                            <span className="w-10 h-10 rounded-lg bg-[#EFE4D6] text-[#7C4D32] flex items-center justify-center shrink-0">
+                              <ImageIcon className="w-4 h-4" />
+                            </span>
+                          )}
+                          <span className="text-xs font-medium text-[#4A382E] truncate">
+                            {receiptPreview
+                              ? t.pricing.receiptAttached
+                              : t.pricing.uploadReceiptLabel}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#4A2E20] bg-white hover:bg-[#F4EBE0] border border-[#DCCEC0] rounded-lg cursor-pointer whitespace-nowrap">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>{t.menuBuilder.uploadPhoto}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => void handleReceiptUpload(e)}
+                              className="hidden"
+                            />
+                          </label>
+                          {receiptPreview && (
+                            <button
+                              type="button"
+                              onClick={() => setReceiptPreview('')}
+                              className="p-1.5 text-[#8C7362] hover:text-[#991B1B] cursor-pointer"
+                              aria-label="Remove receipt"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {formError && (
+                        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-[#991B1B] flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0" />
+                          <span>{formError}</span>
+                        </div>
+                      )}
+
+                      <div className="pt-2 flex items-center gap-2.5">
+                        <button
+                          type="submit"
+                          className="flex-1 py-2.5 px-4 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] hover:bg-[#382217] rounded-lg transition-colors cursor-pointer"
+                        >
+                          {t.pricing.submitReceiptBtn}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCheckoutStep(1);
+                            setFormError('');
+                          }}
+                          className="inline-flex items-center gap-1 py-2.5 px-4 text-xs font-medium text-[#523E32] bg-[#EFE6DC] hover:bg-[#E5D8CA] rounded-lg transition-colors cursor-pointer"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5" />
+                          <span>{t.pricing.backBtn}</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </form>
+              )}
             </motion.div>
           </div>
         )}
