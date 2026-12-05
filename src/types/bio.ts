@@ -101,7 +101,7 @@ export type WorkspaceSection =
   | 'pages'
   | 'pricing'
   | 'adminOrders'
-  | 'templates'
+  | 'about'
   | 'share'
   | 'directory'
   | 'analytics'

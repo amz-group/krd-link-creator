@@ -25,8 +25,8 @@ export default defineConfig(() => {
           short_name: 'cLink',
           description:
             'Central Link (cLink) — Public link page, digital business card, and print-ready QR code studio.',
-          theme_color: '#1E1510',
-          background_color: '#160500',
+          theme_color: '#0A1128',
+          background_color: '#0A1128',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',

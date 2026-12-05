@@ -39,7 +39,7 @@ function isMenuItem(block: BioBlock): boolean {
 }
 
 const INPUT_CLASS =
-  'w-full px-3 py-2 text-sm bg-white border border-[#E2DAD0] rounded-lg text-[#1A1410] placeholder:text-[#A3968B] focus:outline-none focus:border-[#1C1511] transition-colors';
+  'w-full px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0B132B] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#2563EB] transition-colors';
 
 export const MenuBuilder: React.FC<MenuBuilderProps> = ({
   profile,
@@ -305,14 +305,14 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
   };
 
   return (
-    <div className="space-y-6 text-[#1A1410]">
+    <div className="space-y-6 text-[#0B132B]">
       {/* Classic Minimal Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-2.5 flex-wrap">
-          <h2 className="text-lg font-bold text-[#1A1410] tracking-tight">
+          <h2 className="text-lg font-bold text-[#0B132B] tracking-tight">
             {t.menuBuilder.title}
           </h2>
-          <span className="text-xs font-mono-num text-[#8A7B70]">
+          <span className="text-xs font-mono-num text-[#64748B]">
             {activePlan === 'starter'
               ? t.pricing.menuQuotaLabel(menuItems.length, maxMenuItems)
               : menuItems.length}
@@ -323,9 +323,9 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
               onClick={() =>
                 onRequireUpgrade(t.pricing.upgradeForMenuLimit(maxMenuItems))
               }
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-[#1C1511] hover:bg-[#32241D] rounded-md cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-md cursor-pointer"
             >
-              <Crown className="w-3 h-3 text-[#D4A373]" />
+              <Crown className="w-3 h-3 text-[#EAB308]" />
               <span>{t.pricing.upgradeNowBtn}</span>
             </button>
           )}
@@ -334,9 +334,9 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
         <button
           type="button"
           onClick={handleLoadSampleMenu}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#5C4E44] hover:text-[#1A1410] bg-[#F7F4EF] hover:bg-[#EFEAE2] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#475569] hover:text-[#0B132B] bg-[#F1F5FB] hover:bg-[#E6ECF5] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#8A5A32]" />
+          <Sparkles className="w-3.5 h-3.5 text-[#B47B12]" />
           <span>{t.menuBuilder.loadSampleMenu}</span>
         </button>
       </div>
@@ -362,7 +362,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
               placeholder={t.menuBuilder.pricePlaceholder}
               className={`${INPUT_CLASS} font-mono-num text-left`}
             />
-            <div className="inline-flex rounded-lg border border-[#E2DAD0] bg-white p-0.5 shrink-0">
+            <div className="inline-flex rounded-lg border border-[#CBD5E1] bg-white p-0.5 shrink-0">
               {(['IQD', 'USD'] as MenuCurrency[]).map((c) => (
                 <button
                   key={c}
@@ -370,8 +370,8 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                   onClick={() => setCurrency(c)}
                   className={`px-2 py-1 text-[11px] font-semibold rounded-md cursor-pointer transition-colors ${
                     currency === c
-                      ? 'bg-[#1C1511] text-white'
-                      : 'text-[#7D6E63] hover:text-[#1A1410]'
+                      ? 'bg-[#2563EB] text-white'
+                      : 'text-[#64748B] hover:text-[#0B132B]'
                   }`}
                 >
                   {c}
@@ -382,7 +382,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
 
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1C1511] hover:bg-[#32241D] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>{t.menuBuilder.addItem}</span>
@@ -401,8 +401,8 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                   onClick={() => setCategory(cat)}
                   className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-[#1C1511] text-white'
-                      : 'text-[#6B5D54] hover:bg-[#F5F2EC]'
+                      ? 'bg-[#2563EB] text-white'
+                      : 'text-[#475569] hover:bg-[#EFF4FC]'
                   }`}
                 >
                   {cat}
@@ -414,7 +414,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
           <button
             type="button"
             onClick={() => setShowMoreFields((v) => !v)}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8A5A32] hover:text-[#5E3A1E] cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B47B12] hover:text-[#925E0A] cursor-pointer whitespace-nowrap"
           >
             <ImageIcon className="w-3.5 h-3.5" />
             <span>{t.menuBuilder.uploadPhoto}</span>
@@ -436,7 +436,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
               transition={{ duration: 0.14 }}
               className="overflow-hidden"
             >
-              <div className="pt-2 p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-2.5">
+              <div className="pt-2 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <input
                     type="text"
@@ -462,8 +462,8 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                   />
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1A1410] bg-white border border-[#E2DAD0] rounded-lg hover:bg-[#F5F2EC] cursor-pointer">
-                    <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0B132B] bg-white border border-[#CBD5E1] rounded-lg hover:bg-[#EFF4FC] cursor-pointer">
+                    <ImageIcon className="w-3.5 h-3.5 text-[#B47B12]" />
                     <span>{t.menuBuilder.uploadPhoto}</span>
                     <input
                       type="file"
@@ -477,12 +477,12 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                       <img
                         src={photo}
                         alt="Preview"
-                        className="w-8 h-8 rounded-md object-cover border border-[#E2DAD0]"
+                        className="w-8 h-8 rounded-md object-cover border border-[#CBD5E1]"
                       />
                       <button
                         type="button"
                         onClick={() => setPhoto('')}
-                        className="p-1 text-[#7D6E63] hover:text-[#B42318] cursor-pointer"
+                        className="p-1 text-[#64748B] hover:text-[#B42318] cursor-pointer"
                         aria-label={t.menuBuilder.removePhoto}
                       >
                         <X className="w-3.5 h-3.5" />
@@ -498,14 +498,14 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
 
       {/* Category Filter Strip */}
       {existingCategories.length > 1 && (
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-[#EFEAE2] pb-3">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-[#E6ECF5] pb-3">
           <button
             type="button"
             onClick={() => setActiveFilter('__all__')}
             className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
               activeFilter === '__all__'
-                ? 'bg-[#1C1511] text-white'
-                : 'text-[#6B5D54] hover:bg-[#F5F2EC]'
+                ? 'bg-[#2563EB] text-white'
+                : 'text-[#475569] hover:bg-[#EFF4FC]'
             }`}
           >
             {t.menuBuilder.allCategories} ({menuItems.length})
@@ -517,8 +517,8 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
               onClick={() => setActiveFilter(cat)}
               className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                 activeFilter === cat
-                  ? 'bg-[#1C1511] text-white'
-                  : 'text-[#6B5D54] hover:bg-[#F5F2EC]'
+                  ? 'bg-[#2563EB] text-white'
+                  : 'text-[#475569] hover:bg-[#EFF4FC]'
               }`}
             >
               {cat}
@@ -529,25 +529,25 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
 
       {/* Classic Hairline Menu Ledger */}
       {visibleMenuItems.length === 0 ? (
-        <div className="py-12 px-6 text-center border border-dashed border-[#E2DAD0] rounded-xl bg-[#FAF8F5]">
-          <UtensilsCrossed className="w-5 h-5 text-[#8A5A32] mx-auto mb-2.5" />
-          <p className="text-sm font-semibold text-[#1A1410]">
+        <div className="py-12 px-6 text-center border border-dashed border-[#CBD5E1] rounded-xl bg-[#F8FAFC]">
+          <UtensilsCrossed className="w-5 h-5 text-[#B47B12] mx-auto mb-2.5" />
+          <p className="text-sm font-semibold text-[#0B132B]">
             {t.menuBuilder.emptyTitle}
           </p>
-          <p className="text-xs text-[#7D6E63] mt-1 mb-4 max-w-xs mx-auto">
+          <p className="text-xs text-[#64748B] mt-1 mb-4 max-w-xs mx-auto">
             {t.menuBuilder.emptySubtitle}
           </p>
           <button
             type="button"
             onClick={handleLoadSampleMenu}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1C1511] hover:bg-[#32241D] rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#D4A373]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#EAB308]" />
             <span>{t.menuBuilder.loadSampleMenu}</span>
           </button>
         </div>
       ) : (
-        <div className="divide-y divide-[#EFEAE2] border-t border-[#EFEAE2]">
+        <div className="divide-y divide-[#E6ECF5] border-t border-[#E6ECF5]">
           <AnimatePresence initial={false}>
             {visibleMenuItems.map((item) => {
               const isExpanded = expandedId === item.id;
@@ -572,7 +572,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                       }
                       className="flex items-center gap-3 min-w-0 flex-1 text-start cursor-pointer"
                     >
-                      <div className="w-10 h-10 rounded-lg overflow-hidden bg-[#F5F2EC] border border-[#EAE4DC] flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-lg overflow-hidden bg-[#EFF4FC] border border-[#E2E8F0] flex items-center justify-center shrink-0">
                         {item.thumbnailUrl ? (
                           <img
                             src={item.thumbnailUrl}
@@ -581,20 +581,20 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <UtensilsCrossed className="w-4 h-4 text-[#A3968B]" />
+                          <UtensilsCrossed className="w-4 h-4 text-[#94A3B8]" />
                         )}
                       </div>
 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-sm font-medium text-[#1A1410] truncate">
+                          <span className="text-sm font-medium text-[#0B132B] truncate">
                             {item.title}
                           </span>
                           {item.highlight && (
-                            <Star className="w-3 h-3 fill-[#C08954] text-[#C08954] shrink-0" />
+                            <Star className="w-3 h-3 fill-[#D4AF37] text-[#D4AF37] shrink-0" />
                           )}
                         </div>
-                        <div className="text-[11px] text-[#8A7B70] truncate">
+                        <div className="text-[11px] text-[#64748B] truncate">
                           {item.metaRight || defaultCats[0]}
                           {item.subtitle ? ` · ${item.subtitle}` : ''}
                         </div>
@@ -605,7 +605,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                       {item.metaLeft && (
                         <span
                           dir="ltr"
-                          className="font-mono-num text-xs font-semibold text-[#1A1410]"
+                          className="font-mono-num text-xs font-semibold text-[#0B132B]"
                         >
                           {item.metaLeft}
                         </span>
@@ -620,7 +620,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                           updateItem(item.id, { active: !item.active })
                         }
                         className={`w-8 h-4.5 rounded-full transition-colors relative cursor-pointer ${
-                          item.active ? 'bg-[#1C1511]' : 'bg-[#DDD5CB]'
+                          item.active ? 'bg-[#2563EB]' : 'bg-[#CBD5E1]'
                         }`}
                       >
                         <span
@@ -636,11 +636,11 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                           setExpandedId(isExpanded ? null : item.id)
                         }
                         aria-label="Edit item"
-                        className="p-1 text-[#8A7B70] hover:text-[#1A1410] rounded-md hover:bg-[#F5F2EC] cursor-pointer"
+                        className="p-1 text-[#64748B] hover:text-[#0B132B] rounded-md hover:bg-[#EFF4FC] cursor-pointer"
                       >
                         <ChevronDown
                           className={`w-4 h-4 transition-transform ${
-                            isExpanded ? 'rotate-180 text-[#1A1410]' : ''
+                            isExpanded ? 'rotate-180 text-[#0B132B]' : ''
                           }`}
                         />
                       </button>
@@ -657,10 +657,10 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                         transition={{ duration: 0.14 }}
                         className="overflow-hidden"
                       >
-                        <div className="mb-3 p-4 rounded-xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-3">
+                        <div className="mb-3 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                             <div>
-                              <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                              <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                 {t.menuBuilder.itemName}
                               </label>
                               <input
@@ -673,7 +673,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                               />
                             </div>
                             <div>
-                              <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                              <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                 {t.menuBuilder.price}
                               </label>
                               <input
@@ -689,7 +689,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                               />
                             </div>
                             <div>
-                              <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                              <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                 {t.menuBuilder.category}
                               </label>
                               <input
@@ -707,7 +707,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div>
-                              <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                              <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                 {t.menuBuilder.description}
                               </label>
                               <input
@@ -722,7 +722,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                               />
                             </div>
                             <div>
-                              <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                              <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                 {t.menuBuilder.orderUrl}
                               </label>
                               <input
@@ -737,14 +737,14 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                             </div>
                           </div>
 
-                          <div className="pt-2.5 border-t border-[#EAE4DC] flex flex-wrap items-center justify-between gap-2">
+                          <div className="pt-2.5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => moveItem(item.id, -1)}
                                 disabled={globalIdx === 0}
                                 aria-label="Move up"
-                                className="p-1.5 text-[#6B5D54] hover:text-[#1A1410] disabled:opacity-30 rounded-md hover:bg-[#EFEAE2] cursor-pointer disabled:cursor-not-allowed"
+                                className="p-1.5 text-[#475569] hover:text-[#0B132B] disabled:opacity-30 rounded-md hover:bg-[#E6ECF5] cursor-pointer disabled:cursor-not-allowed"
                               >
                                 <ArrowUp className="w-3.5 h-3.5" />
                               </button>
@@ -753,7 +753,7 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                                 onClick={() => moveItem(item.id, 1)}
                                 disabled={globalIdx === menuItems.length - 1}
                                 aria-label="Move down"
-                                className="p-1.5 text-[#6B5D54] hover:text-[#1A1410] disabled:opacity-30 rounded-md hover:bg-[#EFEAE2] cursor-pointer disabled:cursor-not-allowed"
+                                className="p-1.5 text-[#475569] hover:text-[#0B132B] disabled:opacity-30 rounded-md hover:bg-[#E6ECF5] cursor-pointer disabled:cursor-not-allowed"
                               >
                                 <ArrowDown className="w-3.5 h-3.5" />
                               </button>
@@ -766,19 +766,19 @@ export const MenuBuilder: React.FC<MenuBuilderProps> = ({
                                 }
                                 className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md cursor-pointer ${
                                   item.highlight
-                                    ? 'bg-[#1C1511] text-[#E5C198]'
-                                    : 'text-[#6B5D54] hover:bg-[#EFEAE2]'
+                                    ? 'bg-[#2563EB] text-[#FACC15]'
+                                    : 'text-[#475569] hover:bg-[#E6ECF5]'
                                 }`}
                               >
                                 <Star
                                   className={`w-3 h-3 ${
-                                    item.highlight ? 'fill-[#D4A373]' : ''
+                                    item.highlight ? 'fill-[#EAB308]' : ''
                                   }`}
                                 />
                                 <span>{t.menuBuilder.popularLabel}</span>
                               </button>
-                              <label className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#5C4E44] hover:text-[#1A1410] rounded-md hover:bg-[#EFEAE2] cursor-pointer">
-                                <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
+                              <label className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#475569] hover:text-[#0B132B] rounded-md hover:bg-[#E6ECF5] cursor-pointer">
+                                <ImageIcon className="w-3.5 h-3.5 text-[#B47B12]" />
                                 <span>{t.menuBuilder.uploadPhoto}</span>
                                 <input
                                   type="file"

@@ -110,7 +110,7 @@ function buildSmartUrl(platform: PlatformId, raw: string): string {
 }
 
 const INPUT_CLASS =
-  'w-full px-3 py-2 text-sm bg-white border border-[#E2DAD0] rounded-lg text-[#1A1410] placeholder:text-[#A3968B] focus:outline-none focus:border-[#1C1511] transition-colors';
+  'w-full px-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0B132B] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#2563EB] transition-colors';
 
 export const BlocksEditor: React.FC<BlocksEditorProps> = ({
   profile,
@@ -126,6 +126,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
     platformChips[0]
   );
   const [quickTitle, setQuickTitle] = useState('');
+  const [isAutoTitle, setIsAutoTitle] = useState(true);
   const [quickUrl, setQuickUrl] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
@@ -135,6 +136,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
   useEffect(() => {
     setQuickPlatform(studioMode === 'media' ? 'youtube' : 'whatsapp');
     setQuickTitle('');
+    setIsAutoTitle(true);
     setQuickUrl('');
     setExpandedId(null);
     setMoreMenuOpen(false);
@@ -203,6 +205,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
 
     commitLinks([newBlock, ...linkBlocks], { category: nextCategory });
     setQuickTitle('');
+    setIsAutoTitle(true);
     setQuickUrl('');
   };
 
@@ -501,14 +504,14 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
   };
 
   return (
-    <div className="space-y-6 text-[#1A1410]">
+    <div className="space-y-6 text-[#0B132B]">
       {/* Classic Minimal Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-2.5 min-w-0">
-          <h2 className="text-lg font-bold text-[#1A1410] tracking-tight truncate">
+          <h2 className="text-lg font-bold text-[#0B132B] tracking-tight truncate">
             {isMedia ? t.quickBuilder.mediaTitle : t.quickBuilder.businessTitle}
           </h2>
-          <span className="text-xs font-mono-num text-[#8A7B70] shrink-0">
+          <span className="text-xs font-mono-num text-[#64748B] shrink-0">
             {linkBlocks.length}
           </span>
         </div>
@@ -518,7 +521,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
           <button
             type="button"
             onClick={() => setMoreMenuOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#5C4E44] hover:text-[#1A1410] bg-[#F7F4EF] hover:bg-[#EFEAE2] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#475569] hover:text-[#0B132B] bg-[#F1F5FB] hover:bg-[#E6ECF5] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
             <MoreHorizontal className="w-4 h-4" />
             <span>{t.quickBuilder.extraBlocksLabel}</span>
@@ -531,39 +534,39 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.12 }}
-                className="absolute end-0 mt-1.5 w-52 py-1.5 bg-white border border-[#E5DDD3] rounded-xl shadow-[0_10px_28px_rgba(24,16,12,0.1)] z-30"
+                className="absolute end-0 mt-1.5 w-52 py-1.5 bg-white border border-[#DCE4F0] rounded-xl shadow-[0_10px_28px_rgba(10,17,40,0.1)] z-30"
               >
                 <button
                   type="button"
                   onClick={() => addSpecialBlock('featured')}
-                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-[#1A1410] hover:bg-[#F7F4EF] text-start cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-[#0B132B] hover:bg-[#F1F5FB] text-start cursor-pointer"
                 >
-                  <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
+                  <ImageIcon className="w-3.5 h-3.5 text-[#B47B12]" />
                   <span>{t.blocks.addFeatured}</span>
                 </button>
                 {!isMedia && (
                   <button
                     type="button"
                     onClick={() => addSpecialBlock('business_info')}
-                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-[#1A1410] hover:bg-[#F7F4EF] text-start cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-[#0B132B] hover:bg-[#F1F5FB] text-start cursor-pointer"
                   >
-                    <Clock className="w-3.5 h-3.5 text-[#8A5A32]" />
+                    <Clock className="w-3.5 h-3.5 text-[#B47B12]" />
                     <span>{t.blocks.addHours}</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => addSpecialBlock('heading')}
-                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-[#1A1410] hover:bg-[#F7F4EF] text-start cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-[#0B132B] hover:bg-[#F1F5FB] text-start cursor-pointer"
                 >
-                  <Heading className="w-3.5 h-3.5 text-[#7D6E63]" />
+                  <Heading className="w-3.5 h-3.5 text-[#64748B]" />
                   <span>{t.blocks.addHeading}</span>
                 </button>
-                <div className="my-1 border-t border-[#EFEAE2]" />
+                <div className="my-1 border-t border-[#E6ECF5]" />
                 <button
                   type="button"
                   onClick={loadStarterPack}
-                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#8A5A32] hover:bg-[#F7F4EF] text-start cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#B47B12] hover:bg-[#F1F5FB] text-start cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>{t.quickBuilder.loadStarterPack}</span>
@@ -580,12 +583,16 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
           <input
             type="text"
             value={quickTitle}
-            onChange={(e) => setQuickTitle(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              setQuickTitle(val);
+              setIsAutoTitle(val.trim().length === 0);
+            }}
             placeholder={t.quickBuilder.titlePlaceholder}
             className={INPUT_CLASS}
           />
           <div className="relative">
-            <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-[#8A5A32]">
+            <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center text-[#B47B12]">
               <PlatformIcon platform={quickPlatform} className="w-4 h-4" />
             </span>
             <input
@@ -596,15 +603,25 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                 const val = e.target.value;
                 setQuickUrl(val);
                 const detected = detectPlatformFromUrl(val);
-                if (detected) setQuickPlatform(detected);
+                if (detected) {
+                  setQuickPlatform(detected);
+                  const trimmed = quickTitle.trim().toLowerCase();
+                  const isPlatformName = ALL_PLATFORMS.some(
+                    (p) => t.platforms[p].trim().toLowerCase() === trimmed
+                  );
+                  if (!trimmed || isAutoTitle || isPlatformName) {
+                    setQuickTitle(t.platforms[detected]);
+                    setIsAutoTitle(true);
+                  }
+                }
               }}
               placeholder={t.quickBuilder.urlPlaceholder}
-              className="w-full ps-9 pe-3 py-2 text-sm bg-white border border-[#E2DAD0] rounded-lg text-[#1A1410] placeholder:text-[#A3968B] focus:outline-none focus:border-[#1C1511] transition-colors font-latin text-left"
+              className="w-full ps-9 pe-3 py-2 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0B132B] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#2563EB] transition-colors font-latin text-left"
             />
           </div>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1C1511] hover:bg-[#32241D] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>{t.quickBuilder.addNow}</span>
@@ -623,21 +640,26 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                 aria-label={t.platforms[pid]}
                 onClick={() => {
                   setQuickPlatform(pid);
-                  if (!quickTitle.trim()) {
+                  const trimmed = quickTitle.trim().toLowerCase();
+                  const isPlatformName = ALL_PLATFORMS.some(
+                    (p) => t.platforms[p].trim().toLowerCase() === trimmed
+                  );
+                  if (!trimmed || isAutoTitle || isPlatformName) {
                     setQuickTitle(t.platforms[pid]);
+                    setIsAutoTitle(true);
                   }
                 }}
                 className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                   selected
-                    ? 'bg-[#1C1511] text-[#E5C198]'
-                    : 'text-[#7D6E63] hover:text-[#1A1410] hover:bg-[#F5F2EC]'
+                    ? 'bg-[#2563EB] text-[#FACC15]'
+                    : 'text-[#64748B] hover:text-[#0B132B] hover:bg-[#EFF4FC]'
                 }`}
               >
                 <PlatformIcon platform={pid} className="w-3.5 h-3.5" />
               </button>
             );
           })}
-          <span className="text-[11px] text-[#96877B] ms-1.5">
+          <span className="text-[11px] text-[#64748B] ms-1.5">
             {t.platforms[quickPlatform]}
           </span>
         </div>
@@ -645,23 +667,23 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
 
       {/* Collapsible Classic Business Quick Contact Row */}
       {!isMedia && (
-        <div className="border-y border-[#EFEAE2]">
+        <div className="border-y border-[#E6ECF5]">
           <button
             type="button"
             onClick={() => setContactOpen((v) => !v)}
-            className="w-full py-2.5 flex items-center justify-between gap-2 text-xs font-medium text-[#4A3E36] hover:text-[#1A1410] cursor-pointer"
+            className="w-full py-2.5 flex items-center justify-between gap-2 text-xs font-medium text-[#334155] hover:text-[#0B132B] cursor-pointer"
           >
             <span className="flex items-center gap-2">
-              <Phone className="w-3.5 h-3.5 text-[#8A5A32]" />
+              <Phone className="w-3.5 h-3.5 text-[#B47B12]" />
               <span>{t.quickBuilder.quickContactTitle}</span>
               {filledQuickContacts > 0 && (
-                <span className="font-mono-num text-[11px] text-[#8A7B70]">
+                <span className="font-mono-num text-[11px] text-[#64748B]">
                   ({filledQuickContacts}/3)
                 </span>
               )}
             </span>
             <ChevronDown
-              className={`w-4 h-4 text-[#8A7B70] transition-transform ${
+              className={`w-4 h-4 text-[#64748B] transition-transform ${
                 contactOpen ? 'rotate-180' : ''
               }`}
             />
@@ -678,8 +700,8 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
               >
                 <div className="pb-4 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div>
-                    <label className="flex items-center gap-1 text-[11px] font-medium text-[#6B5D54] mb-1">
-                      <MessageCircle className="w-3 h-3 text-[#8A5A32]" />
+                    <label className="flex items-center gap-1 text-[11px] font-medium text-[#475569] mb-1">
+                      <MessageCircle className="w-3 h-3 text-[#B47B12]" />
                       <span>WhatsApp</span>
                     </label>
                     <input
@@ -694,8 +716,8 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="flex items-center gap-1 text-[11px] font-medium text-[#6B5D54] mb-1">
-                      <Phone className="w-3 h-3 text-[#8A5A32]" />
+                    <label className="flex items-center gap-1 text-[11px] font-medium text-[#475569] mb-1">
+                      <Phone className="w-3 h-3 text-[#B47B12]" />
                       <span>{t.platforms.phone}</span>
                     </label>
                     <input
@@ -710,8 +732,8 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="flex items-center gap-1 text-[11px] font-medium text-[#6B5D54] mb-1">
-                      <MapPin className="w-3 h-3 text-[#8A5A32]" />
+                    <label className="flex items-center gap-1 text-[11px] font-medium text-[#475569] mb-1">
+                      <MapPin className="w-3 h-3 text-[#B47B12]" />
                       <span>{t.platforms.maps}</span>
                     </label>
                     <input
@@ -734,25 +756,25 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
 
       {/* Classic Hairline Link Ledger */}
       {linkBlocks.length === 0 ? (
-        <div className="py-12 px-6 text-center border border-dashed border-[#E2DAD0] rounded-xl bg-[#FAF8F5]">
-          <Link2 className="w-5 h-5 text-[#8A5A32] mx-auto mb-2.5" />
-          <p className="text-sm font-semibold text-[#1A1410]">
+        <div className="py-12 px-6 text-center border border-dashed border-[#CBD5E1] rounded-xl bg-[#F8FAFC]">
+          <Link2 className="w-5 h-5 text-[#B47B12] mx-auto mb-2.5" />
+          <p className="text-sm font-semibold text-[#0B132B]">
             {t.blocks.emptyTitle}
           </p>
-          <p className="text-xs text-[#7D6E63] mt-1 mb-4 max-w-xs mx-auto">
+          <p className="text-xs text-[#64748B] mt-1 mb-4 max-w-xs mx-auto">
             {t.blocks.emptySubtitle}
           </p>
           <button
             type="button"
             onClick={loadStarterPack}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1C1511] hover:bg-[#32241D] rounded-lg transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#D4A373]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#EAB308]" />
             <span>{t.quickBuilder.loadStarterPack}</span>
           </button>
         </div>
       ) : (
-        <div className="divide-y divide-[#EFEAE2] border-t border-[#EFEAE2]">
+        <div className="divide-y divide-[#E6ECF5] border-t border-[#E6ECF5]">
           <AnimatePresence initial={false}>
             {linkBlocks.map((block, index) => {
               const isExpanded = expandedId === block.id;
@@ -778,8 +800,8 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                       <span
                         className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                           block.highlight
-                            ? 'bg-[#1C1511] text-[#D4A373]'
-                            : 'bg-[#F5F2EC] text-[#4A3E36] group-hover:bg-[#ECE6DD]'
+                            ? 'bg-[#2563EB] text-[#EAB308]'
+                            : 'bg-[#EFF4FC] text-[#334155] group-hover:bg-[#E2EAF5]'
                         }`}
                       >
                         {block.type === 'heading' ? (
@@ -795,13 +817,13 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm font-medium text-[#1A1410] truncate">
+                        <div className="text-sm font-medium text-[#0B132B] truncate">
                           {block.title || t.blocks.untitled}
                         </div>
                         {block.type !== 'heading' && block.url && (
                           <div
                             dir="ltr"
-                            className="text-[11px] font-mono-num text-[#8A7B70] truncate text-left"
+                            className="text-[11px] font-mono-num text-[#64748B] truncate text-left"
                           >
                             {block.url.replace(/^https?:\/\//, '')}
                           </div>
@@ -820,7 +842,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                           updateBlock(block.id, { active: !block.active })
                         }
                         className={`w-8 h-4.5 rounded-full transition-colors relative cursor-pointer ${
-                          block.active ? 'bg-[#1C1511]' : 'bg-[#DDD5CB]'
+                          block.active ? 'bg-[#2563EB]' : 'bg-[#CBD5E1]'
                         }`}
                       >
                         <span
@@ -836,11 +858,11 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                           setExpandedId(isExpanded ? null : block.id)
                         }
                         aria-label="Edit link"
-                        className="p-1 text-[#8A7B70] hover:text-[#1A1410] rounded-md hover:bg-[#F5F2EC] transition-colors cursor-pointer"
+                        className="p-1 text-[#64748B] hover:text-[#0B132B] rounded-md hover:bg-[#EFF4FC] transition-colors cursor-pointer"
                       >
                         <ChevronDown
                           className={`w-4 h-4 transition-transform ${
-                            isExpanded ? 'rotate-180 text-[#1A1410]' : ''
+                            isExpanded ? 'rotate-180 text-[#0B132B]' : ''
                           }`}
                         />
                       </button>
@@ -857,14 +879,14 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                         transition={{ duration: 0.14 }}
                         className="overflow-hidden"
                       >
-                        <div className="mb-3 p-4 rounded-xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-3">
+                        <div className="mb-3 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div
                               className={
                                 block.type === 'heading' ? 'sm:col-span-2' : ''
                               }
                             >
-                              <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                              <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                 {block.type === 'heading'
                                   ? t.blocks.sectionTitleField
                                   : t.blocks.mainTitleField}
@@ -883,7 +905,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
 
                             {block.type !== 'heading' && (
                               <div>
-                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                   {t.blocks.platformField}
                                 </label>
                                 <select
@@ -908,7 +930,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                           {block.type !== 'heading' && (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                   {t.blocks.urlField}
                                 </label>
                                 <input
@@ -924,7 +946,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                               </div>
 
                               <div>
-                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                   {t.blocks.subtitleField}
                                 </label>
                                 <input
@@ -945,7 +967,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                           {block.type === 'featured' && (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                   {t.blocks.kickerField}
                                 </label>
                                 <input
@@ -961,12 +983,12 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                               </div>
 
                               <div>
-                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                   {t.blocks.cardImageField}
                                 </label>
                                 <div className="flex items-center gap-2">
-                                  <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#1A1410] bg-white border border-[#E2DAD0] rounded-lg hover:bg-[#F5F2EC] cursor-pointer whitespace-nowrap">
-                                    <ImageIcon className="w-3.5 h-3.5 text-[#8A5A32]" />
+                                  <label className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#0B132B] bg-white border border-[#CBD5E1] rounded-lg hover:bg-[#EFF4FC] cursor-pointer whitespace-nowrap">
+                                    <ImageIcon className="w-3.5 h-3.5 text-[#B47B12]" />
                                     <span>{t.blocks.changeImage}</span>
                                     <input
                                       type="file"
@@ -985,7 +1007,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                           ASSET_PATHS.thumbFeaturedReport,
                                       })
                                     }
-                                    className="px-2 py-2 text-xs text-[#6B5D54] hover:text-[#1A1410] cursor-pointer"
+                                    className="px-2 py-2 text-xs text-[#475569] hover:text-[#0B132B] cursor-pointer"
                                   >
                                     {t.blocks.presetImage}
                                   </button>
@@ -997,7 +1019,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                           {block.type === 'business_info' && (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                   {t.blocks.hoursField}
                                 </label>
                                 <input
@@ -1013,7 +1035,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                 />
                               </div>
                               <div>
-                                <label className="block text-[11px] font-medium text-[#5C4E44] mb-1">
+                                <label className="block text-[11px] font-medium text-[#475569] mb-1">
                                   {t.blocks.branchField}
                                 </label>
                                 <input
@@ -1032,14 +1054,14 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                           )}
 
                           {/* Bottom Actions Row */}
-                          <div className="pt-2.5 border-t border-[#EAE4DC] flex flex-wrap items-center justify-between gap-2">
+                          <div className="pt-2.5 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-1">
                               <button
                                 type="button"
                                 onClick={() => moveBlock(index, -1)}
                                 disabled={index === 0}
                                 aria-label="Move up"
-                                className="p-1.5 text-[#6B5D54] hover:text-[#1A1410] disabled:opacity-30 rounded-md hover:bg-[#EFEAE2] cursor-pointer disabled:cursor-not-allowed"
+                                className="p-1.5 text-[#475569] hover:text-[#0B132B] disabled:opacity-30 rounded-md hover:bg-[#E6ECF5] cursor-pointer disabled:cursor-not-allowed"
                               >
                                 <ArrowUp className="w-3.5 h-3.5" />
                               </button>
@@ -1048,7 +1070,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                 onClick={() => moveBlock(index, 1)}
                                 disabled={index === linkBlocks.length - 1}
                                 aria-label="Move down"
-                                className="p-1.5 text-[#6B5D54] hover:text-[#1A1410] disabled:opacity-30 rounded-md hover:bg-[#EFEAE2] cursor-pointer disabled:cursor-not-allowed"
+                                className="p-1.5 text-[#475569] hover:text-[#0B132B] disabled:opacity-30 rounded-md hover:bg-[#E6ECF5] cursor-pointer disabled:cursor-not-allowed"
                               >
                                 <ArrowDown className="w-3.5 h-3.5" />
                               </button>
@@ -1062,13 +1084,13 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                                   }
                                   className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md cursor-pointer transition-colors ${
                                     block.highlight
-                                      ? 'bg-[#1C1511] text-[#E5C198]'
-                                      : 'text-[#6B5D54] hover:bg-[#EFEAE2]'
+                                      ? 'bg-[#2563EB] text-[#FACC15]'
+                                      : 'text-[#475569] hover:bg-[#E6ECF5]'
                                   }`}
                                 >
                                   <Star
                                     className={`w-3 h-3 ${
-                                      block.highlight ? 'fill-[#D4A373]' : ''
+                                      block.highlight ? 'fill-[#EAB308]' : ''
                                     }`}
                                   />
                                   <span>{t.blocks.highlightToggle}</span>
@@ -1080,7 +1102,7 @@ export const BlocksEditor: React.FC<BlocksEditorProps> = ({
                               <button
                                 type="button"
                                 onClick={() => duplicateBlock(block, index)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#5C4E44] hover:text-[#1A1410] rounded-md hover:bg-[#EFEAE2] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#475569] hover:text-[#0B132B] rounded-md hover:bg-[#E6ECF5] cursor-pointer"
                               >
                                 <Copy className="w-3.5 h-3.5" />
                                 <span>{t.blocks.duplicate}</span>

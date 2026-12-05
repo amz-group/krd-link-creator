@@ -19,8 +19,8 @@ import {
   CreditCard,
   Eye,
   Globe,
+  Info,
   Layers,
-  LayoutTemplate,
   LogIn,
   LogOut,
   Menu,
@@ -56,7 +56,6 @@ import {
 import {
   ASSET_PATHS,
   createInitialProfileFromTemplate,
-  ProfileTemplate,
 } from './data/templates';
 import {
   buildShareableUrl,
@@ -88,7 +87,7 @@ import {
   subscribeUserSubscription,
   UserSubscriptionRecord,
 } from './services/paymentService';
-import { TemplatesGallery } from './components/TemplatesGallery';
+import { AboutView } from './components/AboutView';
 import { PublicDirectoryView } from './components/PublicDirectoryView';
 import { ShareQrStudio } from './components/ShareQrStudio';
 import { AnalyticsView } from './components/AnalyticsView';
@@ -646,40 +645,6 @@ export default function App() {
     setStandalonePreview(true);
   };
 
-  const handleApplyTemplate = (
-    template: ProfileTemplate,
-    asNewPage: boolean
-  ) => {
-    if (asNewPage) {
-      const suffix = Math.random().toString(36).slice(2, 5);
-      const created: BioProfile = {
-        ...structuredClone(template.profile),
-        id: `draft-${Date.now()}-${suffix}`,
-        handle: `${template.profile.handle}-${suffix}`,
-        isCloud: false,
-        updatedAt: new Date().toISOString(),
-      };
-      setLocalDrafts((prev) => [created, ...prev]);
-      setActivePageId(created.id);
-    } else {
-      updateActiveProfile({
-        ...structuredClone(template.profile),
-        id: activeProfile.id,
-        handle: activeProfile.handle,
-        isCloud: activeProfile.isCloud,
-        ownerId: activeProfile.ownerId,
-        verified: activeProfile.verified,
-        updatedAt: new Date().toISOString(),
-      });
-    }
-    navigateSection(
-      template.profile.category === 'business' || template.profile.category === 'agency'
-        ? 'business'
-        : 'media'
-    );
-    showToast(t.toasts.templateApplied(template.templateTitle));
-  };
-
   const handleCreateBlankPage = () => {
     const suffix = Math.random().toString(36).slice(2, 6);
     const blank: BioProfile = {
@@ -822,11 +787,11 @@ export default function App() {
           },
         ]
       : []),
-    { id: 'templates', label: t.nav.templates, icon: LayoutTemplate },
     { id: 'share', label: t.nav.share, icon: QrCode },
     { id: 'directory', label: t.nav.directory, icon: Globe },
     { id: 'analytics', label: t.nav.analytics, icon: BarChart3 },
     { id: 'account', label: t.nav.account, icon: Shield },
+    { id: 'about', label: t.nav.about, icon: Info },
   ];
 
   const sectionLabelMap: Record<WorkspaceSection, string> = {
@@ -838,11 +803,11 @@ export default function App() {
     pages: t.nav.pages,
     pricing: t.nav.pricing,
     adminOrders: t.nav.adminOrders,
-    templates: t.nav.templates,
     share: t.nav.share,
     directory: t.nav.directory,
     analytics: t.nav.analytics,
     account: t.nav.account,
+    about: t.nav.about,
   };
 
   const handleSelectPlan = (planId: PlanTierId, planName: string) => {
@@ -858,7 +823,7 @@ export default function App() {
     layoutPrefix: string
   ) => (
     <div>
-      <p className="px-3 mb-1.5 text-[11px] font-medium text-[#7D6C60]">
+      <p className="px-3 mb-1.5 text-[11px] font-medium text-[#64748B]">
         {groupTitle}
       </p>
       <div className="space-y-0.5">
@@ -873,20 +838,20 @@ export default function App() {
               className={`relative w-full flex items-center justify-between gap-2.5 px-3 py-2 text-[13px] rounded-xl transition-colors cursor-pointer ${
                 active
                   ? 'text-[#FFFFFF] font-semibold'
-                  : 'text-[#B8A89B] hover:text-[#FFFFFF] hover:bg-[#221A15]'
+                  : 'text-[#CBD5E1] hover:text-[#FFFFFF] hover:bg-[#101B3B]'
               }`}
             >
               {active && (
                 <motion.span
                   layoutId={`${layoutPrefix}-active-bg`}
                   transition={{ duration: 0.18, ease: EASE_SMOOTH }}
-                  className="absolute inset-0 rounded-xl bg-[#271E18] border border-[#3E3027]"
+                  className="absolute inset-0 rounded-xl bg-[#162B66] border border-[#2563EB]/60"
                 />
               )}
               <span className="relative z-10 flex items-center gap-2.5 min-w-0">
                 <Icon
                   className={`w-4 h-4 shrink-0 transition-colors ${
-                    active ? 'text-[#D4A373]' : 'text-[#847266]'
+                    active ? 'text-[#EAB308]' : 'text-[#94A3B8]'
                   }`}
                 />
                 <span className="truncate whitespace-nowrap">{item.label}</span>
@@ -895,8 +860,8 @@ export default function App() {
                 <span
                   className={`relative z-10 text-[11px] font-mono-num px-1.5 py-0.5 rounded-md ${
                     active
-                      ? 'bg-[#3E2E24] text-[#F4E6D6]'
-                      : 'bg-[#221A15] text-[#9E8B7D]'
+                      ? 'bg-[#1E3A8A] text-[#FEF08A]'
+                      : 'bg-[#101B3B] text-[#94A3B8]'
                   }`}
                 >
                   {item.count}
@@ -912,7 +877,7 @@ export default function App() {
   const renderSidebarBody = (layoutPrefix: string, isMobileDrawer: boolean) => (
     <div dir={dir} className="flex flex-col h-full">
       {/* Brand Header */}
-      <div className="h-16 px-4 border-b border-[#261D18] flex items-center justify-between gap-2 shrink-0">
+      <div className="h-16 px-4 border-b border-[#172554] flex items-center justify-between gap-2 shrink-0">
         <button
           type="button"
           onClick={() => navigateSection('media')}
@@ -921,15 +886,15 @@ export default function App() {
           <img
             src="/assets/aistudio/clink_ecba390c.PNG"
             alt="Central Link (cLink)"
-            className="w-9 h-9 rounded-xl object-cover border border-[#3F2F25] shrink-0"
+            className="w-9 h-9 rounded-xl object-cover border border-[#253D7D] shrink-0"
           />
           <span className="min-w-0">
-            <span className="block text-[15px] font-bold tracking-tight text-[#FFFFFF] group-hover:text-[#E5C198] transition-colors truncate leading-tight">
+            <span className="block text-[15px] font-bold tracking-tight text-[#FFFFFF] group-hover:text-[#FACC15] transition-colors truncate leading-tight">
               {t.brand}
             </span>
             <span
               dir="ltr"
-              className="block text-[11px] font-mono-num text-[#C99B6D] truncate"
+              className="block text-[11px] font-mono-num text-[#EAB308] truncate"
             >
               {t.brandShort}
             </span>
@@ -941,7 +906,7 @@ export default function App() {
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             aria-label={t.auth.close}
-            className="p-1.5 rounded-lg text-[#A89688] hover:text-white hover:bg-[#261D18] transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[#94A3B8] hover:text-white hover:bg-[#172554] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -953,10 +918,10 @@ export default function App() {
         <button
           type="button"
           onClick={() => setPageSwitcherOpen((v) => !v)}
-          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#211914] hover:bg-[#2A201A] border border-[#332720] transition-colors cursor-pointer text-start"
+          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-[#101B3B] hover:bg-[#14244F] border border-[#1E3269] transition-colors cursor-pointer text-start"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-lg overflow-hidden bg-[#33251D] border border-[#47352A] shrink-0 flex items-center justify-center text-[11px] font-bold text-[#E5C198]">
+            <div className="w-7 h-7 rounded-lg overflow-hidden bg-[#162859] border border-[#284287] shrink-0 flex items-center justify-center text-[11px] font-bold text-[#FACC15]">
               {activeProfile.avatarUrl ? (
                 <img
                   src={activeProfile.avatarUrl}
@@ -969,19 +934,19 @@ export default function App() {
               )}
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-[#F7F1EB] truncate leading-tight">
+              <div className="text-xs font-semibold text-[#F8FAFC] truncate leading-tight">
                 {activeProfile.displayName}
               </div>
               <div
                 dir="ltr"
-                className="text-[10px] font-mono-num text-[#A38F80] truncate"
+                className="text-[10px] font-mono-num text-[#94A3B8] truncate"
               >
                 @{activeProfile.handle}
               </div>
             </div>
           </div>
           <ChevronDown
-            className={`w-3.5 h-3.5 text-[#9E8B7D] shrink-0 transition-transform ${
+            className={`w-3.5 h-3.5 text-[#94A3B8] shrink-0 transition-transform ${
               pageSwitcherOpen ? 'rotate-180' : ''
             }`}
           />
@@ -994,7 +959,7 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.14 }}
-              className="mt-1.5 p-1.5 rounded-xl bg-[#221A15] border border-[#3A2C24] shadow-xl space-y-0.5 max-h-52 overflow-y-auto espresso-scroll"
+              className="mt-1.5 p-1.5 rounded-xl bg-[#101B3B] border border-[#223873] shadow-xl space-y-0.5 max-h-52 overflow-y-auto espresso-scroll"
             >
               {allPages.map((p) => {
                 const selected = p.id === activeProfile.id;
@@ -1009,12 +974,12 @@ export default function App() {
                     }}
                     className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs text-start transition-colors cursor-pointer ${
                       selected
-                        ? 'bg-[#33261E] text-white font-semibold'
-                        : 'text-[#C6B6A9] hover:bg-[#2B211B] hover:text-white'
+                        ? 'bg-[#182C61] text-white font-semibold'
+                        : 'text-[#CBD5E1] hover:bg-[#14244F] hover:text-white'
                     }`}
                   >
                     <span className="truncate">{p.displayName}</span>
-                    {selected && <Check className="w-3.5 h-3.5 text-[#D4A373] shrink-0" />}
+                    {selected && <Check className="w-3.5 h-3.5 text-[#EAB308] shrink-0" />}
                   </button>
                 );
               })}
@@ -1024,7 +989,7 @@ export default function App() {
                   setPageSwitcherOpen(false);
                   handleCreateBlankPage();
                 }}
-                className="w-full flex items-center gap-1.5 px-2.5 py-1.5 mt-1 border-t border-[#332720] text-xs font-semibold text-[#D4A373] hover:text-[#ECC69D] cursor-pointer"
+                className="w-full flex items-center gap-1.5 px-2.5 py-1.5 mt-1 border-t border-[#1E3269] text-xs font-semibold text-[#EAB308] hover:text-[#FDE047] cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{t.pages.newPage}</span>
@@ -1045,12 +1010,12 @@ export default function App() {
       </nav>
 
       {/* Bottom Pinned Footer: PWA Install, Trilingual Switcher & Account */}
-      <div className="p-3 border-t border-[#261D18] bg-[#120E0B] space-y-2.5 shrink-0">
+      <div className="p-3 border-t border-[#172554] bg-[#070D1F] space-y-2.5 shrink-0">
         <PWAInstallButton t={t} dir={dir} />
 
         {/* Language Switcher */}
         <div
-          className="grid grid-cols-3 gap-1 p-1 bg-[#1A1410] rounded-lg border border-[#2B211B]"
+          className="grid grid-cols-3 gap-1 p-1 bg-[#0B132B] rounded-lg border border-[#14244F]"
           role="group"
           aria-label="Language"
         >
@@ -1063,8 +1028,8 @@ export default function App() {
                 onClick={() => setLang(code)}
                 className={`py-1.5 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#33261E] text-white'
-                    : 'text-[#968376] hover:text-[#E5D8CA]'
+                    ? 'bg-[#182C61] text-white'
+                    : 'text-[#94A3B8] hover:text-[#DCE4F0]'
                 }`}
               >
                 {LANG_META[code].label}
@@ -1081,11 +1046,11 @@ export default function App() {
               onClick={() => navigateSection('account')}
               className={`flex-1 min-w-0 flex items-center gap-2.5 p-1.5 rounded-xl transition-colors text-start cursor-pointer ${
                 section === 'account'
-                  ? 'bg-[#2A201A] border border-[#3F3027]'
-                  : 'hover:bg-[#221A15] border border-transparent'
+                  ? 'bg-[#14244F] border border-[#253D7D]'
+                  : 'hover:bg-[#101B3B] border border-transparent'
               }`}
             >
-              <div className="w-8 h-8 rounded-full overflow-hidden bg-[#2E221B] border border-[#49362A] shrink-0">
+              <div className="w-8 h-8 rounded-full overflow-hidden bg-[#14244F] border border-[#284287] shrink-0">
                 {accountPhotoUrl || currentUser.photoURL ? (
                   <img
                     src={accountPhotoUrl || currentUser.photoURL || ''}
@@ -1094,7 +1059,7 @@ export default function App() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[#E5C198]">
+                  <div className="w-full h-full flex items-center justify-center text-xs font-bold text-[#FACC15]">
                     {(currentUser.displayName || currentUser.email || 'C')
                       .slice(0, 1)
                       .toUpperCase()}
@@ -1105,7 +1070,7 @@ export default function App() {
                 <div className="text-xs font-semibold text-white truncate leading-tight">
                   {currentUser.displayName || currentUser.email}
                 </div>
-                <div className="text-[10px] text-[#C99B6D] font-medium truncate mt-0.5">
+                <div className="text-[10px] text-[#EAB308] font-medium truncate mt-0.5">
                   {t.pricing.plans[activePlan].name}
                 </div>
               </div>
@@ -1116,7 +1081,7 @@ export default function App() {
               onClick={() => void handleSignOut()}
               title={t.toolbar.signOut}
               aria-label={t.toolbar.signOut}
-              className="p-2 rounded-lg text-[#968376] hover:text-white hover:bg-[#221A15] transition-colors cursor-pointer shrink-0"
+              className="p-2 rounded-lg text-[#94A3B8] hover:text-white hover:bg-[#101B3B] transition-colors cursor-pointer shrink-0"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -1129,7 +1094,7 @@ export default function App() {
               setMobileMenuOpen(false);
               setAuthModalOpen(true);
             }}
-            className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 text-xs font-semibold text-[#16110E] bg-[#D4A373] hover:bg-[#DFB285] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 text-xs font-semibold text-[#0A1128] bg-[#EAB308] hover:bg-[#FACC15] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
           >
             <LogIn className="w-3.5 h-3.5" />
             <span>{t.toolbar.signIn}</span>
@@ -1149,14 +1114,14 @@ export default function App() {
             className="relative min-h-screen flex items-center justify-center p-6"
           >
             <AmbientBackdrop />
-            <div className="relative z-10 w-full max-w-[420px] bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E5D8CA] rounded-2xl p-6 space-y-4 animate-pulse">
-              <div className="w-20 h-20 rounded-2xl bg-[#EFE6DC]" />
-              <div className="h-5 bg-[#EFE6DC] rounded w-1/2" />
-              <div className="h-3.5 bg-[#F4ECE3] rounded w-3/4" />
+            <div className="relative z-10 w-full max-w-[420px] bg-[#FFFFFF]/92 backdrop-blur-sm border border-[#DCE4F0] rounded-2xl p-6 space-y-4 animate-pulse">
+              <div className="w-20 h-20 rounded-2xl bg-[#E8EFFA]" />
+              <div className="h-5 bg-[#E8EFFA] rounded w-1/2" />
+              <div className="h-3.5 bg-[#EFF4FC] rounded w-3/4" />
               <div className="space-y-2.5 pt-4">
-                <div className="h-12 bg-[#F4ECE3] rounded-xl" />
-                <div className="h-12 bg-[#F4ECE3] rounded-xl" />
-                <div className="h-12 bg-[#F4ECE3] rounded-xl" />
+                <div className="h-12 bg-[#EFF4FC] rounded-xl" />
+                <div className="h-12 bg-[#EFF4FC] rounded-xl" />
+                <div className="h-12 bg-[#EFF4FC] rounded-xl" />
               </div>
             </div>
           </div>
@@ -1176,32 +1141,32 @@ export default function App() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-              className="relative z-10 max-w-md w-full bg-[#FFFDF9]/94 backdrop-blur-sm border border-[#E5D8CA] rounded-2xl p-8 text-center space-y-4 shadow-sm"
+              className="relative z-10 max-w-md w-full bg-[#FFFFFF]/94 backdrop-blur-sm border border-[#DCE4F0] rounded-2xl p-8 text-center space-y-4 shadow-sm"
             >
               <p
                 dir="ltr"
-                className="text-sm font-mono-num text-[#7C4D32] font-semibold"
+                className="text-sm font-mono-num text-[#B47B12] font-semibold"
               >
                 @{publicRouteHandle}
               </p>
-              <h1 className="font-editorial text-2xl font-bold text-[#231914]">
+              <h1 className="font-editorial text-2xl font-bold text-[#0B132B]">
                 {t.publicPage.handleAvailableTitle}
               </h1>
-              <p className="text-sm text-[#6E5849] leading-relaxed">
+              <p className="text-sm text-[#475569] leading-relaxed">
                 {t.publicPage.handleAvailableDesc(publicRouteHandle)}
               </p>
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
                 <button
                   type="button"
                   onClick={() => exitPublicViewToStudio(publicRouteHandle)}
-                  className="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] rounded-lg hover:bg-[#382217] transition-colors cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-[#FFFFFF] bg-[#2563EB] rounded-lg hover:bg-[#1D4ED8] transition-colors cursor-pointer"
                 >
                   {t.publicPage.claimHandleBtn(publicRouteHandle)}
                 </button>
                 <button
                   type="button"
                   onClick={() => exitPublicViewToStudio()}
-                  className="w-full sm:w-auto px-4 py-2.5 text-xs font-medium text-[#523E32] bg-[#FFFDF9] border border-[#DDD0C0] rounded-lg hover:bg-[#F7F2EC] transition-colors cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-2.5 text-xs font-medium text-[#334155] bg-[#FFFFFF] border border-[#CBD5E1] rounded-lg hover:bg-[#F4F7FB] transition-colors cursor-pointer"
                 >
                   {t.publicPage.goHomeBtn}
                 </button>
@@ -1218,11 +1183,11 @@ export default function App() {
           <div className="flex-1">
             <BioPageView profile={publicPageData} mode="standalone" lang={lang} t={t} />
           </div>
-          <div className="bg-[#1E1510] text-[#D8C5B3] py-3.5 px-4 text-center text-xs border-t border-[#33241C]">
+          <div className="bg-[#0A1128] text-[#CBD5E1] py-3.5 px-4 text-center text-xs border-t border-[#1B2B5C]">
             <button
               type="button"
               onClick={() => exitPublicViewToStudio()}
-              className="hover:text-[#FFFDF9] underline underline-offset-4 cursor-pointer"
+              className="hover:text-[#FFFFFF] underline underline-offset-4 cursor-pointer"
             >
               {t.publicPage.createOwnCta}
             </button>
@@ -1240,11 +1205,11 @@ export default function App() {
           <div className="flex-1">
             <BioPageView profile={sharedProfile} mode="standalone" lang={lang} t={t} />
           </div>
-          <div className="bg-[#1E1510] text-[#D8C5B3] py-3.5 px-4 text-center text-xs border-t border-[#33241C]">
+          <div className="bg-[#0A1128] text-[#CBD5E1] py-3.5 px-4 text-center text-xs border-t border-[#1B2B5C]">
             <button
               type="button"
               onClick={() => exitPublicViewToStudio()}
-              className="hover:text-[#FFFDF9] underline underline-offset-4 cursor-pointer"
+              className="hover:text-[#FFFFFF] underline underline-offset-4 cursor-pointer"
             >
               {t.publicPage.createOwnCta}
             </button>
@@ -1259,24 +1224,24 @@ export default function App() {
     return (
       <MotionConfig reducedMotion="user">
         <div className="min-h-screen flex flex-col" dir={dir}>
-          <div className="sticky top-0 z-30 bg-[#FFFDF9]/95 backdrop-blur-sm border-b border-[#E5D8CA] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+          <div className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-sm border-b border-[#DCE4F0] px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
             <button
               type="button"
               onClick={() => setStandalonePreview(false)}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#231914] hover:text-[#4A2E20] transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B132B] hover:text-[#2563EB] transition-colors cursor-pointer whitespace-nowrap"
             >
               <BackIcon className="w-4 h-4" />
               <span>{t.nav.backToStudio}</span>
             </button>
 
-            <span dir="ltr" className="text-xs font-mono-num text-[#7E6757] truncate">
+            <span dir="ltr" className="text-xs font-mono-num text-[#64748B] truncate">
               ?u={activeProfile.handle}
             </span>
 
             <button
               type="button"
               onClick={handleCopyQuickLink}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] rounded-lg hover:bg-[#382217] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] bg-[#2563EB] rounded-lg hover:bg-[#1D4ED8] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {copiedQuickLink ? (
                 <>
@@ -1315,9 +1280,9 @@ export default function App() {
       <AmbientBackdrop />
 
       {/* Outer physical LTR flex shell keeps the Espresso Sidebar firmly on the LEFT in all languages */}
-      <div dir="ltr" className="relative z-10 min-h-screen flex text-[#1A1410]">
+      <div dir="ltr" className="relative z-10 min-h-screen flex text-[#0B132B]">
         {/* Desktop Physical Left Matte-Espresso Sidebar */}
-        <aside className="hidden lg:flex lg:flex-col w-[252px] shrink-0 sticky top-0 h-screen bg-[#16110E] text-[#F6EFE6] border-r border-[#261D18] z-20">
+        <aside className="hidden lg:flex lg:flex-col w-[252px] shrink-0 sticky top-0 h-screen bg-[#0A1128] text-[#F8FAFC] border-r border-[#172554] z-20">
           {renderSidebarBody('desktop-nav', false)}
         </aside>
 
@@ -1331,14 +1296,14 @@ export default function App() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.16 }}
                 onClick={() => setMobileMenuOpen(false)}
-                className="fixed inset-0 bg-[#120D0A]/65 backdrop-blur-[2px]"
+                className="fixed inset-0 bg-[#060B1A]/65 backdrop-blur-[2px]"
               />
               <motion.aside
                 initial={{ x: '-100%' }}
                 animate={{ x: 0 }}
                 exit={{ x: '-100%' }}
                 transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                className="relative z-10 w-[268px] max-w-[85vw] h-full bg-[#16110E] text-[#F6EFE6] border-r border-[#261D18] shadow-2xl"
+                className="relative z-10 w-[268px] max-w-[85vw] h-full bg-[#0A1128] text-[#F8FAFC] border-r border-[#172554] shadow-2xl"
               >
                 {renderSidebarBody('mobile-nav', true)}
               </motion.aside>
@@ -1349,28 +1314,28 @@ export default function App() {
         {/* Main Right-Hand Content Column (follows active language direction RTL/LTR) */}
         <div dir={dir} className="flex-1 min-w-0 flex flex-col">
           {/* Minimal Classic Workspace Header */}
-          <header className="sticky top-0 z-20 h-14 bg-white/95 backdrop-blur-sm border-b border-[#EAE4DC] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          <header className="sticky top-0 z-20 h-14 bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open menu"
-                className="lg:hidden p-2 -ms-1 rounded-lg text-[#5C4E44] hover:text-[#1A1410] hover:bg-[#F3EFE9] transition-colors cursor-pointer shrink-0"
+                className="lg:hidden p-2 -ms-1 rounded-lg text-[#475569] hover:text-[#0B132B] hover:bg-[#EEF3FA] transition-colors cursor-pointer shrink-0"
               >
                 <Menu className="w-5 h-5" />
               </button>
 
               <div className="min-w-0 flex items-center gap-2">
-                <h1 className="text-[15px] font-bold text-[#1A1410] tracking-tight truncate">
+                <h1 className="text-[15px] font-bold text-[#0B132B] tracking-tight truncate">
                   {sectionLabelMap[section]}
                 </h1>
-                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#8A7B70] truncate">
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-[#64748B] truncate">
                   <span aria-hidden="true">/</span>
                   <button
                     type="button"
                     onClick={handleCopyQuickLink}
                     dir="ltr"
-                    className="font-mono-num text-[#6B5D54] hover:text-[#1A1410] transition-colors cursor-pointer"
+                    className="font-mono-num text-[#475569] hover:text-[#0B132B] transition-colors cursor-pointer"
                   >
                     @{activeProfile.handle}
                   </button>
@@ -1383,9 +1348,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={openStandaloneMode}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1A1410] bg-white hover:bg-[#F5F2EC] border border-[#E2DAD0] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0B132B] bg-white hover:bg-[#EFF4FC] border border-[#CBD5E1] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                <Eye className="w-3.5 h-3.5 text-[#6B5D54]" />
+                <Eye className="w-3.5 h-3.5 text-[#475569]" />
                 <span className="hidden sm:inline">{t.nav.viewPage}</span>
               </button>
 
@@ -1397,13 +1362,13 @@ export default function App() {
                   onClick={() => void handlePublishOrSave()}
                   className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 ${
                     activeProfile.isCloud && !isDirty
-                      ? 'bg-[#F3EFE9] text-[#7D6E63] cursor-default'
-                      : 'bg-[#1E1612] text-white hover:bg-[#32241D] cursor-pointer shadow-xs'
+                      ? 'bg-[#EEF3FA] text-[#64748B] cursor-default'
+                      : 'bg-[#2563EB] text-white hover:bg-[#1D4ED8] cursor-pointer shadow-xs'
                   }`}
                 >
                   {activeProfile.isCloud && !isDirty ? (
                     <>
-                      <Cloud className="w-3.5 h-3.5 text-[#8A6240]" />
+                      <Cloud className="w-3.5 h-3.5 text-[#2563EB]" />
                       <span className="hidden sm:inline">{t.toolbar.saved}</span>
                     </>
                   ) : (
@@ -1424,7 +1389,7 @@ export default function App() {
                   whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={() => setAuthModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1E1612] rounded-xl hover:bg-[#32241D] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#2563EB] rounded-xl hover:bg-[#1D4ED8] transition-colors cursor-pointer whitespace-nowrap shrink-0 shadow-xs"
                 >
                   <CloudUpload className="w-3.5 h-3.5" />
                   <span>{t.toolbar.publishPage}</span>
@@ -1447,14 +1412,14 @@ export default function App() {
                 >
                   {/* Mobile-only Edit / Preview Toggle (< xl) */}
                   <div className="flex xl:hidden items-center justify-end">
-                    <div className="inline-flex items-center gap-1 p-1 bg-white rounded-lg border border-[#EAE4DC]">
+                    <div className="inline-flex items-center gap-1 p-1 bg-white rounded-lg border border-[#E2E8F0]">
                       <button
                         type="button"
                         onClick={() => setMobileShowPreview(false)}
                         className={`px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
                           !mobileShowPreview
-                            ? 'bg-[#1C1511] text-white'
-                            : 'text-[#6B5D54]'
+                            ? 'bg-[#2563EB] text-white'
+                            : 'text-[#475569]'
                         }`}
                       >
                         {t.studio.editMode}
@@ -1464,8 +1429,8 @@ export default function App() {
                         onClick={() => setMobileShowPreview(true)}
                         className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
                           mobileShowPreview
-                            ? 'bg-[#1C1511] text-white'
-                            : 'text-[#6B5D54]'
+                            ? 'bg-[#2563EB] text-white'
+                            : 'text-[#475569]'
                         }`}
                       >
                         <Smartphone className="w-3.5 h-3.5" />
@@ -1478,7 +1443,7 @@ export default function App() {
                   <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_344px] gap-8 items-start">
                     {/* Classic Uncluttered White Editor Canvas */}
                     <section
-                      className={`rounded-xl bg-white border border-[#EAE4DC] p-5 sm:p-7 ${
+                      className={`rounded-xl bg-white border border-[#E2E8F0] p-5 sm:p-7 ${
                         mobileShowPreview ? 'hidden xl:block' : 'block'
                       }`}
                     >
@@ -1541,9 +1506,9 @@ export default function App() {
                         mobileShowPreview ? 'flex' : 'hidden xl:flex'
                       }`}
                     >
-                      <div className="w-full max-w-[332px] rounded-[38px] p-2 bg-[#1A1410] shadow-[0_14px_34px_rgba(24,16,12,0.14)] ring-1 ring-[#332822]">
+                      <div className="w-full max-w-[332px] rounded-[38px] p-2 bg-[#0B132B] shadow-[0_14px_34px_rgba(10,17,40,0.14)] ring-1 ring-[#1E3269]">
                         <div className="relative w-full h-[610px] rounded-[30px] overflow-hidden bg-white">
-                          <div className="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-20 h-4 rounded-full bg-[#140F0C]/90" />
+                          <div className="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 z-20 w-20 h-4 rounded-full bg-[#070D1F]/90" />
                           <div className="w-full h-full overflow-y-auto preview-scroll pt-2">
                             <BioPageView
                               profile={activeProfile}
@@ -1562,10 +1527,10 @@ export default function App() {
                       </div>
 
                       {/* Quiet Copy & QR Strip */}
-                      <div className="mt-3 w-full max-w-[332px] flex items-center justify-between gap-2 px-3 py-2 bg-white border border-[#EAE4DC] rounded-lg">
+                      <div className="mt-3 w-full max-w-[332px] flex items-center justify-between gap-2 px-3 py-2 bg-white border border-[#E2E8F0] rounded-lg">
                         <span
                           dir="ltr"
-                          className="text-xs font-mono-num text-[#6B5D54] truncate"
+                          className="text-xs font-mono-num text-[#475569] truncate"
                         >
                           @{activeProfile.handle}
                         </span>
@@ -1574,11 +1539,11 @@ export default function App() {
                           <button
                             type="button"
                             onClick={handleCopyQuickLink}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#1A1410] bg-[#F5F2EC] hover:bg-[#EAE4DC] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#0B132B] bg-[#EFF4FC] hover:bg-[#E2E8F0] rounded-md transition-colors cursor-pointer whitespace-nowrap"
                           >
                             {copiedQuickLink ? (
                               <>
-                                <Check className="w-3.5 h-3.5 text-[#8A5A32]" />
+                                <Check className="w-3.5 h-3.5 text-[#B47B12]" />
                                 <span>{t.studio.copied}</span>
                               </>
                             ) : (
@@ -1593,7 +1558,7 @@ export default function App() {
                             type="button"
                             onClick={() => navigateSection('share')}
                             title={t.nav.share}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-[#1C1511] hover:bg-[#32241D] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-md transition-colors cursor-pointer whitespace-nowrap"
                           >
                             <QrCode className="w-3.5 h-3.5" />
                             <span>QR</span>
@@ -1645,11 +1610,10 @@ export default function App() {
                     />
                   )}
 
-                  {section === 'templates' && (
-                    <TemplatesGallery
-                      lang={lang}
+                  {section === 'about' && (
+                    <AboutView
                       t={t}
-                      onApplyTemplate={handleApplyTemplate}
+                      onStartBuilding={() => navigateSection('media')}
                     />
                   )}
 
@@ -1714,30 +1678,42 @@ export default function App() {
           </main>
 
           {/* Quiet Warm Footer */}
-          <footer className="mt-10 border-t border-[#E5D8CA]/90 bg-[#FFFDF9]/82 backdrop-blur-md">
-            <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[#7E6757]">
-              <span>{t.footerTagline}</span>
+          <footer className="mt-10 border-t border-[#DCE4F0]/90 bg-[#FFFFFF]/82 backdrop-blur-md">
+            <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[#64748B]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>{t.footerTagline}</span>
+                <span aria-hidden="true">·</span>
+                <a
+                  href="https://krdgroup.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  className="font-medium text-[#0B132B] hover:text-[#2563EB] transition-colors"
+                >
+                  KRD Group
+                </a>
+              </div>
               <div className="flex items-center gap-5">
                 <button
                   type="button"
                   onClick={() => navigateSection('directory')}
-                  className="hover:text-[#231914] transition-colors cursor-pointer"
+                  className="hover:text-[#0B132B] transition-colors cursor-pointer"
                 >
                   {t.nav.directory}
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigateSection('templates')}
-                  className="hover:text-[#231914] transition-colors cursor-pointer"
+                  onClick={() => navigateSection('share')}
+                  className="hover:text-[#0B132B] transition-colors cursor-pointer"
                 >
-                  {t.nav.templates}
+                  {t.nav.share}
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigateSection('share')}
-                  className="hover:text-[#231914] transition-colors cursor-pointer"
+                  onClick={() => navigateSection('about')}
+                  className="hover:text-[#0B132B] transition-colors cursor-pointer"
                 >
-                  {t.nav.share}
+                  {t.nav.about}
                 </button>
               </div>
             </div>
@@ -1768,7 +1744,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.18, ease: EASE_SMOOTH }}
-            className="fixed bottom-5 end-5 z-50 px-4 py-2.5 text-xs font-semibold text-[#F6EFE6] bg-[#1E1510] rounded-xl shadow-lg border border-[#4A3529]"
+            className="fixed bottom-5 end-5 z-50 px-4 py-2.5 text-xs font-semibold text-[#F8FAFC] bg-[#0A1128] rounded-xl shadow-lg border border-[#284287]"
           >
             {toastMessage}
           </motion.div>

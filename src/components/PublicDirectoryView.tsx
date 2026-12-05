@@ -68,15 +68,15 @@ export const PublicDirectoryView: React.FC<PublicDirectoryViewProps> = ({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#E5D8CA]">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#DCE4F0]">
         <div>
-          <p className="text-xs font-medium text-[#8C7362] mb-1.5">
+          <p className="text-xs font-medium text-[#64748B] mb-1.5">
             {t.directory.kicker}
           </p>
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#231914] tracking-tight">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#0B132B] tracking-tight">
             {t.directory.title}
           </h1>
-          <p className="text-sm text-[#6E5849] mt-2 max-w-2xl leading-relaxed">
+          <p className="text-sm text-[#475569] mt-2 max-w-2xl leading-relaxed">
             {t.directory.subtitle}
           </p>
         </div>
@@ -85,7 +85,7 @@ export const PublicDirectoryView: React.FC<PublicDirectoryViewProps> = ({
           whileTap={{ scale: 0.98 }}
           type="button"
           onClick={onStartCreating}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] rounded-lg hover:bg-[#382217] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-[#FFFFFF] bg-[#2563EB] rounded-lg hover:bg-[#1D4ED8] transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           <span>{t.directory.publishYours}</span>
           <ArrowIcon className="w-3.5 h-3.5" />
@@ -95,17 +95,17 @@ export const PublicDirectoryView: React.FC<PublicDirectoryViewProps> = ({
       {/* Search & Filter Row */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#8C7362] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#64748B] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.directory.searchPlaceholder}
-            className="w-full ps-10 pe-3.5 py-2.5 text-sm bg-white border border-[#DCCEC0] rounded-lg text-[#231914] placeholder:text-[#A48E7B] focus:outline-none focus:border-[#5C3A28]"
+            className="w-full ps-10 pe-3.5 py-2.5 text-sm bg-white border border-[#CBD5E1] rounded-lg text-[#0B132B] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#2563EB]"
           />
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-[#EFE5D8] rounded-lg overflow-x-auto shrink-0">
+        <div className="flex items-center gap-1 p-1 bg-[#E6EEF9] rounded-lg overflow-x-auto shrink-0">
           {FILTER_IDS.map((id) => {
             const active = category === id;
             const label = id === 'all' ? t.directory.all : t.categories[id];
@@ -116,8 +116,8 @@ export const PublicDirectoryView: React.FC<PublicDirectoryViewProps> = ({
                 onClick={() => setCategory(id)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-[#FFFDF9] text-[#231914] shadow-xs font-semibold'
-                    : 'text-[#6E5849] hover:text-[#231914]'
+                    ? 'bg-[#FFFFFF] text-[#0B132B] shadow-xs font-semibold'
+                    : 'text-[#475569] hover:text-[#0B132B]'
                 }`}
               >
                 {label}
@@ -133,17 +133,17 @@ export const PublicDirectoryView: React.FC<PublicDirectoryViewProps> = ({
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="h-44 rounded-xl bg-[#FFFDF9] border border-[#E5D8CA] p-5 animate-pulse space-y-3"
+              className="h-44 rounded-xl bg-[#FFFFFF] border border-[#DCE4F0] p-5 animate-pulse space-y-3"
             >
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-[#EFE5D8]" />
+                <div className="w-12 h-12 rounded-xl bg-[#E6EEF9]" />
                 <div className="space-y-2 flex-1">
-                  <div className="h-4 bg-[#EFE5D8] rounded w-2/3" />
-                  <div className="h-3 bg-[#F4EBE0] rounded w-1/2" />
+                  <div className="h-4 bg-[#E6EEF9] rounded w-2/3" />
+                  <div className="h-3 bg-[#EFF6FF] rounded w-1/2" />
                 </div>
               </div>
-              <div className="h-3 bg-[#F4EBE0] rounded w-full" />
-              <div className="h-3 bg-[#F4EBE0] rounded w-4/5" />
+              <div className="h-3 bg-[#EFF6FF] rounded w-full" />
+              <div className="h-3 bg-[#EFF6FF] rounded w-4/5" />
             </div>
           ))}
         </div>
@@ -151,21 +151,21 @@ export const PublicDirectoryView: React.FC<PublicDirectoryViewProps> = ({
 
       {/* Error State */}
       {!loading && hasError && (
-        <div className="p-8 bg-[#FFFDF9] border border-[#E5D8CA] rounded-xl text-center">
+        <div className="p-8 bg-[#FFFFFF] border border-[#DCE4F0] rounded-xl text-center">
           <p className="text-sm text-[#991B1B] font-medium">{t.directory.errorLoad}</p>
         </div>
       )}
 
       {/* Empty State */}
       {!loading && !hasError && filtered.length === 0 && (
-        <div className="p-12 bg-[#FFFDF9] border border-dashed border-[#D5C4B2] rounded-xl text-center space-y-3">
-          <Globe className="w-8 h-8 text-[#8C7362] mx-auto" />
-          <h2 className="font-editorial text-xl font-bold text-[#231914]">
+        <div className="p-12 bg-[#FFFFFF] border border-dashed border-[#CBD5E1] rounded-xl text-center space-y-3">
+          <Globe className="w-8 h-8 text-[#64748B] mx-auto" />
+          <h2 className="font-editorial text-xl font-bold text-[#0B132B]">
             {pages.length === 0
               ? t.directory.emptyFirstTitle
               : t.directory.emptySearchTitle}
           </h2>
-          <p className="text-xs text-[#6E5849] max-w-md mx-auto leading-relaxed">
+          <p className="text-xs text-[#475569] max-w-md mx-auto leading-relaxed">
             {pages.length === 0
               ? t.directory.emptyFirstDesc
               : t.directory.emptySearchDesc}
@@ -174,7 +174,7 @@ export const PublicDirectoryView: React.FC<PublicDirectoryViewProps> = ({
             <button
               type="button"
               onClick={onStartCreating}
-              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#FFFDF9] bg-[#4A2E20] rounded-lg hover:bg-[#382217] cursor-pointer"
+              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#FFFFFF] bg-[#2563EB] rounded-lg hover:bg-[#1D4ED8] cursor-pointer"
             >
               <span>{t.directory.createFirstBtn}</span>
               <ArrowIcon className="w-3.5 h-3.5" />
@@ -195,12 +195,12 @@ export const PublicDirectoryView: React.FC<PublicDirectoryViewProps> = ({
               whileHover={{ y: -2 }}
               type="button"
               onClick={() => onOpenPublicHandle(p.handle)}
-              className="group text-start p-5 bg-[#FFFDF9] border border-[#E5D8CA] rounded-xl hover:border-[#7C4D32]/70 transition-colors flex flex-col justify-between gap-4 cursor-pointer"
+              className="group text-start p-5 bg-[#FFFFFF] border border-[#DCE4F0] rounded-xl hover:border-[#B47B12]/70 transition-colors flex flex-col justify-between gap-4 cursor-pointer"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#F4EBE0] border border-[#DCCEC0] shrink-0">
+                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#EFF6FF] border border-[#CBD5E1] shrink-0">
                       {p.avatarUrl ? (
                         <img
                           src={p.avatarUrl}
@@ -209,45 +209,45 @@ export const PublicDirectoryView: React.FC<PublicDirectoryViewProps> = ({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-sm font-bold text-[#8C7362]">
+                        <div className="w-full h-full flex items-center justify-center text-sm font-bold text-[#64748B]">
                           {p.displayName.slice(0, 1) || 'K'}
                         </div>
                       )}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1">
-                        <span className="font-editorial text-lg font-bold text-[#231914] truncate">
+                        <span className="font-editorial text-lg font-bold text-[#0B132B] truncate">
                           {p.displayName}
                         </span>
                         {p.verified && (
-                          <BadgeCheck className="w-4 h-4 text-[#7C4D32] shrink-0" />
+                          <BadgeCheck className="w-4 h-4 text-[#B47B12] shrink-0" />
                         )}
                       </div>
-                      <p dir="ltr" className="text-xs font-latin text-[#8C7362] truncate text-start">
+                      <p dir="ltr" className="text-xs font-latin text-[#64748B] truncate text-start">
                         @{p.handle}
                       </p>
                     </div>
                   </div>
                   <ArrowIcon
-                    className={`w-4 h-4 text-[#8C7362] group-hover:text-[#4A2E20] shrink-0 transition-transform group-hover:-translate-y-0.5 ${
+                    className={`w-4 h-4 text-[#64748B] group-hover:text-[#2563EB] shrink-0 transition-transform group-hover:-translate-y-0.5 ${
                       isRtl ? 'group-hover:-translate-x-0.5' : 'group-hover:translate-x-0.5'
                     }`}
                   />
                 </div>
 
                 {p.roleTitle && (
-                  <p className="mt-3 text-xs font-medium text-[#3A281E] line-clamp-1">
+                  <p className="mt-3 text-xs font-medium text-[#1B3069] line-clamp-1">
                     {p.roleTitle}
                   </p>
                 )}
                 {p.bio && (
-                  <p className="mt-1.5 text-xs text-[#6E5849] leading-relaxed line-clamp-2">
+                  <p className="mt-1.5 text-xs text-[#475569] leading-relaxed line-clamp-2">
                     {p.bio}
                   </p>
                 )}
               </div>
 
-              <div className="pt-3 border-t border-[#EFE5D8] flex items-center justify-between gap-2 text-xs text-[#8C7362]">
+              <div className="pt-3 border-t border-[#E6EEF9] flex items-center justify-between gap-2 text-xs text-[#64748B]">
                 <span className="truncate">
                   {t.categories[p.category]}
                   {p.location ? ` · ${p.location}` : ''}

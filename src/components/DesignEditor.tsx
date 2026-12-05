@@ -38,20 +38,20 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
   };
 
   return (
-    <div className="space-y-8 text-[#1A1410]">
+    <div className="space-y-8 text-[#0B132B]">
       {/* Classic Visual Theme Lookbook */}
       <section>
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h2 className="text-lg font-bold text-[#1A1410] tracking-tight">
+          <h2 className="text-lg font-bold text-[#0B132B] tracking-tight">
             {t.design.title}
           </h2>
           {!proThemesUnlocked && (
             <button
               type="button"
               onClick={() => onRequireUpgrade(t.pricing.upgradeForTheme)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#1C1511] hover:bg-[#32241D] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Crown className="w-3.5 h-3.5 text-[#D4A373]" />
+              <Crown className="w-3.5 h-3.5 text-[#EAB308]" />
               <span>{t.pricing.upgradeNowBtn}</span>
             </button>
           )}
@@ -76,8 +76,8 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
                 }}
                 className={`group text-start rounded-xl border p-2 transition-all cursor-pointer ${
                   active
-                    ? 'border-[#1C1511] ring-1 ring-[#1C1511]'
-                    : 'border-[#EAE4DC] hover:border-[#C8BEB3]'
+                    ? 'border-[#2563EB] ring-1 ring-[#2563EB]'
+                    : 'border-[#E2E8F0] hover:border-[#94A3B8]'
                 }`}
               >
                 {/* Miniature Classic Page Preview */}
@@ -99,12 +99,12 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
                   />
 
                   {active && (
-                    <span className="absolute top-1.5 end-1.5 w-5 h-5 rounded-full bg-[#1C1511] text-white flex items-center justify-center shadow-xs">
+                    <span className="absolute top-1.5 end-1.5 w-5 h-5 rounded-full bg-[#2563EB] text-white flex items-center justify-center shadow-xs">
                       <Check className="w-3 h-3" />
                     </span>
                   )}
                   {isLocked && !active && (
-                    <span className="absolute top-1.5 end-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-semibold bg-[#1C1511]/90 text-[#D4A373] rounded-md">
+                    <span className="absolute top-1.5 end-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-semibold bg-[#2563EB]/90 text-[#EAB308] rounded-md">
                       <Crown className="w-2.5 h-2.5" />
                       <span>{t.pricing.proBadge}</span>
                     </span>
@@ -112,7 +112,7 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
                 </div>
 
                 <div className="pt-2 px-1 flex items-center justify-between gap-1">
-                  <span className="text-xs font-semibold text-[#1A1410] truncate">
+                  <span className="text-xs font-semibold text-[#0B132B] truncate">
                     {themeMeta?.name || theme.nameKu}
                   </span>
                 </div>
@@ -122,12 +122,12 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
         </div>
       </section>
 
-      <hr className="border-[#EFEAE2]" />
+      <hr className="border-[#E6ECF5]" />
 
       {/* Classic Tactile Button Shape & Style */}
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div>
-          <span className="block text-xs font-semibold text-[#4A3E36] mb-2.5">
+          <span className="block text-xs font-semibold text-[#334155] mb-2.5">
             {t.design.cornersLabel}
           </span>
           <div className="grid grid-cols-3 gap-2">
@@ -146,15 +146,15 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
                   onClick={() => update('buttonRadius', id)}
                   className={`flex flex-col items-center gap-2 py-3 px-2 rounded-xl border transition-colors cursor-pointer ${
                     active
-                      ? 'border-[#1C1511] bg-[#FAF8F5] text-[#1A1410]'
-                      : 'border-[#EAE4DC] bg-white text-[#6B5D54] hover:border-[#C8BEB3]'
+                      ? 'border-[#2563EB] bg-[#F8FAFC] text-[#0B132B]'
+                      : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8]'
                   }`}
                 >
                   <span
                     className={`w-10 h-3.5 border-2 ${previewRadius} ${
                       active
-                        ? 'border-[#1C1511] bg-[#1C1511]'
-                        : 'border-[#96877B]'
+                        ? 'border-[#2563EB] bg-[#2563EB]'
+                        : 'border-[#64748B]'
                     }`}
                   />
                   <span className="text-[11px] font-medium whitespace-nowrap">
@@ -167,7 +167,7 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
         </div>
 
         <div>
-          <span className="block text-xs font-semibold text-[#4A3E36] mb-2.5">
+          <span className="block text-xs font-semibold text-[#334155] mb-2.5">
             {t.design.fillLabel}
           </span>
           <div className="grid grid-cols-3 gap-2">
@@ -175,10 +175,10 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
               const active = profile.buttonVariant === id;
               const previewStyle =
                 id === 'filled'
-                  ? 'bg-[#1C1511] border-[#1C1511]'
+                  ? 'bg-[#2563EB] border-[#2563EB]'
                   : id === 'outline'
-                    ? 'bg-transparent border-[#1C1511]'
-                    : 'bg-[#E9E2D8] border-[#E9E2D8]';
+                    ? 'bg-transparent border-[#2563EB]'
+                    : 'bg-[#DBEAFE] border-[#DBEAFE]';
               return (
                 <button
                   key={id}
@@ -186,8 +186,8 @@ export const DesignEditor: React.FC<DesignEditorProps> = ({
                   onClick={() => update('buttonVariant', id)}
                   className={`flex flex-col items-center gap-2 py-3 px-2 rounded-xl border transition-colors cursor-pointer ${
                     active
-                      ? 'border-[#1C1511] bg-[#FAF8F5] text-[#1A1410]'
-                      : 'border-[#EAE4DC] bg-white text-[#6B5D54] hover:border-[#C8BEB3]'
+                      ? 'border-[#2563EB] bg-[#F8FAFC] text-[#0B132B]'
+                      : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#94A3B8]'
                   }`}
                 >
                   <span

@@ -37,7 +37,7 @@ export interface Translations {
     pricing: string;
     adminOrders: string;
     account: string;
-    templates: string;
+    about: string;
     directory: string;
     share: string;
     analytics: string;
@@ -236,15 +236,27 @@ export interface Translations {
     localOnly: string;
     blocksCount: (n: number) => string;
   };
-  templates: {
+  about: {
     kicker: string;
     title: string;
     subtitle: string;
-    all: string;
-    useAsNew: string;
-    replaceCurrent: string;
-    applied: string;
-    blocksCount: (n: number) => string;
+    visitCreatorBtn: string;
+    startBuildingBtn: string;
+    creatorKicker: string;
+    creatorTitle: string;
+    creatorBody: string;
+    creatorLabel: string;
+    websiteLabel: string;
+    platformLabel: string;
+    languagesLabel: string;
+    languagesValue: string;
+    pillarsTitle: string;
+    pillar1Title: string;
+    pillar1Desc: string;
+    pillar2Title: string;
+    pillar2Desc: string;
+    pillar3Title: string;
+    pillar3Desc: string;
   };
   directory: {
     kicker: string;
@@ -565,7 +577,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       pricing: 'Plans & Pricing',
       adminOrders: 'Admin Orders',
       account: 'Account & Password',
-      templates: 'Templates',
+      about: 'About',
       directory: 'Directory',
       share: 'Share & QR',
       analytics: 'Analytics',
@@ -764,15 +776,32 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       localOnly: 'Local Draft',
       blocksCount: (n) => `${n} blocks`,
     },
-    templates: {
-      kicker: 'Curated Catalog',
-      title: 'Ready Templates for Academics, Media & Business',
-      subtitle: 'Start with a structured layout tailored to your profession and customize every detail in seconds.',
-      all: 'All Templates',
-      useAsNew: 'Create Page from Template',
-      replaceCurrent: 'Replace Current Page',
-      applied: 'Opened in Studio',
-      blocksCount: (n) => `${n} blocks`,
+    about: {
+      kicker: 'Central Link · cLink',
+      title: 'One Refined Hub for Your Digital Identity',
+      subtitle:
+        'Central Link brings your public link page, digital business card, interactive menu, and print-ready QR studio together in one fast trilingual workspace.',
+      visitCreatorBtn: 'Visit krdgroup.dev',
+      startBuildingBtn: 'Open Page Studio',
+      creatorKicker: 'Created & Engineered By',
+      creatorTitle: 'KRD Group',
+      creatorBody:
+        'Central Link is crafted and maintained by KRD Group — a software and digital product engineering collective dedicated to building fast, dependable web platforms and modern identity tools for creators, academics, and businesses.',
+      creatorLabel: 'Creator Group',
+      websiteLabel: 'Official Website',
+      platformLabel: 'Platform',
+      languagesLabel: 'Languages',
+      languagesValue: 'English · کوردی · العربية',
+      pillarsTitle: 'What Central Link Delivers',
+      pillar1Title: '01. Unified Public Profile & vCard',
+      pillar1Desc:
+        'Share all social channels, contact actions, and a downloadable vCard contact file under one memorable @handle.',
+      pillar2Title: '02. Digital Menus & QR Studio',
+      pillar2Desc:
+        'Publish structured menus for cafés, restaurants, and studios with instant high-resolution QR codes ready for print.',
+      pillar3Title: '03. Trilingual Cloud Workspace',
+      pillar3Desc:
+        'Switch seamlessly between English, Kurdish, and Arabic with instant cloud publishing, live preview, and visit analytics.',
     },
     directory: {
       kicker: 'Public Registry',
@@ -1157,7 +1186,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       pricing: 'پاکێج و نرخەکان',
       adminOrders: 'داواکاری پارەدانەکان (ئەدمین)',
       account: 'هەژمار و پاسۆرد',
-      templates: 'قاڵبەکان',
+      about: 'دەربارە',
       directory: 'پەڕە گشتییەکان',
       share: 'بڵاوکردنەوە و QR',
       analytics: 'ئامارەکان',
@@ -1356,15 +1385,32 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       localOnly: 'ڕەشنووسی ناوخۆیی',
       blocksCount: (n) => `${n} بلۆک`,
     },
-    templates: {
-      kicker: 'کەتەلۆگی قاڵبە ئامادەکان',
-      title: 'قاڵبی ئامادە بۆ ئەکادیمی، میدیا و خاوەن کار',
-      subtitle: 'بە یەک کلیک دەست پێ بکە و هەموو نووسین، وێنە و ڕەنگەکان بە سادەیی بگۆڕە.',
-      all: 'هەموو قاڵبەکان',
-      useAsNew: 'دروستکردنی پەڕە بەم قاڵبە',
-      replaceCurrent: 'گۆڕینی پەڕەی ئێستا',
-      applied: 'کرایەوە لە دروستکەر',
-      blocksCount: (n) => `${n} بلۆک`,
+    about: {
+      kicker: 'Central Link · cLink',
+      title: 'یەک ناوەندی سادە و پرۆفیشناڵ بۆ ناسنامەی دیجیتاڵیت',
+      subtitle:
+        'سێنتڕاڵ لینک پەڕەی لینکە گشتییەکان، کارتی بازرگانی دیجیتاڵی (vCard)، مینیوی ئەلیکترۆنی و ستۆدیۆی QR لە یەک پلاتفۆرمی خێرا و سێ زمانەدا کۆدەکاتەوە.',
+      visitCreatorBtn: 'سەردانی krdgroup.dev بکە',
+      startBuildingBtn: 'کردنەوەی دروستکەر',
+      creatorKicker: 'گروپی دروستکەر و گەشەپێدەر',
+      creatorTitle: 'KRD Group',
+      creatorBody:
+        'پلاتفۆرمی Central Link لەلایەن گروپی KRD Group ـەوە دیزاین و گەشەپێدراوە — تیمێکی ئەندازیاریی نەرمەکاڵا و بەرهەمی دیجیتاڵی کە گرنگی بە دروستکردنی پلاتفۆرمی وێبی خێرا، متمانەپێکراو و مۆدێرن دەدات بۆ میدیاکاران، ئەکادیمیستەکان و خاوەن کارەکان.',
+      creatorLabel: 'گروپی دروستکەر',
+      websiteLabel: 'وێبسایتی فەرمی',
+      platformLabel: 'پلاتفۆرم',
+      languagesLabel: 'زمانەکان',
+      languagesValue: 'English · کوردی · العربية',
+      pillarsTitle: 'تایبەتمەندییە سەرەکییەکانی Central Link',
+      pillar1Title: '٠١. پەڕەی گشتی و کارتی پەیوەندی vCard',
+      pillar1Desc:
+        'هەموو تۆڕە کۆمەڵایەتییەکان، پەیوەندی ڕاستەوخۆ و کارتی vCard لەژێر یەک ناونیشانی @handle ـی تایبەتدا بڵاوبکەرەوە.',
+      pillar2Title: '٠٢. مینیوی دیجیتاڵی و ستۆدیۆی QR',
+      pillar2Desc:
+        'مینیوی ڕێکخراو بۆ کافێ، چێشتخانە و کارەکان دروست بکە لەگەڵ کۆدی QR ـی کوالێتی بەرز بۆ چاپکردن.',
+      pillar3Title: '٠٣. سیستەمی هەوری سێ زمانە',
+      pillar3Desc:
+        'پشتگیری تەواوی کوردی، ئینگلیزی و عەرەبی لەگەڵ پێشبینینی ڕاستەوخۆ، بڵاوکردنەوەی هەوری و ئاماری سەردانەکان.',
     },
     directory: {
       kicker: 'تۆماری گشتیی پەڕەکان',
@@ -1749,7 +1795,7 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       pricing: 'الباقات والأسعار',
       adminOrders: 'طلبات الدفع (الأدمن)',
       account: 'الحساب وكلمة المرور',
-      templates: 'القوالب',
+      about: 'حول المنصة',
       directory: 'الدليل العام',
       share: 'النشر و QR',
       analytics: 'الإحصاءات',
@@ -1948,15 +1994,32 @@ export const TRANSLATIONS: Record<AppLang, Translations> = {
       localOnly: 'مسودة محلية',
       blocksCount: (n) => `${n} عنصر`,
     },
-    templates: {
-      kicker: 'كتالوج القوالب الجاهزة',
-      title: 'قوالب احترافية للأكاديميين والإعلاميين وأصحاب الأعمال',
-      subtitle: 'ابدأ بقالب منظم خلال ثوانٍ وعدّل جميع النصوص والصور والألوان بسهولة.',
-      all: 'جميع القوالب',
-      useAsNew: 'إنشاء صفحة بهذا القالب',
-      replaceCurrent: 'استبدال الصفحة الحالية',
-      applied: 'تم الفتح في الاستوديو',
-      blocksCount: (n) => `${n} عناصر`,
+    about: {
+      kicker: 'Central Link · cLink',
+      title: 'مركز واحد وأنيق لهويتك الرقمية',
+      subtitle:
+        'تجمع منصة Central Link صفحتك العامة للروابط، وبطاقة الأعمال الرقمية (vCard)، والمنيو الإلكتروني، واستوديو رموز QR في مساحة عمل واحدة سريعة بثلاث لغات.',
+      visitCreatorBtn: 'زيارة krdgroup.dev',
+      startBuildingBtn: 'فتح الاستوديو',
+      creatorKicker: 'تم التطوير والتصميم بواسطة',
+      creatorTitle: 'KRD Group',
+      creatorBody:
+        'تم تصميم وتطوير Central Link بواسطة مجموعة KRD Group — فريق هندسة برمجيات ومنتجات رقمية متخصص في بناء منصات ويب سريعة وموثوقة وأدوات هوية رقمية حديثة لصنّاع المحتوى والأكاديميين وأصحاب الأعمال.',
+      creatorLabel: 'مجموعة التطوير',
+      websiteLabel: 'الموقع الرسمي',
+      platformLabel: 'المنصة',
+      languagesLabel: 'اللغات المدعومة',
+      languagesValue: 'English · کوردی · العربية',
+      pillarsTitle: 'ماذا تقدم منصة Central Link',
+      pillar1Title: '01. صفحة روابط موحدة وبطاقة vCard',
+      pillar1Desc:
+        'اجمع جميع قنواتك الاجتماعية وطرق التواصل وملف جهة الاتصال vCard تحت معرف @handle فريد وسهل المشاركة.',
+      pillar2Title: '02. المنيو الرقمي واستوديو QR',
+      pillar2Desc:
+        'أنشئ قوائم رقمية منظمة للمقاهي والمطاعم والمتاجر مع رموز QR عالية الدقة جاهزة للطباعة فوراً.',
+      pillar3Title: '03. مساحة عمل سحابية ثلاثية اللغات',
+      pillar3Desc:
+        'دعم كامل للإنجليزية والكردية والعربية مع معاينة فورية، ونشر سحابي مباشر، وإحصاءات واضحة للزيارات.',
     },
     directory: {
       kicker: 'السجل العام',
